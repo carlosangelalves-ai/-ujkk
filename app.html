@@ -700,24 +700,42 @@ function distributeStateElectorate(uf,municipalities){
   return {...row,electorate,zonesCount:zoneList.length,locationsCount,sectionsCount,zoneList};
  }).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
 }
+const CE_MUNICIPALITIES_FALLBACK = `Abaiara|Acarape|Acaraú|Acopiara|Aiuaba|Alcântaras|Altaneira|Alto Santo|Amontada|Antonina do Norte|Apuiarés|Aquiraz|Aracati|Aracoiaba|Ararendá|Araripe|Aratuba|Arneiroz|Assaré|Aurora|Baixio|Banabuiú|Barbalha|Barreira|Barro|Barroquinha|Baturité|Beberibe|Bela Cruz|Boa Viagem|Brejo Santo|Camocim|Campos Sales|Canindé|Capistrano|Caridade|Caririaçu|Cariré|Cariús|Carnaubal|Cascavel|Catarina|Catunda|Caucaia|Cedro|Chaval|Chorozinho|Choró|Coreaú|Crateús|Crato|Croatá|Cruz|Deputado Irapuan Pinheiro|Ereré|Eusébio|Farias Brito|Forquilha|Fortaleza|Fortim|Frecheirinha|General Sampaio|Granja|Granjeiro|Graça|Groaíras|Guaiúba|Guaraciaba do Norte|Guaramiranga|Hidrolândia|Horizonte|Ibaretama|Ibiapina|Ibicuitinga|Icapuí|Icó|Iguatu|Independência|Ipaporanga|Ipaumirim|Ipu|Ipueiras|Iracema|Irauçuba|Itaiçaba|Itaitinga|Itapajé|Itapipoca|Itapiúna|Itarema|Itatira|Jaguaretama|Jaguaribara|Jaguaribe|Jaguaruana|Jardim|Jati|Jijoca de Jericoacoara|Juazeiro do Norte|Jucás|Lavras da Mangabeira|Limoeiro do Norte|Madalena|Maracanaú|Maranguape|Marco|Martinópole|Massapê|Mauriti|Meruoca|Milagres|Milhã|Miraíma|Missão Velha|Mombaça|Monsenhor Tabosa|Morada Nova|Moraújo|Morrinhos|Mucambo|Mulungu|Nova Olinda|Nova Russas|Novo Oriente|Ocara|Orós|Pacajus|Pacatuba|Pacoti|Pacujá|Palhano|Palmácia|Paracuru|Paraipaba|Parambu|Paramoti|Pedra Branca|Penaforte|Pentecoste|Pereiro|Pindoretama|Piquet Carneiro|Pires Ferreira|Poranga|Porteiras|Potengi|Potiretama|Quiterianópolis|Quixadá|Quixelô|Quixeramobim|Quixeré|Redenção|Reriutaba|Russas|Saboeiro|Salitre|Santa Quitéria|Santana do Acaraú|Santana do Cariri|Senador Pompeu|Senador Sá|Sobral|Solonópole|São Benedito|São Gonçalo do Amarante|São João do Jaguaribe|São Luís do Curu|Tabuleiro do Norte|Tamboril|Tarrafas|Tauá|Tejuçuoca|Tianguá|Trairi|Tururu|Ubajara|Umari|Umirim|Uruburetama|Uruoca|Varjota|Várzea Alegre|Viçosa do Ceará`.split('|').map((nome,index)=>({id:'CE-FALLBACK-'+String(index+1).padStart(3,'0'),nome,population:1}));
 async function ensureApproxStateData(uf){
  if(approximateStateGeoCache[uf])return approximateStateGeoCache[uf];
  if(approximateStateGeoPromises[uf])return approximateStateGeoPromises[uf];
  approximateStateGeoPromises[uf]=(async()=>{
-  setGeoNote('Carregando os municípios e a população de referência do IBGE para '+stateNames[uf]+'…');
+  setGeoNote('Carregando a lista completa de municípios de '+stateNames[uf]+'…');
   const id=ibgeStateIds[uf];
   if(!id)throw new Error('Código IBGE do estado não encontrado.');
-  const [populationMap,municipalResponse]=await Promise.all([
-   loadIbgePopulationMap(),fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados/'+id+'/municipios?orderBy=nome',{cache:'force-cache'})
+  const [municipalResult,populationResult]=await Promise.allSettled([
+   fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados/'+id+'/municipios?orderBy=nome',{cache:'no-store'}).then(async response=>{
+    if(!response.ok)throw new Error('IBGE não respondeu à lista municipal (HTTP '+response.status+').');
+    const data=await response.json();
+    if(!Array.isArray(data)||!data.length)throw new Error('O IBGE retornou uma lista municipal vazia.');
+    return data;
+   }),
+   loadIbgePopulationMap()
   ]);
-  if(!municipalResponse.ok)throw new Error('Não foi possível carregar a lista de municípios do IBGE.');
-  const municipalities=await municipalResponse.json();
-  if(!Array.isArray(municipalities)||!municipalities.length)throw new Error('O IBGE não retornou municípios para '+stateNames[uf]+'.');
-  const withPopulation=municipalities.map(m=>({...m,population:populationMap[String(m.id)]||0}));
+  let municipalities=municipalResult.status==='fulfilled'?municipalResult.value:null;
+  let municipalitySource='IBGE';
+  if(uf==='CE'&&(!municipalities||municipalities.length!==184)){
+   municipalities=CE_MUNICIPALITIES_FALLBACK;
+   municipalitySource='IPECE (lista de segurança com 184 municípios)';
+  }
+  if(!municipalities){
+   const reason=municipalResult.status==='rejected'?municipalResult.reason?.message:'resposta incompleta';
+   throw new Error('Não foi possível carregar todos os municípios de '+stateNames[uf]+'. '+reason);
+  }
+  const populationMap=populationResult.status==='fulfilled'?populationResult.value:{};
+  const populationCoverage=municipalities.filter(m=>Number(populationMap[String(m.id)])>0).length;
+  const hasReliablePopulation=populationCoverage>=Math.ceil(municipalities.length*0.8);
+  const withPopulation=municipalities.map(m=>({...m,population:hasReliablePopulation?(Number(populationMap[String(m.id)])||1):(Number(m.population)||1)}));
   const cityList=distributeStateElectorate(uf,withPopulation);
   const stateData={name:stateNames[uf],uf,electorate:stateElectorates2026[uf]||cityList.reduce((n,c)=>n+c.electorate,0),cityList,
    municipalitiesCount:cityList.length,zonesCount:cityList.reduce((n,c)=>n+c.zonesCount,0),
-   locationsCount:cityList.reduce((n,c)=>n+c.locationsCount,0),sectionsCount:cityList.reduce((n,c)=>n+c.sectionsCount,0),estimated:true};
+   locationsCount:cityList.reduce((n,c)=>n+c.locationsCount,0),sectionsCount:cityList.reduce((n,c)=>n+c.sectionsCount,0),
+   estimated:true,municipalitySource,electorateDistribution:hasReliablePopulation?'estimativa proporcional à população do IBGE':'estimativa sem população municipal carregada'};
   approximateStateGeoCache[uf]=stateData;
   return stateData;
  })().catch(error=>{delete approximateStateGeoPromises[uf];throw error;}).finally(()=>{delete approximateStateGeoPromises[uf];});
@@ -746,7 +764,7 @@ function renderGeoDataPreview(rows,scope){
  const visible=showAlphabet&&geoPreviewLetter!=='TODAS'?categoryRows.filter(x=>initial(x.name)===geoPreviewLetter):categoryRows;
  const rowsHtml=visible.map(item=>`<tr><td>${esc(item.name)}</td><td style="text-align:right">${fmt(item.electorate)}</td><td style="text-align:right">${fmt(item.zonesCount??(scope==='city'?1:0))}</td><td style="text-align:right">${fmt(item.locationsCount||0)}</td><td style="text-align:right">${fmt(item.sectionsCount||0)}</td><td>${item.estimated?'Estimado':esc(item.source||'TSE/TRE')}</td></tr>`).join('');
  const note=stateMode?'O eleitorado estadual total é referência TSE 2026; a divisão por município é estimada conforme a população do IBGE.':'No Ceará, as zonas-sede listadas usam eleitorado, locais e seções oficiais do TSE/TRE-CE. Para municípios sem zona-sede própria, a divisão exibida é estimada. Uma zona pode abranger mais de um município.';
- const categories=stateMode?`<div class="geo-alphabet geo-categories" aria-label="Escolher Capital ou Interior">${[['CAPITAL','Capital'],['INTERIOR','Interior']].map(([value,label])=>`<button type="button" class="btn geo-letter ${geoPreviewKind===value?'active':''}" data-geo-kind="${value}">${label}</button>`).join('')}</div>`:'';
+ const capitalCount=geoPreviewRows.filter(x=>normalizeCity(x.name)===normalizeCity(capitalName)).length; const interiorCount=geoPreviewRows.length-capitalCount; const categories=stateMode?`<div class="geo-alphabet geo-categories" aria-label="Escolher Capital ou Interior">${[['CAPITAL','Capital ('+capitalCount+')'],['INTERIOR','Interior ('+interiorCount+')']].map(([value,label])=>`<button type="button" class="btn geo-letter ${geoPreviewKind===value?'active':''}" data-geo-kind="${value}">${label}</button>`).join('')}</div>`:'';
  const alphabet=showAlphabet?`<div class="geo-alphabet" aria-label="Filtrar por letra inicial">${['TODAS',...letters].map(letter=>`<button type="button" class="btn geo-letter ${geoPreviewLetter===letter?'active':''}" data-geo-letter="${letter}" ${letter!=='TODAS'&&!available.has(letter)?'disabled':''}>${letter==='TODAS'?'Todas':letter}</button>`).join('')}</div>`:'';
  const emptyMessage=stateMode&&geoPreviewKind==='CAPITAL'&&!visible.length?'Não encontrei a capital deste estado na lista de municípios.':'Nenhum município encontrado para esta letra.';
  host.innerHTML=`<div class="setting-block"><b>${title} — ${fmt(visible.length)} de ${fmt(categoryRows.length)} registros</b>${categories}${alphabet}<div style="overflow:auto;max-height:340px;margin-top:7px"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left">${stateMode?'Município':'Zona eleitoral'}</th><th style="text-align:right">Eleitorado</th><th style="text-align:right">Zonas</th><th style="text-align:right">Locais</th><th style="text-align:right">Seções</th><th>Base</th></tr></thead><tbody>${rowsHtml||`<tr><td colspan="6" style="padding:12px;text-align:center">${emptyMessage}</td></tr>`}</tbody></table></div><p class="help" style="margin-top:6px">${note}</p></div>`;
@@ -781,7 +799,7 @@ async function updateGeoElectorate(){
   try{
    const data=await ensureApproxStateData(uf);if($('geoState').value!==uf)return;
    field.value=data.electorate;renderGeoDataPreview(data.cityList,'state');
-   setGeoNote(stateNames[uf]+': '+fmt(data.municipalitiesCount)+' municípios, '+fmt(data.electorate)+' eleitores (referência TSE 2026), cerca de '+fmt(data.zonesCount)+' zonas e '+fmt(data.locationsCount)+' locais de votação. Rateio municipal estimado pelo IBGE.');
+   setGeoNote(stateNames[uf]+': '+fmt(data.municipalitiesCount)+' de '+fmt(data.municipalitiesCount)+' municípios carregados ('+data.municipalitySource+'), '+fmt(data.electorate)+' eleitores (referência TSE 2026), cerca de '+fmt(data.zonesCount)+' zonas e '+fmt(data.locationsCount)+' locais. Eleitorado municipal: '+data.electorateDistribution+'.');
    $('electionName').value='GOVERNO DO '+stateNames[uf].toLocaleUpperCase('pt-BR');
   }catch(error){field.value='';renderGeoDataPreview([],'state');setGeoNote('Não consegui carregar os municípios: '+error.message);}
  }else if(scope==='city'){
