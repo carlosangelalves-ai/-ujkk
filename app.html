@@ -861,7 +861,7 @@ async function updateGeoElectorate(){
   }catch(error){field.value='';renderGeoDataPreview([],'city');setGeoNote('Não consegui montar as zonas desta cidade: '+error.message);}
  }
 }
-async function updateGeoFields(){
+async async function updateGeoFields(){
  const scope=$('geoScope').value,uf=$('geoState').value;
  $('geoStateField').classList.toggle('hidden',scope==='custom');
  $('geoRegionField').classList.toggle('hidden',true);
