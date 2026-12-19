@@ -69,6 +69,14 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-wei
 @media(max-width:680px){main{padding:12px;gap:11px}.config-grid,.editor-list,.summary-grid{grid-template-columns:1fr}.unit-editor-card{grid-template-columns:minmax(0,1fr) 105px}.candidate-editor-card{grid-template-columns:1fr 75px}.header-metrics{min-width:120px}.tabs{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
 
+
+.candidate-editor-card{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.candidate-identity{margin-top:6px;padding:9px 10px;border-radius:9px;min-width:0}
+.candidate-identity-main{display:flex;align-items:center;gap:9px;min-width:0}
+.party-logo{width:38px;height:38px;object-fit:contain;border-radius:7px;background:#fff;padding:3px;flex:none}
+.candidate-party-label{font-size:12px;font-weight:800;opacity:.78;margin-top:2px}
+@media(max-width:680px){.candidate-editor-card{grid-template-columns:1fr}}
+
 /* ===== NOVA IDENTIDADE VISUAL: JOGO ELEITORAL ===== */
 :root{
  color-scheme:light;
@@ -377,6 +385,13 @@ label{color:#6c809d;font-size:11px;font-weight:900;letter-spacing:.06em}
         <div class="field count-box"><label for="candidateCount">QUANTIDADE</label><input id="candidateCount" type="number" min="2" max="10" value="4"></div>
       </div>
       <div id="candidateEditor" class="editor-list"></div>
+      <datalist id="popularParties">
+       <option value="PL"><option value="PP"><option value="PSD"><option value="PSDB"><option value="PSOL">
+       <option value="PT"><option value="MDB"><option value="União Brasil"><option value="Republicanos"><option value="PDT">
+       <option value="PSB"><option value="Podemos"><option value="Avante"><option value="Novo"><option value="PCdoB">
+       <option value="PV"><option value="Cidadania"><option value="Solidariedade"><option value="Rede"><option value="PRD">
+       <option value="Agir"><option value="Mobiliza">
+      </datalist>
     </div>
 
     <div class="setting-block" style="margin-top:14px">
@@ -490,6 +505,7 @@ let config={
  abstentionPercent:0,blankPercent:0,nullPercent:0,
  candidates:['Candidato 1','Candidato 2','Candidato 3','Candidato 4'],
  candidateColors:['#2878d0','#e18a32','#21a36a','#a16bd3'],
+ candidateParties:['','','',''],candidatePartyLogos:['','','',''],
  units:[
   {name:'Local 1',electorate:300,advantage:-1,strength:'medium'},
   {name:'Local 2',electorate:350,advantage:-1,strength:'medium'},
@@ -533,6 +549,9 @@ function activeCandidateIds(){return state.stage==='second'?state.finalists.slic
 function currentTotal(){return totalElectorate()}
 function percentage(v,total){return total?((v/total)*100).toFixed(2).replace('.',',')+'%':'0,00%'}
 function candidateColor(id){return config.candidateColors?.[id]||colors[id%colors.length]||'#64748b'}
+function candidateParty(id){return config.candidateParties?.[id]||''}
+function candidatePartyLogo(id){const url=String(config.candidatePartyLogos?.[id]||'').trim();return /^https?:\\/\\//i.test(url)?url:''}
+function candidateIdentityHtml(id){const logo=candidatePartyLogo(id),party=candidateParty(id);return `<div class="candidate-identity" style="background:${candidateColor(id)}22;border-left:5px solid ${candidateColor(id)}"><div class="candidate-identity-main">${logo?`<img class="party-logo" src="${esc(logo)}" alt="Logo ${esc(party||'do partido')}" onerror="this.style.display='none'">`:''}<div><b>${esc(config.candidates[id]||'Candidato')}</b><div class="candidate-party-label">${party?esc(party):'Partido não informado'}</div></div></div></div>`}
 function sortedCandidates(vals,ids=vals.map((_,i)=>i)){
  return ids.map(i=>({id:i,v:vals[i]||0})).sort((a,b)=>b.v-a.v||a.id-b.id)
 }
@@ -550,15 +569,24 @@ function renderCandidateEditor(){
  const count=Math.max(2,Math.min(10,Number($('candidateCount').value)||4));
  const oldNames=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')].map(x=>x.value);
  const oldColors=[...$('candidateEditor').querySelectorAll('[data-candidate-color]')].map(x=>x.value);
+ const oldParties=[...$('candidateEditor').querySelectorAll('[data-candidate-party]')].map(x=>x.value);
+ const oldLogos=[...$('candidateEditor').querySelectorAll('[data-candidate-logo]')].map(x=>x.value);
  const names=oldNames.length?oldNames:config.candidates;
+ const parties=oldParties.length?oldParties:config.candidateParties||[];
+ const logos=oldLogos.length?oldLogos:config.candidatePartyLogos||[];
  const campaignColors=oldColors.length?oldColors:config.candidateColors||colors;
  $('candidateEditor').innerHTML=Array.from({length:count},(_,i)=>{
   const color=campaignColors[i]||colors[i%colors.length];
-  return `<div class="editor-card candidate-editor-card">
+  const party=parties[i]||'',logo=logos[i]||'';
+  return `<div class="editor-card candidate-editor-card" style="border-top:5px solid ${color};background:${color}12">
    <div class="field"><label for="candidateName${i}">CANDIDATO ${i+1}</label>
     <input id="candidateName${i}" data-candidate-name="${i}" maxlength="45" value="${esc(names[i]??('Candidato '+(i+1)))}">
-   </div><div class="field"><label for="candidateColor${i}">COR DA CAMPANHA</label>
-    <input id="candidateColor${i}" data-candidate-color="${i}" type="color" value="${color}" aria-label="Escolher cor da campanha do candidato ${i+1}" style="height:39px;padding:4px;cursor:pointer">
+   </div><div class="field"><label for="candidateParty${i}">PARTIDO / SIGLA</label>
+    <input id="candidateParty${i}" data-candidate-party="${i}" list="popularParties" maxlength="35" value="${esc(party)}" placeholder="Ex.: PL, PT, PSD">
+   </div><div class="field"><label for="candidateLogo${i}">LINK DA FOTO / LOGO DO PARTIDO</label>
+    <input id="candidateLogo${i}" data-candidate-logo="${i}" type="url" value="${esc(logo)}" placeholder="Cole o link da imagem">
+   </div><div class="field"><label for="candidateColor${i}">COR DE FUNDO DO CANDIDATO</label>
+    <input id="candidateColor${i}" data-candidate-color="${i}" type="color" value="${color}" aria-label="Escolher cor de fundo do candidato ${i+1}" style="height:39px;padding:4px;cursor:pointer">
    </div>
   </div>`;
  }).join('');
@@ -897,6 +925,8 @@ async function setSettings(){
  const mode=$('countMode').value;
  const candidateNames=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')].map(x=>x.value.trim());
  const candidateColors=[...$('candidateEditor').querySelectorAll('[data-candidate-color]')].map((x,i)=>/^#[0-9a-fA-F]{6}$/.test(x.value)?x.value:colors[i%colors.length]);
+ const candidateParties=[...$('candidateEditor').querySelectorAll('[data-candidate-party]')].map(x=>x.value.trim());
+ const candidatePartyLogos=[...$('candidateEditor').querySelectorAll('[data-candidate-logo]')].map(x=>/^https?:\\/\\//i.test(x.value.trim())?x.value.trim():'');
  let unitNames=[...$('unitEditor').querySelectorAll('[data-unit-name]')].map(x=>x.value.trim());
  let capacities=[...$('unitEditor').querySelectorAll('[data-unit-voters]')].map(x=>Number(x.value));
  let geoUnits=null;
@@ -937,7 +967,7 @@ async function setSettings(){
   bulletinCount:mode==='bulletins'?bulletinCount:20,
   abstentionPercent,blankPercent,nullPercent,
   candidates:candidateNames,
-  candidateColors,
+  candidateColors,candidateParties,candidatePartyLogos,
   geo:{scope:geoScope,uf:geoUF,city:geoCity,year:2026,source:geoScope==='custom'?'manual':'TSE/TRE 2026 + IBGE municipal population allocation',estimated:geoScope!=='custom'},
   units:geoUnits||unitNames.map((name,i)=>({name,electorate:capacities[i],advantage:advantages[i]?.advantage??-1,strength:advantages[i]?.strength??'medium'}))
  };
@@ -1131,7 +1161,7 @@ function rankingHtml(vals,ids){
    const winner=sorted[0].v>electionQuotas().valid/2&&item.id===sorted[0].id;
    badge=winner?' — ELEITO':'';
   }
-  return `<div class="rank-row"><div><b>${index+1}º LUGAR${badge}</b><div><i class="dot" style="background:${candidateColor(item.id)}"></i>${esc(c)}</div></div><div style="text-align:right"><b>${fmt(item.v)} votos</b><div class="muted">${percentage(item.v,total)}</div></div></div>
+  return `<div class="rank-row"><div style="flex:1;min-width:0"><b>${index+1}º LUGAR${badge}</b>${candidateIdentityHtml(item.id)}</div><div style="text-align:right"><b>${fmt(item.v)} votos</b><div class="muted">${percentage(item.v,total)}</div></div></div>
   <div class="bar"><div style="width:${Math.min(100,pct)}%;background:${candidateColor(item.id)}"></div></div>`;
  }).join('');
 }
