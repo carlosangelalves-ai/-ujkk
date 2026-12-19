@@ -733,7 +733,7 @@ function renderGeoDataPreview(rows,scope){
  const stateMode=scope==='state';
  const title=stateMode?'MUNICÍPIOS DA ELEIÇÃO ESTADUAL':'ZONAS ELEITORAIS DO MUNICÍPIO';
  const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
- const initial=name=>(String(name||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').charAt(0).toUpperCase()||'#');
+ const initial=name=>(String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').charAt(0).toUpperCase()||'#');
  const available=new Set(geoPreviewRows.map(x=>initial(x.name)));
  if(geoPreviewLetter!=='TODAS'&&!available.has(geoPreviewLetter))geoPreviewLetter='TODAS';
  const visible=geoPreviewLetter==='TODAS'?geoPreviewRows:geoPreviewRows.filter(x=>initial(x.name)===geoPreviewLetter);
