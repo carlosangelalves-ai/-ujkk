@@ -1148,7 +1148,7 @@ function renderOverview(){
  renderTurnoutSummary();
  const title=state.stage==='first'?'CLASSIFICAÇÃO GERAL — 1º TURNO':'CLASSIFICAÇÃO GERAL — 2º TURNO';
  $('resultHeading').textContent=title;
- $('resultSubheading').textContent=state.stage==='first'?'Votos de todos os locais somados.':'Somente os dois candidatos classificados disputam este turno.';
+ $('resultSubheading').textContent=state.stage==='first'?'Votos de todos os locais somados. Percentuais dos candidatos calculados somente sobre os votos válidos.':'Somente os dois candidatos classificados disputam este turno. Percentuais calculados somente sobre os votos válidos.';
  $('ranking').innerHTML=rankingHtml(vals,ids);
  let hist='';
  if(state.firstResult){
