@@ -185,6 +185,23 @@ label{color:#6c809d;font-size:11px;font-weight:900;letter-spacing:.06em}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
 
+
+/* Abstenção, brancos e nulos: campos empilhados e fáceis de localizar */
+.abstention-stack{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;margin-top:12px;max-width:620px}
+.abstention-stack .field{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,160px);
+ align-items:center;gap:14px;padding:13px 15px;
+ border:1px solid #dce8f5;border-radius:15px;
+ background:linear-gradient(110deg,#f8fbff,#edf5ff);
+ box-shadow:0 3px 9px rgba(48,83,128,.045)
+}
+.abstention-stack .field label{font-size:12px;line-height:1.45;color:#466486;letter-spacing:.035em}
+.abstention-stack .field input{width:100%;min-width:0;text-align:center;font-size:16px;font-weight:850;background:#fff;border-color:#cfdeef}
+.abstention-stack .field:first-child{border-left:4px solid #e4ad4a}
+.abstention-stack .field:nth-child(2){border-left:4px solid #61a7df}
+.abstention-stack .field:nth-child(3){border-left:4px solid #8c88d9}
+@media(max-width:520px){.abstention-stack .field{grid-template-columns:minmax(0,1fr);gap:7px}.abstention-stack .field input{max-width:150px}}
+
 </style>
 </head>
 <body>
@@ -327,7 +344,7 @@ label{color:#6c809d;font-size:11px;font-weight:900;letter-spacing:.06em}
 
     <div class="setting-block" style="margin-top:14px">
       <h3>ABSTENÇÃO, VOTOS BRANCOS E NULOS</h3>
-      <div class="config-grid">
+      <div class="abstention-stack">
         <div class="field">
           <label for="abstentionPercent">ABSTENÇÃO (% DO ELEITORADO)</label>
           <input id="abstentionPercent" type="number" min="0" max="99.9" step="0.1" value="0">
