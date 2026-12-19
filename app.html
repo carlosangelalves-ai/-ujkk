@@ -428,7 +428,6 @@ label{color:#6c809d;font-size:11px;font-weight:900;letter-spacing:.06em}
 </section>
 
 <section id="mathNotice" class="panel notice success hidden"></section>
-<button id="requestDefinitionBtn" class="btn" style="width:100%;margin:0 0 12px">⚖ PEDIR DEFINIÇÃO DA ELEIÇÃO</button>
 
 <nav class="tabs">
   <button class="btn tab active" data-page="overview">RESULTADO GERAL</button>
@@ -450,7 +449,6 @@ label{color:#6c809d;font-size:11px;font-weight:900;letter-spacing:.06em}
 </main>
 
 <style>
-.result-status{display:inline-block;margin-left:7px;padding:3px 7px;border-radius:7px;font-size:11px;font-weight:900;vertical-align:middle}.result-status.elected{background:#dcfce7;color:#166534}.result-status.eliminated{background:#fee2e2;color:#991b1b}
 .setting-block{border-top:1px solid var(--line);padding-top:13px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -597,14 +595,7 @@ function renderCandidateEditor(){
    <div class="field"><label for="candidateName${i}">CANDIDATO ${i+1}</label>
     <input id="candidateName${i}" data-candidate-name="${i}" maxlength="45" value="${esc(names[i]??('Candidato '+(i+1)))}">
    </div><div class="field"><label for="candidateParty${i}">PARTIDO / SIGLA</label>
-    <select id="candidateParty${i}" data-candidate-party="${i}">
-    <option value="">Selecione o partido</option>
-    ${['PL','PT','PSD','PSDB','PSOL','PP','MDB','União Brasil','Republicanos','PDT','PSB','Podemos','Avante','Novo','PCdoB','PV','Cidadania','Solidariedade','Rede','PRD','Agir','Mobiliza'].map(p=>`<option value="${p}" ${normalizePartyName(party)===normalizePartyName(p)?'selected':''}>${p}</option>`).join('')}
-   </select>
-   <div class="party-preview" style="display:flex;align-items:center;gap:8px;margin-top:7px;min-height:32px">
-    ${candidatePartyLogo(i)?`<img src="${esc(candidatePartyLogo(i))}" alt="" style="width:30px;height:30px;object-fit:contain" onerror="this.style.display='none'">`:''}
-    <span class="muted">${party?esc(party):'Logo do partido aparecerá no resultado'}</span>
-   </div>
+    <input id="candidateParty${i}" data-candidate-party="${i}" list="popularParties" maxlength="35" value="${esc(party)}" placeholder="Ex.: PL, PT, PSD">
    </div><div class="field"><label for="candidateColor${i}">COR DE FUNDO DO CANDIDATO</label>
     <input id="candidateColor${i}" data-candidate-color="${i}" type="color" value="${color}" aria-label="Escolher cor de fundo do candidato ${i+1}" style="height:39px;padding:4px;cursor:pointer">
    </div>
@@ -1082,33 +1073,6 @@ function currentMajorityWinner(){
  const ids=activeCandidateIds();
  return ids.find(id=>vals[id]>total/2)??-1;
 }
-function remainingValidVotes(){
- const counted=candidateTotals().reduce((a,b)=>a+b,0);
- return Math.max(0,electionQuotas().valid-counted);
-}
-function mathematicallyLockedLeader(){
- const sorted=sortedCandidates(candidateTotals(),activeCandidateIds());
- if(sorted.length<2||matrixCount()===0)return -1;
- return sorted[0].v>sorted[1].v+remainingValidVotes()?sorted[0].id:-1;
-}
-function mathematicallyEliminatedCandidates(){
- if(state.stage!=='first'||config.format!=='two'||matrixCount()===0)return [];
- const sorted=sortedCandidates(candidateTotals(),activeCandidateIds());
- if(sorted.length<3)return [];
- const secondVotes=sorted[1].v,remaining=remainingValidVotes();
- return sorted.slice(2).filter(x=>x.v+remaining<secondVotes).map(x=>x.id);
-}
-function resultStatusHtml(id,vals,ids){
- if(state.stage==='second'&&state.status==='finished'){
-  const sorted=sortedCandidates(vals,ids);
-  return sorted[0]?.id===id?' <span class="result-status elected">ELEITO</span>':'';
- }
- if(state.stage==='first'&&config.format==='two'){
-  if((state.status==='finished'||state.status==='waiting')&&!state.finalists.includes(id))return ' <span class="result-status eliminated">NÃO ELEITO</span>';
-  if(mathematicallyEliminatedCandidates().includes(id))return ' <span class="result-status eliminated">NÃO ELEITO</span>';
- }
- return '';
-}
 function completeRound(){
  if(state.stage==='first'){
   state.firstResult=candidateTotals().slice();
@@ -1207,7 +1171,7 @@ function rankingHtml(vals,ids){
    const winner=sorted[0].v>electionQuotas().valid/2&&item.id===sorted[0].id;
    badge=winner?' — ELEITO':'';
   }
-  return `<div class="rank-row"><div style="flex:1;min-width:0"><b>${index+1}º LUGAR${badge}</b>${candidateIdentityHtml(item.id)}${resultStatusHtml(item.id,vals,ids)}</div><div style="text-align:right"><b>${fmt(item.v)} votos</b><div class="muted">${percentage(item.v,total)}</div></div></div>
+  return `<div class="rank-row"><div style="flex:1;min-width:0"><b>${index+1}º LUGAR${badge}</b>${candidateIdentityHtml(item.id)}</div><div style="text-align:right"><b>${fmt(item.v)} votos</b><div class="muted">${percentage(item.v,total)}</div></div></div>
   <div class="bar"><div style="width:${Math.min(100,pct)}%;background:${candidateColor(item.id)}"></div></div>`;
  }).join('');
 }
@@ -1300,16 +1264,14 @@ function renderUnits(){
  $('nextBulletinBtn').textContent=state.bulletinsDone>=config.bulletinCount?'BOLETINS CONCLUÍDOS':'▣ APURAR PRÓXIMO BOLETIM ('+(state.bulletinsDone+1)+'/'+config.bulletinCount+')';
  $('runoffPrompt').classList.toggle('hidden',state.status!=='waiting');
  $('directRunoffPrompt').classList.toggle('hidden',state.status!=='choose-direct');
- const majority=currentMajorityWinner(),locked=mathematicallyLockedLeader(),eliminated=mathematicallyEliminatedCandidates();
- let notice='';
- if(p.n<p.total&&state.status!=='finished'&&state.status!=='waiting'){
-  if(state.stage==='first'&&config.format==='two'&&majority>=0)notice='<b>ELEIÇÃO MATEMATICAMENTE DEFINIDA</b><p style="margin-top:4px">'+esc(config.candidates[majority])+' já garantiu a maioria absoluta. A apuração continua até 100%.</p>';
-  else if(locked>=0)notice='<b>'+(state.stage==='first'&&config.format==='two'?'1º LUGAR MATEMATICAMENTE DEFINIDO':'ELEIÇÃO MATEMATICAMENTE DEFINIDA')+'</b><p style="margin-top:4px">'+esc(config.candidates[locked])+' não pode mais ser alcançado. A apuração continua até 100%.</p>';
-  if(eliminated.length)notice+=(notice?'<p style="margin-top:7px">':'<b>CLASSIFICAÇÃO DEFINIDA</b><p style="margin-top:4px">')+'Não conseguem mais alcançar o 2º lugar: '+eliminated.map(id=>esc(config.candidates[id])).join(', ')+'. Status: <b>NÃO ELEITO</b>.</p>';
- }
- $('mathNotice').classList.toggle('hidden',!notice);$('mathNotice').innerHTML=notice;
- $('requestDefinitionBtn').disabled=state.status==='finished'||state.status==='waiting'||state.status==='choose-direct'||p.n===0;
- $('requestDefinitionBtn').textContent=notice?'⚖ DEFINIÇÃO ATUALIZADA':'⚖ PEDIR DEFINIÇÃO DA ELEIÇÃO';
+ const majority=currentMajorityWinner();
+ if(state.stage==='first'&&config.format==='two'&&majority>=0&&p.n<p.total){
+  $('mathNotice').classList.remove('hidden');
+  $('mathNotice').innerHTML='<b>ELEIÇÃO MATEMATICAMENTE DEFINIDA</b><p style="margin-top:4px">'+esc(config.candidates[majority])+' já ultrapassou 50% do eleitorado. A apuração continua até 100%.</p>';
+ }else if(state.stage==='second'&&majority>=0&&p.n<p.total){
+  $('mathNotice').classList.remove('hidden');
+  $('mathNotice').innerHTML='<b>2º TURNO MATEMATICAMENTE DEFINIDO</b><p style="margin-top:4px">'+esc(config.candidates[majority])+' já garantiu mais de 50%. A apuração continua até 100%.</p>';
+ }else{$('mathNotice').classList.add('hidden')}
 }
 function render(){
  renderClockAndProgress();renderOverview();
@@ -1386,7 +1348,6 @@ function bindEvents(){
   if(Number.isInteger(n)&&n>=1&&n<=50)renderUnitEditor();
  });
  $('candidateEditor').addEventListener('input',renderAdvantageEditor);
- $('candidateEditor').addEventListener('change',e=>{if(e.target.matches('[data-candidate-party]')){const i=Number(e.target.dataset.candidateParty),p=e.target.value,card=e.target.closest('.candidate-editor-card'),preview=card?.querySelector('.party-preview');if(preview)preview.innerHTML=(partyLogoFiles[normalizePartyName(p)]?'<img src="https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(partyLogoFiles[normalizePartyName(p)])+'" alt="" style="width:30px;height:30px;object-fit:contain" onerror="this.style.display=\'none\'">':'')+'<span class="muted">'+(p||'Logo do partido aparecerá no resultado')+'</span>';}});
  $('unitEditor').addEventListener('input',e=>{
   if(e.target.matches('[data-unit-voters]'))updateElectoratePreview();
   if(e.target.matches('[data-unit-name]'))renderAdvantageEditor();
@@ -1399,7 +1360,6 @@ function bindEvents(){
  $('startBtn').addEventListener('click',startTimed);
  $('pauseBtn').addEventListener('click',pauseTimed);
  $('nextBulletinBtn').addEventListener('click',nextBulletin);
- $('requestDefinitionBtn').addEventListener('click',()=>render());
  $('resetBtn').addEventListener('click',()=>{
   if(matrixCount()>0&&!confirm('Reiniciar a apuração? Os votos atuais serão zerados, mas as configurações serão mantidas.'))return;
   resetElection();
