@@ -203,10 +203,15 @@ label{color:#6c809d;font-size:11px;font-weight:900;letter-spacing:.06em}
 @media(max-width:520px){.abstention-stack .field{grid-template-columns:minmax(0,1fr);gap:7px}.abstention-stack .field input{max-width:150px}}
 
 
-.geo-alphabet{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
-.geo-alphabet .geo-letter{min-width:36px;padding:7px 9px;border-radius:10px;font-size:13px;font-weight:800;letter-spacing:.3px}
+.geo-region-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+.geo-region-button{min-height:48px;padding:11px 12px;border:2px solid #c8d8eb;border-radius:12px;background:#f5f8fc;color:#23466d;font-size:13px;font-weight:900;letter-spacing:.2px}
+.geo-region-button.active{background:linear-gradient(135deg,#315fa9,#398fba);border-color:#3478b4;color:#fff;box-shadow:0 3px 0 #28578b}
+.result-alpha-title{display:block;margin-top:14px;font-size:12px;letter-spacing:.3px}
+.geo-alphabet{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.geo-alphabet .geo-letter{min-width:38px;min-height:36px;padding:7px 9px;border-radius:10px;font-size:13px;font-weight:850;letter-spacing:.3px}
 .geo-alphabet .geo-letter.active{background:linear-gradient(135deg,#315fa9,#398fba);border-color:#3478b4;color:#fff;box-shadow:0 2px 0 #28578b}
 .geo-alphabet .geo-letter:disabled{opacity:.28;box-shadow:none}
+@media(max-width:480px){.geo-region-buttons{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -1180,9 +1185,9 @@ function renderUnits(){
   const available=new Set(interiorRows.map(x=>initial(x.u.name)));
   if(unitsGeoKind==='INTERIOR'&&unitsGeoLetter!=='TODAS'&&!available.has(unitsGeoLetter))unitsGeoLetter='TODAS';
   indexed=unitsGeoKind==='INTERIOR'?(unitsGeoLetter==='TODAS'?interiorRows:interiorRows.filter(x=>initial(x.u.name)===unitsGeoLetter)):capitalRows;
-  const categoryButtons=[['CAPITAL','Capital ('+capitalRows.length+')'],['INTERIOR','Interior ('+interiorRows.length+')']].map(([value,label])=>`<button type="button" class="btn geo-letter ${unitsGeoKind===value?'active':''}" data-result-kind="${value}">${label}</button>`).join('');
-  const alphabet=unitsGeoKind==='INTERIOR'?'<div class="geo-alphabet" aria-label="Filtrar resultados do interior por letra">'+['TODAS',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter=>`<button type="button" class="btn geo-letter ${unitsGeoLetter===letter?'active':''}" data-result-letter="${letter}" ${letter!=='TODAS'&&!available.has(letter)?'disabled':''}>${letter==='TODAS'?'Todas':letter}</button>`).join('')+'</div>':'';
-  filters=`<div class="setting-block" style="margin-bottom:12px"><b>SEPARAR RESULTADOS POR REGIÃO</b><div class="geo-alphabet">${categoryButtons}</div>${alphabet}<p class="help" style="margin-top:7px">Mostrando ${fmt(indexed.length)} de ${fmt(selectedRows.length)} municípios desta categoria. A apuração geral continua somando todos os municípios.</p></div>`;
+  const categoryButtons=[['CAPITAL','CAPITAL — '+capitalRows.length+' município(s)'],['INTERIOR','INTERIOR — '+interiorRows.length+' município(s)']].map(([value,label])=>`<button type="button" class="btn geo-region-button ${unitsGeoKind===value?'active':''}" data-result-kind="${value}" aria-pressed="${unitsGeoKind===value}">${label}</button>`).join('');
+  const alphabet=unitsGeoKind==='INTERIOR'?'<div class="geo-alphabet" aria-label="Filtrar municípios do interior por ordem alfabética">'+['TODAS',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter=>`<button type="button" class="btn geo-letter ${unitsGeoLetter===letter?'active':''}" data-result-letter="${letter}" ${letter!=='TODAS'&&!available.has(letter)?'disabled':''}>${letter==='TODAS'?'TODAS':letter}</button>`).join('')+'</div>':'';
+  filters=`<div class="setting-block result-geo-filter" style="margin-bottom:14px"><b>ESCOLHA A REGIÃO</b><div class="geo-region-buttons">${categoryButtons}</div>${unitsGeoKind==='INTERIOR'?'<b class="result-alpha-title">ESCOLHA A INICIAL DO MUNICÍPIO</b>':''}${alphabet}<p class="help" style="margin-top:9px">Exibindo ${fmt(indexed.length)} município(s). A apuração geral continua somando capital e interior.</p></div>`;
  }
  const cards=indexed.map(({u,i})=>{
   const vals=unitTotals(i),processed=state.processedByUnit?.[i]||0;
