@@ -724,7 +724,7 @@ async function ensureApproxStateData(uf){
  return approximateStateGeoPromises[uf];
 }
 function setGeoNote(message){$('geoDataNote').textContent=message;}
-let geoPreviewRows=[],geoPreviewScope='state',geoPreviewLetter='TODAS',geoPreviewKind='TODAS';
+let geoPreviewRows=[],geoPreviewScope='state',geoPreviewLetter='TODAS',geoPreviewKind='CAPITAL',geoPreviewUF='';
 function renderGeoDataPreview(rows,scope){
  const host=$('geoDataPreview');
  if(!rows||!rows.length){host.innerHTML='';geoPreviewRows=[];return}
@@ -734,19 +734,22 @@ function renderGeoDataPreview(rows,scope){
  const title=stateMode?'MUNICÍPIOS DA ELEIÇÃO ESTADUAL':'ZONAS ELEITORAIS DO MUNICÍPIO';
  const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
  const initial=name=>(String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').charAt(0).toUpperCase()||'#');
- const capitalName=stateCapitals[$('geoState').value]||'';
+ const uf=$('geoState').value;
+ if(stateMode&&geoPreviewUF!==uf){geoPreviewUF=uf;geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';}
+ const capitalName=stateCapitals[uf]||'';
  let categoryRows=geoPreviewRows;
  if(stateMode&&geoPreviewKind==='CAPITAL')categoryRows=geoPreviewRows.filter(x=>normalizeCity(x.name)===normalizeCity(capitalName));
  if(stateMode&&geoPreviewKind==='INTERIOR')categoryRows=geoPreviewRows.filter(x=>normalizeCity(x.name)!==normalizeCity(capitalName));
- if(!categoryRows.length&&stateMode&&geoPreviewKind!=='TODAS'){geoPreviewKind='TODAS';categoryRows=geoPreviewRows;}
+ const showAlphabet=!stateMode||geoPreviewKind==='INTERIOR';
  const available=new Set(categoryRows.map(x=>initial(x.name)));
- if(geoPreviewLetter!=='TODAS'&&!available.has(geoPreviewLetter))geoPreviewLetter='TODAS';
- const visible=geoPreviewLetter==='TODAS'?categoryRows:categoryRows.filter(x=>initial(x.name)===geoPreviewLetter);
+ if(geoPreviewLetter!=='TODAS'&&(!showAlphabet||!available.has(geoPreviewLetter)))geoPreviewLetter='TODAS';
+ const visible=showAlphabet&&geoPreviewLetter!=='TODAS'?categoryRows.filter(x=>initial(x.name)===geoPreviewLetter):categoryRows;
  const rowsHtml=visible.map(item=>`<tr><td>${esc(item.name)}</td><td style="text-align:right">${fmt(item.electorate)}</td><td style="text-align:right">${fmt(item.zonesCount??(scope==='city'?1:0))}</td><td style="text-align:right">${fmt(item.locationsCount||0)}</td><td style="text-align:right">${fmt(item.sectionsCount||0)}</td><td>${item.estimated?'Estimado':esc(item.source||'TSE/TRE')}</td></tr>`).join('');
  const note=stateMode?'O eleitorado estadual total é referência TSE 2026; a divisão por município é estimada conforme a população do IBGE.':'No Ceará, as zonas-sede listadas usam eleitorado, locais e seções oficiais do TSE/TRE-CE. Para municípios sem zona-sede própria, a divisão exibida é estimada. Uma zona pode abranger mais de um município.';
- const categories=stateMode?`<div class="geo-alphabet" aria-label="Tipo de município">${[['TODAS','Todos'],['CAPITAL','Capital'],['INTERIOR','Interior']].map(([value,label])=>`<button type="button" class="btn geo-letter ${geoPreviewKind===value?'active':''}" data-geo-kind="${value}">${label}</button>`).join('')}</div>`:'';
- const alphabet=['TODAS',...letters].map(letter=>`<button type="button" class="btn geo-letter ${geoPreviewLetter===letter?'active':''}" data-geo-letter="${letter}" ${letter!=='TODAS'&&!available.has(letter)?'disabled':''}>${letter==='TODAS'?'Todas':letter}</button>`).join('');
- host.innerHTML=`<div class="setting-block"><b>${title} — ${fmt(visible.length)} de ${fmt(categoryRows.length)} registros</b>${categories}<div class="geo-alphabet" aria-label="Filtrar por letra inicial">${alphabet}</div><div style="overflow:auto;max-height:340px;margin-top:7px"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left">${stateMode?'Município':'Zona eleitoral'}</th><th style="text-align:right">Eleitorado</th><th style="text-align:right">Zonas</th><th style="text-align:right">Locais</th><th style="text-align:right">Seções</th><th>Base</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><p class="help" style="margin-top:6px">${note}</p></div>`;
+ const categories=stateMode?`<div class="geo-alphabet geo-categories" aria-label="Escolher Capital ou Interior">${[['CAPITAL','Capital'],['INTERIOR','Interior']].map(([value,label])=>`<button type="button" class="btn geo-letter ${geoPreviewKind===value?'active':''}" data-geo-kind="${value}">${label}</button>`).join('')}</div>`:'';
+ const alphabet=showAlphabet?`<div class="geo-alphabet" aria-label="Filtrar por letra inicial">${['TODAS',...letters].map(letter=>`<button type="button" class="btn geo-letter ${geoPreviewLetter===letter?'active':''}" data-geo-letter="${letter}" ${letter!=='TODAS'&&!available.has(letter)?'disabled':''}>${letter==='TODAS'?'Todas':letter}</button>`).join('')}</div>`:'';
+ const emptyMessage=stateMode&&geoPreviewKind==='CAPITAL'&&!visible.length?'Não encontrei a capital deste estado na lista de municípios.':'Nenhum município encontrado para esta letra.';
+ host.innerHTML=`<div class="setting-block"><b>${title} — ${fmt(visible.length)} de ${fmt(categoryRows.length)} registros</b>${categories}${alphabet}<div style="overflow:auto;max-height:340px;margin-top:7px"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left">${stateMode?'Município':'Zona eleitoral'}</th><th style="text-align:right">Eleitorado</th><th style="text-align:right">Zonas</th><th style="text-align:right">Locais</th><th style="text-align:right">Seções</th><th>Base</th></tr></thead><tbody>${rowsHtml||`<tr><td colspan="6" style="padding:12px;text-align:center">${emptyMessage}</td></tr>`}</tbody></table></div><p class="help" style="margin-top:6px">${note}</p></div>`;
  host.querySelectorAll('[data-geo-kind]').forEach(button=>button.addEventListener('click',()=>{geoPreviewKind=button.dataset.geoKind;geoPreviewLetter='TODAS';renderGeoDataPreview(geoPreviewRows,geoPreviewScope)}));
  host.querySelectorAll('[data-geo-letter]').forEach(button=>button.addEventListener('click',()=>{geoPreviewLetter=button.dataset.geoLetter;renderGeoDataPreview(geoPreviewRows,geoPreviewScope)}));
 }
@@ -1242,8 +1245,9 @@ function bindEvents(){
   else{$('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES'}
  });
  $('countMode').addEventListener('change',updateModeSettings);
- $('geoScope').addEventListener('change',async()=>{await updateGeoFields();renderUnitEditor();renderAdvantageEditor();});
+ $('geoScope').addEventListener('change',async()=>{geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';await updateGeoFields();renderUnitEditor();renderAdvantageEditor();});
  $('geoState').addEventListener('change',async()=>{
+  geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';
   if($('geoScope').value==='city')await loadMunicipalities($('geoState').value);
   else await updateGeoElectorate();
  });
