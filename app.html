@@ -565,7 +565,7 @@ const partyLogoFiles={
  PRD:'Partido Renovação Democrática logo.svg',AGIR:'Logotipo do partido Agir.svg',
  MOBILIZA:'Logomarca Partido Mobiliza.png'
 };
-function candidatePartyLogo(id){const key=normalizePartyName(candidateParty(id)),file=partyLogoFiles[key];if(file)return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file);const old=String(config.candidatePartyLogos?.[id]||'').trim();return /^https?:\\/\\//i.test(old)?old:''}
+function candidatePartyLogo(id){const key=normalizePartyName(candidateParty(id)),file=partyLogoFiles[key];if(file)return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file);const old=String(config.candidatePartyLogos?.[id]||'').trim();return /^https?:\/\//i.test(old)?old:''}
 function candidateIdentityHtml(id){const logo=candidatePartyLogo(id),party=candidateParty(id);return `<div class="candidate-identity" style="background:${candidateColor(id)}22;border-left:5px solid ${candidateColor(id)}"><div class="candidate-identity-main">${logo?`<img class="party-logo" src="${esc(logo)}" alt="Logo ${esc(party||'do partido')}" onerror="this.style.display='none'">`:''}<div><b>${esc(config.candidates[id]||'Candidato')}</b><div class="candidate-party-label">${party?esc(party):'Partido não informado'}</div></div></div></div>`}
 function sortedCandidates(vals,ids=vals.map((_,i)=>i)){
  return ids.map(i=>({id:i,v:vals[i]||0})).sort((a,b)=>b.v-a.v||a.id-b.id)
@@ -861,7 +861,7 @@ async function updateGeoElectorate(){
   }catch(error){field.value='';renderGeoDataPreview([],'city');setGeoNote('Não consegui montar as zonas desta cidade: '+error.message);}
  }
 }
-async async function updateGeoFields(){
+async function updateGeoFields(){
  const scope=$('geoScope').value,uf=$('geoState').value;
  $('geoStateField').classList.toggle('hidden',scope==='custom');
  $('geoRegionField').classList.toggle('hidden',true);
