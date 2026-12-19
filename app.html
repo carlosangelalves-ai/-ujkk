@@ -202,6 +202,11 @@ label{color:#6c809d;font-size:11px;font-weight:900;letter-spacing:.06em}
 .abstention-stack .field:nth-child(3){border-left:4px solid #8c88d9}
 @media(max-width:520px){.abstention-stack .field{grid-template-columns:minmax(0,1fr);gap:7px}.abstention-stack .field input{max-width:150px}}
 
+
+.geo-alphabet{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.geo-alphabet .geo-letter{min-width:36px;padding:7px 9px;border-radius:10px;font-size:12px}
+.geo-alphabet .geo-letter.active{background:linear-gradient(135deg,#315fa9,#398fba);border-color:#3478b4;color:#fff;box-shadow:0 2px 0 #28578b}
+.geo-alphabet .geo-letter:disabled{opacity:.28;box-shadow:none}
 </style>
 </head>
 <body>
@@ -719,14 +724,24 @@ async function ensureApproxStateData(uf){
  return approximateStateGeoPromises[uf];
 }
 function setGeoNote(message){$('geoDataNote').textContent=message;}
+let geoPreviewRows=[],geoPreviewScope='state',geoPreviewLetter='TODAS';
 function renderGeoDataPreview(rows,scope){
  const host=$('geoDataPreview');
- if(!rows||!rows.length){host.innerHTML='';return}
+ if(!rows||!rows.length){host.innerHTML='';geoPreviewRows=[];return}
+ geoPreviewRows=[...rows].sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ geoPreviewScope=scope;
  const stateMode=scope==='state';
  const title=stateMode?'MUNICÍPIOS DA ELEIÇÃO ESTADUAL':'ZONAS ELEITORAIS DO MUNICÍPIO';
- const rowsHtml=rows.map(item=>`<tr><td>${esc(item.name)}</td><td style="text-align:right">${fmt(item.electorate)}</td><td style="text-align:right">${fmt(item.zonesCount??(scope==='city'?1:0))}</td><td style="text-align:right">${fmt(item.locationsCount||0)}</td><td style="text-align:right">${fmt(item.sectionsCount||0)}</td><td>${item.estimated?'Estimado':esc(item.source||'TSE/TRE')}</td></tr>`).join('');
+ const letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+ const initial=name=>(String(name||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').charAt(0).toUpperCase()||'#');
+ const available=new Set(geoPreviewRows.map(x=>initial(x.name)));
+ if(geoPreviewLetter!=='TODAS'&&!available.has(geoPreviewLetter))geoPreviewLetter='TODAS';
+ const visible=geoPreviewLetter==='TODAS'?geoPreviewRows:geoPreviewRows.filter(x=>initial(x.name)===geoPreviewLetter);
+ const rowsHtml=visible.map(item=>`<tr><td>${esc(item.name)}</td><td style="text-align:right">${fmt(item.electorate)}</td><td style="text-align:right">${fmt(item.zonesCount??(scope==='city'?1:0))}</td><td style="text-align:right">${fmt(item.locationsCount||0)}</td><td style="text-align:right">${fmt(item.sectionsCount||0)}</td><td>${item.estimated?'Estimado':esc(item.source||'TSE/TRE')}</td></tr>`).join('');
  const note=stateMode?'O eleitorado estadual total é referência TSE 2026; a divisão por município é estimada conforme a população do IBGE.':'No Ceará, as zonas-sede listadas usam eleitorado, locais e seções oficiais do TSE/TRE-CE. Para municípios sem zona-sede própria, a divisão exibida é estimada. Uma zona pode abranger mais de um município.';
- host.innerHTML=`<div class="setting-block"><b>${title} — ${fmt(rows.length)} registros</b><div style="overflow:auto;max-height:340px;margin-top:7px"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left">${stateMode?'Município':'Zona eleitoral'}</th><th style="text-align:right">Eleitorado</th><th style="text-align:right">Zonas</th><th style="text-align:right">Locais</th><th style="text-align:right">Seções</th><th>Base</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><p class="help" style="margin-top:6px">${note}</p></div>`;
+ const alphabet=['TODAS',...letters].map(letter=>`<button type="button" class="btn geo-letter ${geoPreviewLetter===letter?'active':''}" data-geo-letter="${letter}" ${letter!=='TODAS'&&!available.has(letter)?'disabled':''}>${letter==='TODAS'?'Todas':letter}</button>`).join('');
+ host.innerHTML=`<div class="setting-block"><b>${title} — ${fmt(visible.length)} de ${fmt(rows.length)} registros</b><div class="geo-alphabet" aria-label="Filtrar por letra inicial">${alphabet}</div><div style="overflow:auto;max-height:340px;margin-top:7px"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left">${stateMode?'Município':'Zona eleitoral'}</th><th style="text-align:right">Eleitorado</th><th style="text-align:right">Zonas</th><th style="text-align:right">Locais</th><th style="text-align:right">Seções</th><th>Base</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><p class="help" style="margin-top:6px">${note}</p></div>`;
+ host.querySelectorAll('[data-geo-letter]').forEach(button=>button.addEventListener('click',()=>{geoPreviewLetter=button.dataset.geoLetter;renderGeoDataPreview(geoPreviewRows,geoPreviewScope)}));
 }
 function savedGeoUnitsForCurrentSelection(){
  if(!config.geo||!Array.isArray(config.units)||!config.units.length)return null;
