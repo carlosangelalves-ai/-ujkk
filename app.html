@@ -550,7 +550,22 @@ function currentTotal(){return totalElectorate()}
 function percentage(v,total){return total?((v/total)*100).toFixed(2).replace('.',',')+'%':'0,00%'}
 function candidateColor(id){return config.candidateColors?.[id]||colors[id%colors.length]||'#64748b'}
 function candidateParty(id){return config.candidateParties?.[id]||''}
-function candidatePartyLogo(id){const url=String(config.candidatePartyLogos?.[id]||'').trim();return /^https?:\\/\\//i.test(url)?url:''}
+function normalizePartyName(value){return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'')}
+const partyLogoFiles={
+ PL:'Partido Liberal (Brazil) logo.svg',PARTIDOLIBERAL:'Partido Liberal (Brazil) logo.svg',
+ PP:'Progressistas (Brazil) logo.svg',PROGRESSISTAS:'Progressistas (Brazil) logo.svg',
+ PSD:'PSD Brazil logo.svg',PSDB:'2023 logo of the Brazilian Social Democracy Party.svg',
+ PSOL:'Logo PSOL roxo.svg',PT:'PT (Brazil) logo 2021.svg',MDB:'Movimento Democrático Brasileiro (2017).svg',
+ UNIAO:'União Brasil logo.svg',UNIAOBRASIL:'União Brasil logo.svg',REPUBLICANOS:'Republicanos (Brazil) wordmark.svg',
+ PDT:'LogoPDT.svg',PSB:'Logo of the Brazilian Socialist Party (wordmark color).svg',
+ PODE:'Podemos (Brasil) logo.svg',PODEMOS:'Podemos (Brasil) logo.svg',AVANTE:'Avante 70 (Brasil) logo.svg',
+ NOVO:'Partido Novo logo (2023).svg',PCDOB:'PCdoB logo.svg',PV:'PV Logo.svg',
+ CIDADANIA:'Cidadania (Brasil) logo.svg',SOLIDARIEDADE:'Solidariedade 77 (Brasil) logo.svg',
+ REDE:'Rede Sustentabilidade logo.svg',REDESUSTENTABILIDADE:'Rede Sustentabilidade logo.svg',
+ PRD:'Partido Renovação Democrática logo.svg',AGIR:'Logotipo do partido Agir.svg',
+ MOBILIZA:'Logomarca Partido Mobiliza.png'
+};
+function candidatePartyLogo(id){const key=normalizePartyName(candidateParty(id)),file=partyLogoFiles[key];if(file)return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file);const old=String(config.candidatePartyLogos?.[id]||'').trim();return /^https?:\\/\\//i.test(old)?old:''}
 function candidateIdentityHtml(id){const logo=candidatePartyLogo(id),party=candidateParty(id);return `<div class="candidate-identity" style="background:${candidateColor(id)}22;border-left:5px solid ${candidateColor(id)}"><div class="candidate-identity-main">${logo?`<img class="party-logo" src="${esc(logo)}" alt="Logo ${esc(party||'do partido')}" onerror="this.style.display='none'">`:''}<div><b>${esc(config.candidates[id]||'Candidato')}</b><div class="candidate-party-label">${party?esc(party):'Partido não informado'}</div></div></div></div>`}
 function sortedCandidates(vals,ids=vals.map((_,i)=>i)){
  return ids.map(i=>({id:i,v:vals[i]||0})).sort((a,b)=>b.v-a.v||a.id-b.id)
@@ -570,21 +585,17 @@ function renderCandidateEditor(){
  const oldNames=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')].map(x=>x.value);
  const oldColors=[...$('candidateEditor').querySelectorAll('[data-candidate-color]')].map(x=>x.value);
  const oldParties=[...$('candidateEditor').querySelectorAll('[data-candidate-party]')].map(x=>x.value);
- const oldLogos=[...$('candidateEditor').querySelectorAll('[data-candidate-logo]')].map(x=>x.value);
  const names=oldNames.length?oldNames:config.candidates;
  const parties=oldParties.length?oldParties:config.candidateParties||[];
- const logos=oldLogos.length?oldLogos:config.candidatePartyLogos||[];
  const campaignColors=oldColors.length?oldColors:config.candidateColors||colors;
  $('candidateEditor').innerHTML=Array.from({length:count},(_,i)=>{
   const color=campaignColors[i]||colors[i%colors.length];
-  const party=parties[i]||'',logo=logos[i]||'';
+  const party=parties[i]||'';
   return `<div class="editor-card candidate-editor-card" style="border-top:5px solid ${color};background:${color}12">
    <div class="field"><label for="candidateName${i}">CANDIDATO ${i+1}</label>
     <input id="candidateName${i}" data-candidate-name="${i}" maxlength="45" value="${esc(names[i]??('Candidato '+(i+1)))}">
    </div><div class="field"><label for="candidateParty${i}">PARTIDO / SIGLA</label>
     <input id="candidateParty${i}" data-candidate-party="${i}" list="popularParties" maxlength="35" value="${esc(party)}" placeholder="Ex.: PL, PT, PSD">
-   </div><div class="field"><label for="candidateLogo${i}">LINK DA FOTO / LOGO DO PARTIDO</label>
-    <input id="candidateLogo${i}" data-candidate-logo="${i}" type="url" value="${esc(logo)}" placeholder="Cole o link da imagem">
    </div><div class="field"><label for="candidateColor${i}">COR DE FUNDO DO CANDIDATO</label>
     <input id="candidateColor${i}" data-candidate-color="${i}" type="color" value="${color}" aria-label="Escolher cor de fundo do candidato ${i+1}" style="height:39px;padding:4px;cursor:pointer">
    </div>
@@ -926,7 +937,6 @@ async function setSettings(){
  const candidateNames=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')].map(x=>x.value.trim());
  const candidateColors=[...$('candidateEditor').querySelectorAll('[data-candidate-color]')].map((x,i)=>/^#[0-9a-fA-F]{6}$/.test(x.value)?x.value:colors[i%colors.length]);
  const candidateParties=[...$('candidateEditor').querySelectorAll('[data-candidate-party]')].map(x=>x.value.trim());
- const candidatePartyLogos=[...$('candidateEditor').querySelectorAll('[data-candidate-logo]')].map(x=>/^https?:\\/\\//i.test(x.value.trim())?x.value.trim():'');
  let unitNames=[...$('unitEditor').querySelectorAll('[data-unit-name]')].map(x=>x.value.trim());
  let capacities=[...$('unitEditor').querySelectorAll('[data-unit-voters]')].map(x=>Number(x.value));
  let geoUnits=null;
@@ -967,7 +977,7 @@ async function setSettings(){
   bulletinCount:mode==='bulletins'?bulletinCount:20,
   abstentionPercent,blankPercent,nullPercent,
   candidates:candidateNames,
-  candidateColors,candidateParties,candidatePartyLogos,
+  candidateColors,candidateParties,
   geo:{scope:geoScope,uf:geoUF,city:geoCity,year:2026,source:geoScope==='custom'?'manual':'TSE/TRE 2026 + IBGE municipal population allocation',estimated:geoScope!=='custom'},
   units:geoUnits||unitNames.map((name,i)=>({name,electorate:capacities[i],advantage:advantages[i]?.advantage??-1,strength:advantages[i]?.strength??'medium'}))
  };
