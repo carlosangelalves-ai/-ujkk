@@ -1,0 +1,1155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Simulador de Eleição</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1723;--card:rgba(17,32,47,.97);--panel:#20364a;--text:#f3f7fa;--muted:#b2c1cc;--line:rgba(190,211,224,.17);--green:#16804d;--gold:#d9b64f;--red:#963d42}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% 0%,rgba(18,90,58,.18),transparent 48%),var(--bg);color:var(--text);font:15px/1.45 system-ui,Segoe UI,Arial,sans-serif;position:relative;isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.09;background:linear-gradient(155deg,transparent 35%,#ffdf00 35%,#ffdf00 65%,transparent 65%) center/ min(76vw,980px) min(47vw,560px) no-repeat,radial-gradient(circle at center,#002776 0 18%,transparent 18.5%) center/min(76vw,980px) min(47vw,560px) no-repeat,linear-gradient(#009b3a,#009b3a) center/min(76vw,980px) min(47vw,560px) no-repeat}
+main{max-width:1120px;margin:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:0 8px 22px rgba(0,0,0,.13);backdrop-filter:blur(5px)}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:3px solid var(--gold)!important}
+h1{font-size:clamp(21px,3vw,27px);letter-spacing:.02em;line-height:1.2;margin:0}
+h2{font-size:18px;margin:0 0 5px}
+h3{font-size:14px;margin:0 0 7px}
+p{margin:0}
+.muted{color:var(--muted);font-size:13px}
+.round-label{display:inline-block;margin-top:8px;padding:3px 9px;border:1px solid rgba(217,182,79,.38);border-radius:99px;color:#e8cb76;font-size:11px;font-weight:800;letter-spacing:.06em}
+.header-metrics{text-align:right;min-width:150px}
+.clock{font-size:clamp(23px,4vw,31px);font-weight:850;line-height:1.2;font-variant-numeric:tabular-nums}
+.electorate-pill{display:inline-block;margin-top:6px;padding:4px 9px;border-radius:99px;background:rgba(22,128,77,.2);border:1px solid rgba(72,190,125,.35);color:#baf0d0;font-size:12px;font-weight:850}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.between{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.btn{border:1px solid var(--line);background:linear-gradient(180deg,#29435a,#1d3448);color:var(--text);padding:10px 13px;border-radius:10px;font-weight:750;cursor:pointer;transition:filter .15s,transform .15s}
+.btn:hover:not(:disabled){filter:brightness(1.09);transform:translateY(-1px)}
+.btn:disabled{opacity:.42;cursor:not-allowed}
+.btn.primary{background:linear-gradient(180deg,#1c9560,#147344);border-color:#249a65}
+.btn.danger{background:#81383d;border-color:#a14b52}
+.btn.gold{background:linear-gradient(180deg,#a27d26,#775b1c);border-color:#b99642}
+input,select{width:100%;padding:9px 10px;border:1px solid rgba(190,211,224,.22);border-radius:8px;background:#101f30;color:var(--text);font:inherit}
+input:focus-visible,select:focus-visible,.btn:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-weight:700;letter-spacing:.02em}
+.field{min-width:0}
+.help{font-size:12px;color:var(--muted);margin-top:4px;line-height:1.45}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.editor-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:9px}
+.editor-card{border:1px solid var(--line);border-radius:11px;padding:10px;background:rgba(255,255,255,.025);min-width:0}
+.editor-card .field+.field{margin-top:8px}
+.candidate-editor-card{display:grid;grid-template-columns:1fr 82px;gap:8px;align-items:end}
+.unit-editor-card{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:end}
+.count-box{display:flex;align-items:center;gap:8px}
+.count-box input{max-width:110px}
+.progress{height:11px;background:rgba(255,255,255,.11);border-radius:99px;overflow:hidden;margin:10px 0}
+.progress-fill{height:100%;width:0%;background:linear-gradient(90deg,#16804d,#43bd7c);transition:width .15s}
+.summary-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.candidate-result{padding:10px;border:1px solid var(--line);border-radius:11px;margin-top:8px}
+.turnout-stat{padding:10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025);min-width:0}
+.turnout-stat b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.turnout-stat span{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+.candidate-line{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:middle}
+.bar{height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:7px}
+.bar>div{height:100%;border-radius:99px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tab.active{background:#176b48;border-color:#31a36e}
+.unit-card{border:1px solid var(--line);border-radius:11px;padding:11px;background:rgba(255,255,255,.025)}
+.rank-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.rank-row:first-child{border-top:0}
+.hidden{display:none!important}
+.notice{padding:12px;border:1px solid rgba(217,182,79,.35);border-radius:11px;background:rgba(135,101,29,.13)}
+.notice.success{border-color:rgba(72,190,125,.35);background:rgba(22,128,77,.13)}
+.notice.warn{border-color:rgba(225,160,65,.4);background:rgba(135,88,24,.14)}
+.footer{text-align:center;padding:4px 0 9px;line-height:1.5}
+@media(max-width:680px){main{padding:12px;gap:11px}.config-grid,.editor-list,.summary-grid{grid-template-columns:1fr}.unit-editor-card{grid-template-columns:minmax(0,1fr) 105px}.candidate-editor-card{grid-template-columns:1fr 75px}.header-metrics{min-width:120px}.tabs{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="panel">
+  <div>
+    <h1 id="mainTitle">SIMULADOR DE ELEIÇÃO</h1>
+    <div id="roundBadge" class="round-label">1º TURNO</div>
+  </div>
+  <div class="header-metrics">
+    <div id="clockCaption" class="muted">TEMPO RESTANTE</div>
+    <div id="clock" class="clock">10:00:00</div>
+    <div id="electorateDisplay" class="electorate-pill">1.027 ELEITORES</div>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="between"><b id="statusText">PRONTO PARA COMEÇAR</b><b id="progressText">0,00%</b></div>
+  <div class="progress"><div id="progressBar" class="progress-fill"></div></div>
+  <div class="between muted"><span id="countText">0 de 1.027 votos apurados</span><span id="remainingText">1.027 restantes</span></div>
+  <div id="modeStatus" class="help" style="margin-top:8px">Modo de apuração: por tempo.</div>
+  <div class="grid2" style="margin-top:12px">
+    <button id="startBtn" class="btn primary">▶ INICIAR APURAÇÃO</button>
+    <button id="pauseBtn" class="btn" disabled>Ⅱ PAUSAR</button>
+  </div>
+  <button id="nextBulletinBtn" class="btn primary hidden" style="width:100%;margin-top:8px">▣ APURAR PRÓXIMO BOLETIM</button>
+  <button id="resetBtn" class="btn danger" style="width:100%;margin-top:8px">↻ REINICIAR APURAÇÃO</button>
+  <p id="countingNote" class="help" style="margin-top:9px">A apuração será distribuída ao longo do tempo configurado.</p>
+</section>
+
+<section class="panel">
+  <div class="section-head"><h2>Salvar ou carregar jogo</h2><span class="muted">Não perca sua simulação</span></div>
+  <div class="grid2">
+    <button id="saveBtn" class="btn gold">↓ SALVAR JOGO</button>
+    <button id="loadBtn" class="btn">↑ CARREGAR ARQUIVO</button>
+  </div>
+  <button id="continueSavedBtn" class="btn" style="width:100%;margin-top:8px">↻ CONTINUAR ÚLTIMO JOGO SALVO</button>
+  <input type="file" id="loadFile" accept=".json,application/json" class="hidden">
+  <div id="saveMessage" class="help" aria-live="polite" style="margin-top:8px">Salvar jogo guarda as configurações e o andamento. Também baixa um arquivo de segurança.</div>
+</section>
+
+<section class="panel">
+  <div class="section-head">
+    <h2>Configurações da simulação</h2>
+    <button id="toggleSettings" class="btn">⚙ ABRIR CONFIGURAÇÕES</button>
+  </div>
+  <div id="settingsPanel" class="hidden">
+    <p class="muted" style="margin-bottom:12px">Personalize candidatos e apuração. Escolha o estado ou município; a lista de cidades e as estimativas de eleitorado, zonas e locais são preenchidas automaticamente.</p>
+    <div class="setting-block" style="margin-top:14px">
+      <h3>TIPO E LOCAL DA ELEIÇÃO</h3>
+      <p class="help" style="margin-bottom:9px">Na eleição para governador, aparecem todos os municípios do estado e o eleitorado de cada um. Na eleição para prefeito, aparecem as zonas eleitorais da cidade com seus eleitorados, locais e seções. Onde há base oficial disponível, os números vêm do TSE/TRE; os demais aparecem identificados como estimativas.</p>
+      <div class="config-grid">
+        <div class="field">
+          <label for="geoScope">TIPO DE ELEIÇÃO</label>
+          <select id="geoScope">
+            <option value="custom">Simulação personalizada</option>
+            <option value="state">Governo estadual</option>
+            <option value="city">Prefeitura municipal</option>
+          </select>
+        </div>
+        <div class="field" id="geoStateField">
+          <label for="geoState">ESTADO</label>
+          <select id="geoState">
+            <option value="AC">Acre</option><option value="AL">Alagoas</option><option value="AP">Amapá</option><option value="AM">Amazonas</option>
+            <option value="BA">Bahia</option><option value="CE" selected>Ceará</option><option value="DF">Distrito Federal</option><option value="ES">Espírito Santo</option>
+            <option value="GO">Goiás</option><option value="MA">Maranhão</option><option value="MT">Mato Grosso</option><option value="MS">Mato Grosso do Sul</option>
+            <option value="MG">Minas Gerais</option><option value="PA">Pará</option><option value="PB">Paraíba</option><option value="PR">Paraná</option>
+            <option value="PE">Pernambuco</option><option value="PI">Piauí</option><option value="RJ">Rio de Janeiro</option><option value="RN">Rio Grande do Norte</option>
+            <option value="RS">Rio Grande do Sul</option><option value="RO">Rondônia</option><option value="RR">Roraima</option><option value="SC">Santa Catarina</option>
+            <option value="SP">São Paulo</option><option value="SE">Sergipe</option><option value="TO">Tocantins</option>
+          </select>
+        </div>
+        <div class="field hidden" id="geoRegionField">
+          <label for="geoRegion">ÁREA DO ESTADO</label>
+          <select id="geoRegion"><option value="whole">Estado inteiro — todos os municípios</option></select>
+        </div>
+        <div class="field hidden" id="geoCityField">
+          <label for="geoCity">MUNICÍPIO</label>
+          <select id="geoCity"><option value="Fortaleza">Fortaleza</option></select>
+        </div>
+        <div class="field hidden" id="geoElectorateField">
+          <label for="geoElectorate">ELEITORADO TOTAL</label>
+          <input id="geoElectorate" type="number" min="1" max="100000000" step="1" placeholder="Carregando dados geográficos…" readonly>
+        </div>
+      </div>
+      <p id="geoDataNote" class="help" aria-live="polite" style="margin-top:8px">Selecione o tipo de eleição para configurar o estado ou município.</p>
+      <div class="notice" style="margin-top:10px">
+        <b>Dados geográficos preenchidos automaticamente</b>
+        <p class="help" style="margin-top:5px">A lista completa de municípios vem do IBGE. O total estadual usa a referência de eleitorado do TSE 2026 e é distribuído entre municípios conforme a população do IBGE. No Ceará, a base oficial de 2026 informa 109 zonas, eleitorado, locais e seções por zona; Fortaleza usa a atualização do TRE-CE de 17/12/2026. Os dados estimados ficam identificados.</p>
+      </div>
+      <div id="geoDataPreview" class="help" aria-live="polite" style="margin-top:10px"></div>
+
+    <div class="config-grid">
+      <div class="field">
+        <label for="electionName">NOME DA ELEIÇÃO / SIMULAÇÃO</label>
+        <input id="electionName" maxlength="80" value="SIMULADOR DE ELEIÇÃO" placeholder="Ex.: Eleição municipal de Fortaleza">
+      </div>
+      <div class="field">
+        <label for="unitLabel">COMO CHAMAR OS LOCAIS?</label>
+        <input id="unitLabel" maxlength="30" value="Locais" placeholder="Ex.: Bairros, turmas, zonas, seções">
+      </div>
+      <div class="field">
+        <label for="electionFormat">FORMATO DA ELEIÇÃO</label>
+        <select id="electionFormat">
+          <option value="two">1º turno + 2º turno se ninguém passar de 50%</option>
+          <option value="single">Turno único — vence quem tiver mais votos</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="countMode">MODO DE APURAÇÃO</label>
+        <select id="countMode">
+          <option value="time">Por tempo — automático</option>
+          <option value="bulletins">Por boletins — um de cada vez</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="timeSettings" class="setting-block" style="margin-top:14px">
+      <h3>Tempo da apuração</h3>
+      <div class="grid2">
+        <div class="field"><label for="durationHours">HORAS (MÁXIMO 10)</label><input id="durationHours" type="number" min="0" max="10" step="1" value="10"></div>
+        <div class="field"><label for="durationMinutes">MINUTOS</label><input id="durationMinutes" type="number" min="0" max="59" step="1" value="0"></div>
+      </div>
+      <p class="help">A contagem acontece automaticamente e termina quando o tempo acabar.</p>
+    </div>
+
+    <div id="bulletinSettings" class="setting-block hidden" style="margin-top:14px">
+      <h3>Quantidade de boletins</h3>
+      <div class="field"><label for="bulletinCount">QUANTOS BOLETINS SERÃO APURADOS?</label><input id="bulletinCount" type="number" min="1" max="500" step="1" value="20"></div>
+      <p class="help">Cada clique em “Apurar próximo boletim” libera uma parte dos votos. O último boletim completa 100%.</p>
+    </div>
+
+    <div id="manualUnitsBlock" class="setting-block" style="margin-top:14px">
+      <div class="section-head">
+        <div><h3>ELEITORADO / LOCAIS</h3><p class="help">Escolha quantos locais participarão e dê um nome para cada um.</p></div>
+        <div class="field count-box"><label for="unitCount">QUANTIDADE</label><input id="unitCount" type="number" min="1" max="50" value="3"></div>
+      </div>
+      <div id="unitEditor" class="editor-list"></div>
+    </div>
+
+    <div class="setting-block" style="margin-top:14px">
+      <h3>ABSTENÇÃO, VOTOS BRANCOS E NULOS</h3>
+      <div class="config-grid">
+        <div class="field">
+          <label for="abstentionPercent">ABSTENÇÃO (% DO ELEITORADO)</label>
+          <input id="abstentionPercent" type="number" min="0" max="99.9" step="0.1" value="0">
+        </div>
+        <div class="field">
+          <label for="blankPercent">VOTOS BRANCOS (% DOS QUE COMPARECERAM)</label>
+          <input id="blankPercent" type="number" min="0" max="100" step="0.1" value="0">
+        </div>
+        <div class="field">
+          <label for="nullPercent">VOTOS NULOS (% DOS QUE COMPARECERAM)</label>
+          <input id="nullPercent" type="number" min="0" max="100" step="0.1" value="0">
+        </div>
+      </div>
+      <p class="help">A abstenção é calculada sobre o eleitorado apto. Brancos e nulos são calculados sobre quem compareceu. A soma de brancos e nulos não pode passar de 100%; os votos restantes são distribuídos entre os candidatos.</p>
+    </div>
+
+    <div class="setting-block" style="margin-top:14px">
+      <div class="section-head">
+        <div><h3>CANDIDATOS</h3><p class="help">Defina de 2 a 10 candidatos.</p></div>
+        <div class="field count-box"><label for="candidateCount">QUANTIDADE</label><input id="candidateCount" type="number" min="2" max="10" value="4"></div>
+      </div>
+      <div id="candidateEditor" class="editor-list"></div>
+    </div>
+
+    <div class="setting-block" style="margin-top:14px">
+      <button id="toggleAdvantages" class="btn" style="width:100%">＋ PREFERÊNCIAS POR LOCAL (OPCIONAL)</button>
+      <div id="advantagesPanel" class="hidden" style="margin-top:10px">
+        <p class="help">Escolha um candidato que terá uma preferência simulada em determinado local. Deixe “Sem preferência” para manter as chances iguais. Isso é apenas um recurso da simulação.</p>
+        <div id="advantageEditor" class="editor-list"></div>
+      </div>
+    </div>
+
+    <button id="applyBtn" class="btn primary" style="width:100%;margin-top:14px">APLICAR CONFIGURAÇÕES E REINICIAR</button>
+    <button id="applyAdvantagesLiveBtn" class="btn gold" style="width:100%;margin-top:8px">APLICAR SÓ AS VANTAGENS, SEM REINICIAR</button>
+    <p id="settingsMessage" class="help" aria-live="polite" style="margin-top:8px"></p>
+    <p class="help" style="margin-top:7px">Para alterar os dados de uma eleição territorial, carregue a base oficial do TSE e selecione novamente o estado ou município. O botão de salvar jogo guarda o andamento atual e os eleitorados carregados.</p>
+  </div>
+</section>
+
+<section id="directRunoffPrompt" class="panel notice warn hidden">
+  <h2>Você quer fazer segundo turno direto?</h2>
+  <p id="directRunoffQuestion" style="margin:5px 0 10px">Você cadastrou dois candidatos. Deseja iniciar diretamente o segundo turno com eles?</p>
+  <div class="grid2">
+    <button id="directYesBtn" class="btn primary">SIM, COMEÇAR NO 2º TURNO</button>
+    <button id="directNoBtn" class="btn">NÃO, COMEÇAR NO 1º TURNO</button>
+  </div>
+</section>
+
+<section id="runoffPrompt" class="panel notice warn hidden">
+  <h2>Segundo turno disponível</h2>
+  <p id="runoffQuestion" style="margin:5px 0 10px">Nenhum candidato passou de 50%. Os dois mais votados podem disputar o segundo turno.</p>
+  <div class="grid2">
+    <button id="yesRunoff" class="btn primary">SIM, REALIZAR 2º TURNO</button>
+    <button id="noRunoff" class="btn">NÃO, ENCERRAR A ELEIÇÃO</button>
+  </div>
+</section>
+
+<section id="mathNotice" class="panel notice success hidden"></section>
+
+<nav class="tabs">
+  <button class="btn tab active" data-page="overview">RESULTADO GERAL</button>
+  <button class="btn tab" data-page="units">RESULTADO POR LOCAL</button>
+</nav>
+<section id="page-overview" class="panel">
+  <h2 id="resultHeading">CLASSIFICAÇÃO GERAL</h2>
+  <p id="resultSubheading" class="muted" style="margin:4px 0 9px">Votos de todos os locais somados.</p>
+  <div id="turnoutSummary" class="summary-grid" style="margin:10px 0"></div>
+  <div id="ranking"></div>
+  <div id="roundHistory" style="margin-top:12px"></div>
+</section>
+<section id="page-units" class="panel hidden">
+  <h2 id="unitsHeading">RESULTADOS POR LOCAL</h2>
+  <p class="muted" style="margin:4px 0 10px">Cada local mostra sua quantidade de votos e a classificação dos candidatos.</p>
+  <div id="unitResults" class="editor-list"></div>
+</section>
+<footer class="muted footer">Simulador fictício e personalizável. Os resultados são gerados para fins de simulação e não representam uma apuração oficial. Os totais estaduais usam referência TSE 2026; os eleitorados por município são distribuídos proporcionalmente à população do IBGE. No Ceará, as zonas-sede usam dados oficiais TSE/TRE-CE 2026, com Fortaleza atualizada em 17/12/2026; municípios sem zona-sede própria ficam marcados como estimativa.</footer>
+</main>
+
+<style>
+.setting-block{border-top:1px solid var(--line);padding-top:13px}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const fmt=n=>Math.round(n).toLocaleString('pt-BR');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const colors=['#2878d0','#e18a32','#21a36a','#a16bd3','#d45d83','#1b9cad','#c09a29','#596bd4','#79a83a','#cb5050'];
+const stateCapitals={AC:'Rio Branco',AL:'Maceió',AP:'Macapá',AM:'Manaus',BA:'Salvador',CE:'Fortaleza',DF:'Brasília',ES:'Vitória',GO:'Goiânia',MA:'São Luís',MT:'Cuiabá',MS:'Campo Grande',MG:'Belo Horizonte',PA:'Belém',PB:'João Pessoa',PR:'Curitiba',PE:'Recife',PI:'Teresina',RJ:'Rio de Janeiro',RN:'Natal',RS:'Porto Alegre',RO:'Porto Velho',RR:'Boa Vista',SC:'Florianópolis',SP:'São Paulo',SE:'Aracaju',TO:'Palmas'};
+const normalizeCity=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
+const stateNames={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
+// Totais estaduais de referência do eleitorado 2026 (TSE); os valores por município são estimados pelo rateio da população do IBGE.
+const stateElectorates2026={AC:614375,AL:2441794,AP:577534,AM:2801182,BA:11321005,CE:6991044,DF:2253132,ES:2990490,GO:5080755,MA:5186562,MT:2638230,MS:2024884,MG:16377659,PA:6265355,PB:3247397,PR:8609026,PE:7225744,PI:2708160,RJ:12857000,RN:2660565,RS:8526233,RO:1267105,RR:401496,SC:5725753,SP:34104226,SE:1740124,TO:1182307};
+const ibgeStateIds={AC:12,AL:27,AP:16,AM:13,BA:29,CE:23,DF:53,ES:32,GO:52,MA:21,MT:51,MS:50,MG:31,PA:15,PB:25,PR:41,PE:26,PI:22,RJ:33,RN:24,RS:43,RO:11,RR:14,SC:42,SP:35,SE:28,TO:17};
+const cityElectorateOverrides={
+ 'CE|fortaleza':1789812,'CE|caucaia':249377,'CE|juazeiro do norte':222282,'CE|sobral':196119,'CE|maracanau':179379,'CE|crato':95929,
+ 'SP|sao paulo':9135407,'RJ|rio de janeiro':4950429,'MG|belo horizonte':1960000,'BA|salvador':1950000,
+ 'PR|curitiba':1400000,'PE|recife':1200000,'RS|porto alegre':1100000,'AM|manaus':1400000,
+ 'GO|goiania':1050000,'PA|belem':1050000,'ES|vitoria':250000,'DF|brasilia':2253132,
+ 'MA|sao luis':800000,'PB|joao pessoa':600000,'RN|natal':600000,'AL|maceio':700000,
+ 'MT|cuiaba':450000,'MS|campo grande':650000,'SC|florianopolis':400000,'RO|porto velho':350000,
+ 'RR|boa vista':220000,'AC|rio branco':280000,'AP|macapa':260000,'TO|palmas':200000,'SE|aracaju':450000
+};
+const cityZoneCountOverrides={'SP|sao paulo':57,'CE|fortaleza':17};
+let ibgePopulationPromise=null;
+const approximateStateGeoCache={};
+const approximateStateGeoPromises={};
+const IBGE_POPULATION_URL='https://servicodados.ibge.gov.br/api/v3/agregados/6579/periodos/2025/variaveis/9324?localidades=N6%5Ball%5D';
+const TRE_CE_FORTALEZA_ZONES=[
+ {code:'001',electorate:126751,locationsCount:41,sectionsCount:354},{code:'002',electorate:108058,locationsCount:31,sectionsCount:310},
+ {code:'003',electorate:97073,locationsCount:39,sectionsCount:368},{code:'080',electorate:99203,locationsCount:38,sectionsCount:326},
+ {code:'082',electorate:99750,locationsCount:38,sectionsCount:326},{code:'083',electorate:108351,locationsCount:40,sectionsCount:313},
+ {code:'085',electorate:93208,locationsCount:39,sectionsCount:292},{code:'093',electorate:91599,locationsCount:40,sectionsCount:251},
+ {code:'094',electorate:99965,locationsCount:49,sectionsCount:353},{code:'095',electorate:106602,locationsCount:43,sectionsCount:291},
+ {code:'112',electorate:116231,locationsCount:37,sectionsCount:337},{code:'113',electorate:106307,locationsCount:50,sectionsCount:395},
+ {code:'114',electorate:105614,locationsCount:40,sectionsCount:292},{code:'115',electorate:105684,locationsCount:35,sectionsCount:351},
+ {code:'116',electorate:112800,locationsCount:43,sectionsCount:325},{code:'117',electorate:106598,locationsCount:44,sectionsCount:302},
+ {code:'118',electorate:106018,locationsCount:37,sectionsCount:284}
+];
+// Zonas eleitorais do Ceará: base oficial TRE-CE/TSE, 1º turno de 2026 (04/10/2026). A coluna Sede identifica a sede da zona.
+const TRE_CE_OFFICIAL_ZONES=[{"code":"001","seat":"FORTALEZA","locations":41,"sections":354,"electorate":126601,"date":"04/10/2026"},{"code":"002","seat":"FORTALEZA","locations":31,"sections":310,"electorate":108123,"date":"04/10/2026"},{"code":"003","seat":"FORTALEZA","locations":39,"sections":368,"electorate":96920,"date":"04/10/2026"},{"code":"004","seat":"MARANGUAPE","locations":91,"sections":360,"electorate":93449,"date":"04/10/2026"},{"code":"005","seat":"BATURITÉ","locations":71,"sections":227,"electorate":55725,"date":"04/10/2026"},{"code":"006","seat":"QUIXADÁ","locations":153,"sections":389,"electorate":102446,"date":"04/10/2026"},{"code":"007","seat":"CASCAVEL","locations":89,"sections":294,"electorate":81725,"date":"04/10/2026"},{"code":"008","seat":"ARACATI","locations":123,"sections":340,"electorate":92329,"date":"04/10/2026"},{"code":"009","seat":"RUSSAS","locations":80,"sections":245,"electorate":68376,"date":"04/10/2026"},{"code":"010","seat":"JAGUARIBE","locations":51,"sections":195,"electorate":49474,"date":"04/10/2026"},{"code":"011","seat":"QUIXERAMOBIM","locations":87,"sections":226,"electorate":60112,"date":"04/10/2026"},{"code":"012","seat":"SENADOR POMPEU","locations":67,"sections":179,"electorate":32399,"date":"04/10/2026"},{"code":"013","seat":"IGUATU","locations":150,"sections":461,"electorate":106579,"date":"04/10/2026"},{"code":"014","seat":"LAVRAS DA MANGABEIRA","locations":29,"sections":114,"electorate":24131,"date":"04/10/2026"},{"code":"015","seat":"ICÓ","locations":82,"sections":330,"electorate":75502,"date":"04/10/2026"},{"code":"016","seat":"MISSÃO VELHA","locations":35,"sections":120,"electorate":30981,"date":"04/10/2026"},{"code":"017","seat":"ITAPIPOCA","locations":126,"sections":449,"electorate":118809,"date":"04/10/2026"},{"code":"018","seat":"ASSARÉ","locations":52,"sections":162,"electorate":33396,"date":"04/10/2026"},{"code":"019","seat":"TAUÁ","locations":143,"sections":321,"electorate":74533,"date":"04/10/2026"},{"code":"020","seat":"CRATEÚS","locations":97,"sections":322,"electorate":70445,"date":"04/10/2026"},{"code":"021","seat":"IPU","locations":68,"sections":174,"electorate":41740,"date":"04/10/2026"},{"code":"022","seat":"SÃO BENEDITO","locations":54,"sections":214,"electorate":52121,"date":"04/10/2026"},{"code":"023","seat":"URUBURETAMA","locations":52,"sections":188,"electorate":47406,"date":"04/10/2026"},{"code":"024","seat":"SOBRAL","locations":86,"sections":392,"electorate":111712,"date":"04/10/2026"},{"code":"025","seat":"GRANJA","locations":81,"sections":245,"electorate":66106,"date":"04/10/2026"},{"code":"026","seat":"MILAGRES","locations":60,"sections":133,"electorate":30410,"date":"04/10/2026"},{"code":"027","seat":"CRATO","locations":91,"sections":380,"electorate":95929,"date":"04/10/2026"},{"code":"028","seat":"JUAZEIRO DO NORTE","locations":50,"sections":279,"electorate":80901,"date":"04/10/2026"},{"code":"029","seat":"LIMOEIRO DO NORTE","locations":84,"sections":246,"electorate":65813,"date":"04/10/2026"},{"code":"030","seat":"ACARAÚ","locations":91,"sections":340,"electorate":94556,"date":"04/10/2026"},{"code":"031","seat":"BARBALHA","locations":49,"sections":179,"electorate":53415,"date":"04/10/2026"},{"code":"032","seat":"CAMOCIM","locations":67,"sections":189,"electorate":50991,"date":"04/10/2026"},{"code":"033","seat":"CANINDÉ","locations":101,"sections":309,"electorate":79821,"date":"04/10/2026"},{"code":"035","seat":"VIÇOSA DO CEARÁ","locations":54,"sections":184,"electorate":48287,"date":"04/10/2026"},{"code":"036","seat":"SÃO GONÇALO DO AMARANTE","locations":42,"sections":175,"electorate":51355,"date":"04/10/2026"},{"code":"037","seat":"CAUCAIA","locations":55,"sections":318,"electorate":96511,"date":"04/10/2026"},{"code":"038","seat":"CAMPOS SALES","locations":57,"sections":175,"electorate":35391,"date":"04/10/2026"},{"code":"039","seat":"INDEPENDÊNCIA","locations":63,"sections":111,"electorate":21207,"date":"04/10/2026"},{"code":"040","seat":"IPUEIRAS","locations":91,"sections":210,"electorate":41014,"date":"04/10/2026"},{"code":"041","seat":"ITAPAJÉ","locations":77,"sections":298,"electorate":75102,"date":"04/10/2026"},{"code":"043","seat":"JUCÁS","locations":71,"sections":224,"electorate":48655,"date":"04/10/2026"},{"code":"044","seat":"SANTANA DO ACARAÚ","locations":90,"sections":192,"electorate":44831,"date":"04/10/2026"},{"code":"045","seat":"MASSAPÊ","locations":42,"sections":139,"electorate":38863,"date":"04/10/2026"},{"code":"046","seat":"MOMBAÇA","locations":39,"sections":156,"electorate":32517,"date":"04/10/2026"},{"code":"047","seat":"MORADA NOVA","locations":70,"sections":264,"electorate":69424,"date":"04/10/2026"},{"code":"048","seat":"NOVA RUSSAS","locations":65,"sections":159,"electorate":34569,"date":"04/10/2026"},{"code":"049","seat":"PACAJUS","locations":72,"sections":267,"electorate":72759,"date":"04/10/2026"},{"code":"050","seat":"PENTECOSTE","locations":70,"sections":232,"electorate":53351,"date":"04/10/2026"},{"code":"052","seat":"REDENÇÃO","locations":70,"sections":203,"electorate":56378,"date":"04/10/2026"},{"code":"053","seat":"NOVA OLINDA","locations":48,"sections":133,"electorate":33635,"date":"04/10/2026"},{"code":"054","seat":"SANTA QUITÉRIA","locations":74,"sections":230,"electorate":58930,"date":"04/10/2026"},{"code":"055","seat":"SOLONÓPOLE","locations":35,"sections":164,"electorate":33056,"date":"04/10/2026"},{"code":"057","seat":"PACATUBA","locations":54,"sections":259,"electorate":78699,"date":"04/10/2026"},{"code":"059","seat":"PEDRA BRANCA","locations":61,"sections":166,"electorate":34612,"date":"04/10/2026"},{"code":"060","seat":"ACOPIARA","locations":91,"sections":184,"electorate":48462,"date":"04/10/2026"},{"code":"061","seat":"TAMBORIL","locations":50,"sections":175,"electorate":36289,"date":"04/10/2026"},{"code":"062","seat":"VÁRZEA ALEGRE","locations":58,"sections":223,"electorate":56458,"date":"04/10/2026"},{"code":"063","seat":"BOA VIAGEM","locations":98,"sections":226,"electorate":57358,"date":"04/10/2026"},{"code":"064","seat":"COREAÚ","locations":47,"sections":145,"electorate":27961,"date":"04/10/2026"},{"code":"065","seat":"CARIRÉ","locations":69,"sections":165,"electorate":41222,"date":"04/10/2026"},{"code":"066","seat":"AQUIRAZ","locations":65,"sections":246,"electorate":69630,"date":"04/10/2026"},{"code":"067","seat":"ARACOIABA","locations":82,"sections":201,"electorate":50133,"date":"04/10/2026"},{"code":"068","seat":"ARARIPE","locations":40,"sections":112,"electorate":25596,"date":"04/10/2026"},{"code":"069","seat":"AURORA","locations":26,"sections":83,"electorate":20290,"date":"04/10/2026"},{"code":"070","seat":"BREJO SANTO","locations":104,"sections":279,"electorate":67383,"date":"04/10/2026"},{"code":"071","seat":"CARIRIAÇU","locations":46,"sections":114,"electorate":24953,"date":"04/10/2026"},{"code":"072","seat":"JAGUARETAMA","locations":37,"sections":103,"electorate":24529,"date":"04/10/2026"},{"code":"073","seat":"IBIAPINA","locations":70,"sections":210,"electorate":48115,"date":"04/10/2026"},{"code":"074","seat":"GUARACIABA DO NORTE","locations":58,"sections":188,"electorate":50021,"date":"04/10/2026"},{"code":"075","seat":"JAGUARUANA","locations":48,"sections":144,"electorate":36124,"date":"04/10/2026"},{"code":"076","seat":"MAURITI","locations":61,"sections":161,"electorate":36549,"date":"04/10/2026"},{"code":"078","seat":"HORIZONTE","locations":63,"sections":343,"electorate":101009,"date":"04/10/2026"},{"code":"079","seat":"RERIUTABA","locations":57,"sections":200,"electorate":48101,"date":"04/10/2026"},{"code":"080","seat":"FORTALEZA","locations":37,"sections":319,"electorate":98986,"date":"04/10/2026"},{"code":"081","seat":"TIANGUÁ","locations":67,"sections":279,"electorate":73434,"date":"04/10/2026"},{"code":"082","seat":"FORTALEZA","locations":38,"sections":326,"electorate":99830,"date":"04/10/2026"},{"code":"083","seat":"FORTALEZA","locations":40,"sections":313,"electorate":108594,"date":"04/10/2026"},{"code":"084","seat":"BEBERIBE","locations":65,"sections":168,"electorate":46979,"date":"04/10/2026"},{"code":"085","seat":"FORTALEZA","locations":38,"sections":291,"electorate":93301,"date":"04/10/2026"},{"code":"086","seat":"ALTO SANTO","locations":44,"sections":126,"electorate":30033,"date":"04/10/2026"},{"code":"088","seat":"EUSÉBIO","locations":34,"sections":188,"electorate":59875,"date":"04/10/2026"},{"code":"089","seat":"AMONTADA","locations":76,"sections":184,"electorate":48489,"date":"04/10/2026"},{"code":"091","seat":"TABULEIRO DO NORTE","locations":40,"sections":124,"electorate":31968,"date":"04/10/2026"},{"code":"092","seat":"BARRO","locations":43,"sections":139,"electorate":31925,"date":"04/10/2026"},{"code":"093","seat":"FORTALEZA","locations":39,"sections":251,"electorate":91696,"date":"04/10/2026"},{"code":"094","seat":"FORTALEZA","locations":49,"sections":353,"electorate":100146,"date":"04/10/2026"},{"code":"095","seat":"FORTALEZA","locations":44,"sections":291,"electorate":106551,"date":"04/10/2026"},{"code":"096","seat":"BELA CRUZ","locations":63,"sections":197,"electorate":44986,"date":"04/10/2026"},{"code":"097","seat":"TRAIRI","locations":75,"sections":191,"electorate":49869,"date":"04/10/2026"},{"code":"098","seat":"ITAREMA","locations":35,"sections":118,"electorate":34502,"date":"04/10/2026"},{"code":"099","seat":"NOVO ORIENTE","locations":50,"sections":170,"electorate":40204,"date":"04/10/2026"},{"code":"101","seat":"AIUABA","locations":24,"sections":83,"electorate":18375,"date":"04/10/2026"},{"code":"104","seat":"MARACANAÚ","locations":26,"sections":265,"electorate":86549,"date":"04/10/2026"},{"code":"105","seat":"CAPISTRANO","locations":60,"sections":171,"electorate":44879,"date":"04/10/2026"},{"code":"108","seat":"CHAVAL","locations":33,"sections":99,"electorate":26172,"date":"04/10/2026"},{"code":"109","seat":"PARACURU","locations":47,"sections":212,"electorate":61297,"date":"04/10/2026"},{"code":"111","seat":"CARIDADE","locations":42,"sections":120,"electorate":27662,"date":"04/10/2026"},{"code":"112","seat":"FORTALEZA","locations":39,"sections":337,"electorate":116590,"date":"04/10/2026"},{"code":"113","seat":"FORTALEZA","locations":45,"sections":394,"electorate":106811,"date":"04/10/2026"},{"code":"114","seat":"FORTALEZA","locations":40,"sections":292,"electorate":105843,"date":"04/10/2026"},{"code":"115","seat":"FORTALEZA","locations":35,"sections":351,"electorate":105924,"date":"04/10/2026"},{"code":"116","seat":"FORTALEZA","locations":42,"sections":324,"electorate":113066,"date":"04/10/2026"},{"code":"117","seat":"FORTALEZA","locations":44,"sections":302,"electorate":106782,"date":"04/10/2026"},{"code":"118","seat":"FORTALEZA","locations":38,"sections":285,"electorate":105937,"date":"04/10/2026"},{"code":"119","seat":"JUAZEIRO DO NORTE","locations":81,"sections":475,"electorate":141381,"date":"04/10/2026"},{"code":"120","seat":"CAUCAIA","locations":46,"sections":199,"electorate":55852,"date":"04/10/2026"},{"code":"121","seat":"SOBRAL","locations":67,"sections":319,"electorate":84407,"date":"04/10/2026"},{"code":"122","seat":"MARACANAÚ","locations":42,"sections":301,"electorate":92830,"date":"04/10/2026"},{"code":"123","seat":"CAUCAIA","locations":34,"sections":298,"electorate":97014,"date":"04/10/2026"}];
+
+const SAVE_KEY='eleicao_simulador_personalizavel_v1';
+
+let config={
+ title:'SIMULADOR DE ELEIÇÃO',
+ unitLabel:'Locais',
+ format:'two',
+ mode:'time',
+ durationMinutes:600,
+ bulletinCount:20,
+ abstentionPercent:0,blankPercent:0,nullPercent:0,
+ candidates:['Candidato 1','Candidato 2','Candidato 3','Candidato 4'],
+ candidateColors:['#2878d0','#e18a32','#21a36a','#a16bd3'],
+ units:[
+  {name:'Local 1',electorate:300,advantage:-1,strength:'medium'},
+  {name:'Local 2',electorate:350,advantage:-1,strength:'medium'},
+  {name:'Local 3',electorate:377,advantage:-1,strength:'medium'}
+ ]
+};
+let state={
+ stage:'first',status:'ready',elapsedMs:0,bulletinsDone:0,
+ matrix:[],processedByUnit:[],blankByUnit:[],nullByUnit:[],finalists:[],firstResult:null,runoffDecision:null
+};
+let timer=null,lastTick=0,currentPage='overview',lastUnitsRender=0;
+let previousNames=[],previousUnits=[];
+
+function totalElectorate(){return config.units.reduce((s,u)=>s+u.electorate,0)}
+function allocateExact(total,weights){
+ const sum=weights.reduce((a,b)=>a+b,0);if(total<=0||sum<=0)return weights.map(()=>0);
+ const raw=weights.map(w=>total*w/sum),out=raw.map(Math.floor);
+ let left=total-out.reduce((a,b)=>a+b,0);
+ const order=raw.map((v,i)=>({i,frac:v-out[i]})).sort((a,b)=>b.frac-a.frac||a.i-b.i);
+ for(let k=0;k<left;k++)out[order[k%order.length].i]++;
+ return out;
+}
+function electionQuotas(){
+ const electorate=totalElectorate();
+ const turnout=Math.max(0,Math.min(electorate,Math.round(electorate*(1-(Number(config.abstentionPercent)||0)/100))));
+ const blank=Math.min(turnout,Math.round(turnout*(Number(config.blankPercent)||0)/100));
+ const nul=Math.min(turnout-blank,Math.round(turnout*(Number(config.nullPercent)||0)/100));
+ const present=allocateExact(turnout,config.units.map(u=>u.electorate));
+ const blankByUnit=allocateExact(blank,present);
+ const nullByUnit=allocateExact(nul,present.map((v,i)=>v-blankByUnit[i]));
+ const validByUnit=present.map((v,i)=>v-blankByUnit[i]-nullByUnit[i]);
+ return {electorate,turnout,abstentions:electorate-turnout,blank,nullVotes:nul,valid:turnout-blank-nul,present,blankByUnit,nullByUnit,validByUnit};
+}
+function totalBallotsCast(){return electionQuotas().turnout}
+function matrixCount(){return Array.isArray(state.processedByUnit)?state.processedByUnit.reduce((a,b)=>a+b,0):state.matrix.reduce((a,row)=>a+row.reduce((x,v)=>x+v,0),0)}
+function candidateTotals(m=state.matrix){return config.candidates.map((_,i)=>(m[i]||[]).reduce((s,v)=>s+v,0))}
+function unitTotals(u,m=state.matrix){return config.candidates.map((_,i)=>m[i]?.[u]||0)}
+function blankMatrix(){return config.candidates.map(()=>config.units.map(()=>0))}
+function resetRoundTallies(){state.matrix=blankMatrix();state.processedByUnit=config.units.map(()=>0);state.blankByUnit=config.units.map(()=>0);state.nullByUnit=config.units.map(()=>0)}
+function activeCandidateIds(){return state.stage==='second'?state.finalists.slice():config.candidates.map((_,i)=>i)}
+function currentTotal(){return totalElectorate()}
+function percentage(v,total){return total?((v/total)*100).toFixed(2).replace('.',',')+'%':'0,00%'}
+function candidateColor(id){return config.candidateColors?.[id]||colors[id%colors.length]||'#64748b'}
+function sortedCandidates(vals,ids=vals.map((_,i)=>i)){
+ return ids.map(i=>({id:i,v:vals[i]||0})).sort((a,b)=>b.v-a.v||a.id-b.id)
+}
+function roundDuration(){return config.durationMinutes*60000}
+function isFinished(){return state.status==='finished'||state.status==='waiting'}
+function updateElectoratePreview(){
+ const editor=$('unitEditor');
+ let sum=config.units.reduce((s,u)=>s+u.electorate,0);
+ if(editor.querySelector('[data-unit-voters]')){
+  sum=[...editor.querySelectorAll('[data-unit-voters]')].reduce((s,input)=>s+Math.max(0,Math.floor(Number(input.value)||0)),0);
+ }
+ $('electorateDisplay').textContent=fmt(sum)+' ELEITORES';
+}
+function renderCandidateEditor(){
+ const count=Math.max(2,Math.min(10,Number($('candidateCount').value)||4));
+ const oldNames=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')].map(x=>x.value);
+ const oldColors=[...$('candidateEditor').querySelectorAll('[data-candidate-color]')].map(x=>x.value);
+ const names=oldNames.length?oldNames:config.candidates;
+ const campaignColors=oldColors.length?oldColors:config.candidateColors||colors;
+ $('candidateEditor').innerHTML=Array.from({length:count},(_,i)=>{
+  const color=campaignColors[i]||colors[i%colors.length];
+  return `<div class="editor-card candidate-editor-card">
+   <div class="field"><label for="candidateName${i}">CANDIDATO ${i+1}</label>
+    <input id="candidateName${i}" data-candidate-name="${i}" maxlength="45" value="${esc(names[i]??('Candidato '+(i+1)))}">
+   </div><div class="field"><label for="candidateColor${i}">COR DA CAMPANHA</label>
+    <input id="candidateColor${i}" data-candidate-color="${i}" type="color" value="${color}" aria-label="Escolher cor da campanha do candidato ${i+1}" style="height:39px;padding:4px;cursor:pointer">
+   </div>
+  </div>`;
+ }).join('');
+ renderAdvantageEditor();
+}
+function renderUnitEditor(){
+ if($('geoScope')?.value!=='custom'){ $('unitEditor').innerHTML=''; $('unitCount').value=config.units.length; updateElectoratePreview(); return; }
+ const count=Math.max(1,Math.min(50,Number($('unitCount').value)||1));
+ const old=[...$('unitEditor').querySelectorAll('[data-unit-name]')].map((name,i)=>({
+  name:name.value,
+  electorate:Number($('unitEditor').querySelector(`[data-unit-voters="${i}"]`)?.value)||0
+ }));
+ const units=old.length?old:config.units;
+ $('unitEditor').innerHTML=Array.from({length:count},(_,i)=>`
+  <div class="editor-card unit-editor-card">
+   <div class="field"><label for="unitName${i}">NOME DO LOCAL ${i+1}</label>
+    <input id="unitName${i}" data-unit-name="${i}" maxlength="55" value="${esc(units[i]?.name??('Local '+(i+1)))}" placeholder="Ex.: Centro, Aldeota, 8º A">
+   </div>
+   <div class="field"><label for="unitVoters${i}">ELEITORES</label>
+    <input id="unitVoters${i}" data-unit-voters="${i}" type="number" min="0" max="100000000" step="1" value="${units[i]?.electorate??0}">
+   </div>
+  </div>`).join('');
+ updateElectoratePreview();
+ renderAdvantageEditor();
+}
+function renderAdvantageEditor(){
+ if($('geoScope')?.value!=='custom'){ $('advantageEditor').innerHTML='<p class="help">As unidades geográficas são geradas pelos dados do TSE. Para evitar centenas de controles, as vantagens por local ficam disponíveis nas simulações personalizadas.</p>'; return; }
+ const fields=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')];
+ const names=fields.map(x=>x.value.trim());
+ const unitNames=[...$('unitEditor').querySelectorAll('[data-unit-name]')].map((x,i)=>x.value.trim()||('Local '+(i+1)));
+ const old=[...$('advantageEditor').querySelectorAll('[data-advantage]')].map((s,i)=>({
+  advantage:Number(s.value),
+  strength:$('strength'+i)?.value||'medium'
+ }));
+ $('advantageEditor').innerHTML=unitNames.map((name,i)=>{
+  const advantage=old[i]?.advantage??config.units[i]?.advantage??-1;
+  const strength=old[i]?.strength??config.units[i]?.strength??'medium';
+  return `<div class="editor-card">
+   <b>${esc(name)}</b>
+   <div class="field" style="margin-top:7px"><label>CANDIDATO COM PREFERÊNCIA</label>
+    <select data-advantage="${i}">
+     <option value="-1">Sem preferência</option>
+     ${names.map((n,k)=>n?`<option value="${k}" ${advantage===k?'selected':''}>${esc(n)}</option>`:'').join('')}
+    </select>
+   </div>
+   <div class="field" style="margin-top:7px"><label>INTENSIDADE</label>
+    <select id="strength${i}">
+     <option value="light" ${strength==='light'?'selected':''}>Leve</option>
+     <option value="medium" ${strength==='medium'?'selected':''}>Moderada</option>
+     <option value="strong" ${strength==='strong'?'selected':''}>Forte</option>
+    </select>
+   </div>
+  </div>`;
+ }).join('');
+}
+function parseDelimitedLine(line,delimiter){
+ const cells=[];let value='',quoted=false;
+ for(let i=0;i<line.length;i++){
+  const ch=line[i];
+  if(ch==='"'&&line[i+1]==='"'&&quoted){value+='"';i++}
+  else if(ch==='"')quoted=!quoted;
+  else if(ch===delimiter&&!quoted){cells.push(value);value=''}
+  else value+=ch;
+ }
+ cells.push(value);return cells;
+}
+function allocateExact(total,weights){
+ const sum=weights.reduce((a,b)=>a+b,0);if(total<=0||sum<=0)return weights.map(()=>0);
+ const raw=weights.map(w=>total*w/sum),values=raw.map(Math.floor);let left=total-values.reduce((a,b)=>a+b,0);
+ const order=raw.map((v,i)=>({i,frac:v-values[i]})).sort((a,b)=>b.frac-a.frac||a.i-b.i);
+ for(let i=0;i<left;i++)values[order[i%order.length].i]++;
+ return values;
+}
+function parsePopulationNumber(value){
+ const n=Number(String(value??'').replace(/[^0-9]/g,''));return Number.isFinite(n)?n:0;
+}
+async function loadIbgePopulationMap(){
+ if(ibgePopulationPromise)return ibgePopulationPromise;
+ ibgePopulationPromise=(async()=>{
+  const response=await fetch(IBGE_POPULATION_URL,{cache:'force-cache'});
+  if(!response.ok)throw new Error('O IBGE não respondeu ao pedido de população municipal (HTTP '+response.status+').');
+  const payload=await response.json(),map={};
+  const blocks=Array.isArray(payload)?payload:[];
+  for(const block of blocks){
+   for(const result of block.resultados||[]){
+    for(const item of result.series||[]){
+     const id=String(item.localidade?.id||'');
+     const series=item.serie||{};
+     const year=Object.keys(series).filter(k=>/^20\d\d$/.test(k)).sort().pop();
+     const population=year?parsePopulationNumber(series[year]):0;
+     if(id&&population>0)map[id]=population;
+    }
+   }
+  }
+  if(Object.keys(map).length<5000)throw new Error('A consulta do IBGE retornou uma lista incompleta de municípios.');
+  return map;
+ })().catch(error=>{ibgePopulationPromise=null;throw error;});
+ return ibgePopulationPromise;
+}
+function estimateCityZones(uf,city,electorate){
+ const key=uf+'|'+normalizeCity(city);
+ if(uf==='CE'){
+  const official=TRE_CE_OFFICIAL_ZONES.filter(z=>normalizeCity(z.seat)===normalizeCity(city));
+  if(official.length){
+   // Fortaleza usa os dados mais recentes do TRE-CE (17/12/2026), disponíveis na consulta municipal.
+   if(key==='CE|fortaleza'){
+    return TRE_CE_FORTALEZA_ZONES.map(z=>({name:'Zona Eleitoral '+z.code,code:z.code,electorate:z.electorate,locationsCount:z.locationsCount,sectionsCount:z.sectionsCount,estimated:false,source:'TRE-CE 17/12/2026'}));
+   }
+   return official.map(z=>({name:'Zona Eleitoral '+z.code,code:z.code,electorate:z.electorate,locationsCount:z.locations,sectionsCount:z.sections,estimated:false,source:'TSE/TRE-CE 04/10/2026'}));
+  }
+ }
+ const count=cityZoneCountOverrides[key]||Math.max(1,Math.ceil(electorate/150000));
+ const weights=Array.from({length:count},(_,i)=>0.90+(((i*37+count*11)%19)/100));
+ const electorateByZone=allocateExact(electorate,weights);
+ return electorateByZone.map((v,i)=>{
+  const sections=Math.max(1,Math.round(v/327));
+  const locations=Math.max(1,Math.round(sections/8));
+  return {name:'Zona Eleitoral '+String(i+1).padStart(2,'0')+' (estimada)',code:String(i+1).padStart(2,'0'),electorate:v,locationsCount:locations,sectionsCount:sections,estimated:true,source:'estimativa'};
+ });
+}
+function distributeStateElectorate(uf,municipalities){
+ const total=stateElectorates2026[uf]||0;
+ const rows=municipalities.map(m=>({name:m.nome,code:String(m.id),population:m.population||1}));
+ const fixed=[],free=[];
+ for(const row of rows){
+  const key=uf+'|'+normalizeCity(row.name),known=cityElectorateOverrides[key];
+  if(Number.isFinite(known)&&known>0)fixed.push({row,electorate:known});else free.push(row);
+ }
+ let fixedTotal=fixed.reduce((n,x)=>n+x.electorate,0);
+ if(fixedTotal>total){
+  const vals=allocateExact(total,fixed.map(x=>x.electorate));
+  fixed.forEach((x,i)=>x.electorate=vals[i]);fixedTotal=total;
+ }
+ const remaining=total-fixedTotal;
+ const shares=allocateExact(remaining,free.map(x=>Math.pow(Math.max(1,x.population),0.98)));
+ const electorateByName=new Map();
+ fixed.forEach(x=>electorateByName.set(x.row.code,x.electorate));
+ free.forEach((x,i)=>electorateByName.set(x.code,shares[i]));
+ return rows.map(row=>{
+  const electorate=electorateByName.get(row.code)||0;
+  const zoneList=estimateCityZones(uf,row.name,electorate);
+  const locationsCount=zoneList.reduce((n,z)=>n+z.locationsCount,0);
+  const sectionsCount=zoneList.reduce((n,z)=>n+z.sectionsCount,0);
+  return {...row,electorate,zonesCount:zoneList.length,locationsCount,sectionsCount,zoneList};
+ }).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+}
+async function ensureApproxStateData(uf){
+ if(approximateStateGeoCache[uf])return approximateStateGeoCache[uf];
+ if(approximateStateGeoPromises[uf])return approximateStateGeoPromises[uf];
+ approximateStateGeoPromises[uf]=(async()=>{
+  setGeoNote('Carregando os municípios e a população de referência do IBGE para '+stateNames[uf]+'…');
+  const id=ibgeStateIds[uf];
+  if(!id)throw new Error('Código IBGE do estado não encontrado.');
+  const [populationMap,municipalResponse]=await Promise.all([
+   loadIbgePopulationMap(),fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados/'+id+'/municipios?orderBy=nome',{cache:'force-cache'})
+  ]);
+  if(!municipalResponse.ok)throw new Error('Não foi possível carregar a lista de municípios do IBGE.');
+  const municipalities=await municipalResponse.json();
+  if(!Array.isArray(municipalities)||!municipalities.length)throw new Error('O IBGE não retornou municípios para '+stateNames[uf]+'.');
+  const withPopulation=municipalities.map(m=>({...m,population:populationMap[String(m.id)]||0}));
+  const cityList=distributeStateElectorate(uf,withPopulation);
+  const stateData={name:stateNames[uf],uf,electorate:stateElectorates2026[uf]||cityList.reduce((n,c)=>n+c.electorate,0),cityList,
+   municipalitiesCount:cityList.length,zonesCount:cityList.reduce((n,c)=>n+c.zonesCount,0),
+   locationsCount:cityList.reduce((n,c)=>n+c.locationsCount,0),sectionsCount:cityList.reduce((n,c)=>n+c.sectionsCount,0),estimated:true};
+  approximateStateGeoCache[uf]=stateData;
+  return stateData;
+ })().catch(error=>{delete approximateStateGeoPromises[uf];throw error;}).finally(()=>{delete approximateStateGeoPromises[uf];});
+ return approximateStateGeoPromises[uf];
+}
+function setGeoNote(message){$('geoDataNote').textContent=message;}
+function renderGeoDataPreview(rows,scope){
+ const host=$('geoDataPreview');
+ if(!rows||!rows.length){host.innerHTML='';return}
+ const stateMode=scope==='state';
+ const title=stateMode?'MUNICÍPIOS DA ELEIÇÃO ESTADUAL':'ZONAS ELEITORAIS DO MUNICÍPIO';
+ const rowsHtml=rows.map(item=>`<tr><td>${esc(item.name)}</td><td style="text-align:right">${fmt(item.electorate)}</td><td style="text-align:right">${fmt(item.zonesCount??(scope==='city'?1:0))}</td><td style="text-align:right">${fmt(item.locationsCount||0)}</td><td style="text-align:right">${fmt(item.sectionsCount||0)}</td><td>${item.estimated?'Estimado':esc(item.source||'TSE/TRE')}</td></tr>`).join('');
+ const note=stateMode?'O eleitorado estadual total é referência TSE 2026; a divisão por município é estimada conforme a população do IBGE.':'No Ceará, as zonas-sede listadas usam eleitorado, locais e seções oficiais do TSE/TRE-CE. Para municípios sem zona-sede própria, a divisão exibida é estimada. Uma zona pode abranger mais de um município.';
+ host.innerHTML=`<div class="setting-block"><b>${title} — ${fmt(rows.length)} registros</b><div style="overflow:auto;max-height:340px;margin-top:7px"><table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr><th style="text-align:left">${stateMode?'Município':'Zona eleitoral'}</th><th style="text-align:right">Eleitorado</th><th style="text-align:right">Zonas</th><th style="text-align:right">Locais</th><th style="text-align:right">Seções</th><th>Base</th></tr></thead><tbody>${rowsHtml}</tbody></table></div><p class="help" style="margin-top:6px">${note}</p></div>`;
+}
+function savedGeoUnitsForCurrentSelection(){
+ if(!config.geo||!Array.isArray(config.units)||!config.units.length)return null;
+ const scope=$('geoScope').value,uf=$('geoState').value,city=$('geoCity').value;
+ if(config.geo.scope!==scope||config.geo.uf!==uf)return null;
+ if(scope==='city'&&normalizeCity(config.geo.city)!==normalizeCity(city))return null;
+ return config.units.map(u=>({...u}));
+}
+async function loadMunicipalities(uf){
+ const select=$('geoCity'),old=select.value;
+ select.innerHTML='<option value="">Carregando municípios…</option>';
+ try{
+  const stateData=await ensureApproxStateData(uf);
+  if($('geoState').value!==uf)return;
+  select.innerHTML=stateData.cityList.map(c=>'<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>').join('');
+  if([...select.options].some(o=>normalizeCity(o.value)===normalizeCity(old)))select.value=[...select.options].find(o=>normalizeCity(o.value)===normalizeCity(old)).value;
+  else if([...select.options].some(o=>normalizeCity(o.value)===normalizeCity(stateCapitals[uf])))select.value=[...select.options].find(o=>normalizeCity(o.value)===normalizeCity(stateCapitals[uf])).value;
+  await updateGeoElectorate();
+ }catch(error){
+  select.innerHTML='<option value="">Não foi possível carregar a lista</option>';
+  $('geoElectorate').value='';setGeoNote('Falha ao carregar os dados geográficos: '+error.message+'. Confira sua conexão e tente selecionar o estado novamente.');
+ }
+}
+async function updateGeoElectorate(){
+ const scope=$('geoScope').value,uf=$('geoState').value,field=$('geoElectorate');
+ if(scope==='state'){
+  try{
+   const data=await ensureApproxStateData(uf);if($('geoState').value!==uf)return;
+   field.value=data.electorate;renderGeoDataPreview(data.cityList,'state');
+   setGeoNote(stateNames[uf]+': '+fmt(data.municipalitiesCount)+' municípios, '+fmt(data.electorate)+' eleitores (referência TSE 2026), cerca de '+fmt(data.zonesCount)+' zonas e '+fmt(data.locationsCount)+' locais de votação. Rateio municipal estimado pelo IBGE.');
+   $('electionName').value='GOVERNO DO '+stateNames[uf].toLocaleUpperCase('pt-BR');
+  }catch(error){field.value='';renderGeoDataPreview([],'state');setGeoNote('Não consegui carregar os municípios: '+error.message);}
+ }else if(scope==='city'){
+  const city=$('geoCity').value;
+  try{
+   const data=await ensureApproxStateData(uf);if($('geoState').value!==uf||$('geoCity').value!==city)return;
+   const cityData=data.cityList.find(c=>normalizeCity(c.name)===normalizeCity(city));
+   if(!cityData){field.value='';renderGeoDataPreview([],'city');setGeoNote('Não encontrei o município escolhido na lista do IBGE.');return;}
+   const hasOfficialZones=cityData.zoneList.length>0&&cityData.zoneList.every(z=>!z.estimated);
+   const cityElectorate=hasOfficialZones?cityData.zoneList.reduce((sum,z)=>sum+z.electorate,0):cityData.electorate;
+   field.value=cityElectorate;renderGeoDataPreview(cityData.zoneList,'city');
+   const sourceLabel=hasOfficialZones?'eleitorado por zona em base oficial ('+(cityData.zoneList[0].source||'TSE/TRE')+')':'eleitorado municipal estimado pelo IBGE; zonas, locais e seções estimados';
+   setGeoNote(cityData.name+'/'+uf+': '+fmt(cityElectorate)+' eleitores, '+fmt(cityData.zonesCount)+' zonas, '+fmt(cityData.locationsCount)+' locais e '+fmt(cityData.sectionsCount)+' seções. '+sourceLabel+'.');
+   $('electionName').value='PREFEITURA DE '+cityData.name.toLocaleUpperCase('pt-BR')+' - '+uf;
+  }catch(error){field.value='';renderGeoDataPreview([],'city');setGeoNote('Não consegui montar as zonas desta cidade: '+error.message);}
+ }
+}
+async function updateGeoFields(){
+ const scope=$('geoScope').value,uf=$('geoState').value;
+ $('geoStateField').classList.toggle('hidden',scope==='custom');
+ $('geoRegionField').classList.toggle('hidden',true);
+ $('geoCityField').classList.toggle('hidden',scope!=='city');
+ $('geoElectorateField').classList.toggle('hidden',scope==='custom');
+ $('manualUnitsBlock').classList.toggle('hidden',scope!=='custom');
+ $('geoDataPreview').classList.toggle('hidden',scope==='custom');
+ if(scope==='custom'){
+  setGeoNote('Simulação personalizada: use os locais e eleitorados cadastrados manualmente.');
+  renderGeoDataPreview([],scope);return;
+ }
+ if(scope==='city')await loadMunicipalities(uf);else await updateGeoElectorate();
+}
+function applyLiveAdvantages(){
+ const selects=[...$('advantageEditor').querySelectorAll('[data-advantage]')];
+ if(!selects.length){$('settingsMessage').textContent='Abra as preferências por local para editar as vantagens.';return}
+ selects.forEach((select,i)=>{
+  if(!config.units[i])return;
+  config.units[i].advantage=Number(select.value);
+  config.units[i].strength=$('strength'+i)?.value||'medium';
+ });
+ $('settingsMessage').textContent='Vantagens atualizadas sem reiniciar. Os votos já apurados foram mantidos; a nova preferência vale para os próximos votos.';
+ render();
+}
+function updateModeSettings(){
+ const mode=$('countMode').value;
+ $('timeSettings').classList.toggle('hidden',mode!=='time');
+ $('bulletinSettings').classList.toggle('hidden',mode!=='bulletins');
+ $('clockCaption').textContent=mode==='time'?'TEMPO RESTANTE':'MODO DE APURAÇÃO';
+ $('clock').textContent=mode==='time'?formatClock(roundDuration()):'BOLETINS';
+ $('modeStatus').textContent=mode==='time'
+  ?'Modo por tempo: a apuração avança automaticamente.'
+  :'Modo por boletins: você decide quando liberar cada parte da apuração.';
+ $('countingNote').textContent=mode==='time'
+  ?'A contagem é distribuída automaticamente ao longo do tempo configurado.'
+  :'Cada clique libera apenas o próximo boletim. Você controla o ritmo da apuração.';
+ $('startBtn').classList.toggle('hidden',mode!=='time');
+ $('pauseBtn').classList.toggle('hidden',mode!=='time');
+ $('nextBulletinBtn').classList.toggle('hidden',mode!=='bulletins');
+}
+function openSettings(){
+ $('settingsPanel').classList.remove('hidden');
+ $('toggleSettings').textContent='FECHAR CONFIGURAÇÕES';
+ $('electionName').value=config.title;
+ $('unitLabel').value=config.unitLabel;
+ $('electionFormat').value=config.format;
+ $('countMode').value=config.mode;
+ $('durationHours').value=Math.floor(config.durationMinutes/60);
+ $('durationMinutes').value=config.durationMinutes%60;
+ $('bulletinCount').value=config.bulletinCount;
+ $('abstentionPercent').value=config.abstentionPercent??0;
+ $('blankPercent').value=config.blankPercent??0;
+ $('nullPercent').value=config.nullPercent??0;
+ $('geoScope').value=config.geo?.scope||'custom';
+ $('geoState').value=config.geo?.uf||'CE';
+ $('geoRegion').value='whole';
+ $('candidateCount').value=config.candidates.length;
+ $('unitCount').value=config.units.length;
+ $('candidateEditor').innerHTML='';
+ $('unitEditor').innerHTML='';
+ renderCandidateEditor();renderUnitEditor();updateModeSettings();updateGeoFields();
+}
+async function setSettings(){
+ if(timer||state.status==='running'||state.status==='waiting'||matrixCount()>0||state.stage!=='first'){
+  $('settingsMessage').textContent='Reinicie a apuração antes de aplicar novas configurações.';
+  return;
+ }
+ let title=$('electionName').value.trim();
+ let unitLabel=$('unitLabel').value.trim()||'Locais';
+ const geoScope=$('geoScope').value,geoUF=$('geoState').value,geoCity=$('geoCity').value;
+ const format=$('electionFormat').value;
+ const mode=$('countMode').value;
+ const candidateNames=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')].map(x=>x.value.trim());
+ const candidateColors=[...$('candidateEditor').querySelectorAll('[data-candidate-color]')].map((x,i)=>/^#[0-9a-fA-F]{6}$/.test(x.value)?x.value:colors[i%colors.length]);
+ let unitNames=[...$('unitEditor').querySelectorAll('[data-unit-name]')].map(x=>x.value.trim());
+ let capacities=[...$('unitEditor').querySelectorAll('[data-unit-voters]')].map(x=>Number(x.value));
+ let geoUnits=null;
+ if(geoScope==='state'){
+  const stateData=approximateStateGeoCache[geoUF]||await ensureApproxStateData(geoUF);
+  const rows=stateData.cityList;
+  if(!rows.length){$('settingsMessage').textContent='Não foi possível obter os municípios deste estado.';return}
+  geoUnits=rows.map(c=>({name:c.name,electorate:c.electorate,locationsCount:c.locationsCount||0,sectionsCount:c.sectionsCount||0,zonesCount:c.zonesCount||0,advantage:-1,strength:'medium',estimate:true}));
+  unitLabel='Municípios';unitNames=geoUnits.map(u=>u.name);capacities=geoUnits.map(u=>u.electorate);
+  title='GOVERNO DO '+stateNames[geoUF].toLocaleUpperCase('pt-BR');
+ }else if(geoScope==='city'){
+  if(!geoCity){$('settingsMessage').textContent='Escolha um município.';return}
+  const stateData=approximateStateGeoCache[geoUF]||await ensureApproxStateData(geoUF);
+  const cityData=stateData.cityList.find(c=>normalizeCity(c.name)===normalizeCity(geoCity));
+  const rows=cityData?.zoneList;
+  if(!rows||!rows.length){$('settingsMessage').textContent='Não foi possível montar as zonas desta cidade.';return}
+  geoUnits=rows.map(z=>({name:z.name,electorate:z.electorate,locationsCount:z.locationsCount||0,sectionsCount:z.sectionsCount||0,zonesCount:1,advantage:-1,strength:'medium',estimate:!!z.estimated}));
+  unitLabel='Zonas eleitorais';unitNames=geoUnits.map(u=>u.name);capacities=geoUnits.map(u=>u.electorate);
+  title='PREFEITURA DE '+cityData.name.toLocaleUpperCase('pt-BR')+' - '+geoUF;
+ }
+ const hours=Number($('durationHours').value),minutes=Number($('durationMinutes').value);
+ const bulletinCount=Number($('bulletinCount').value);
+ const abstentionPercent=Number($('abstentionPercent').value),blankPercent=Number($('blankPercent').value),nullPercent=Number($('nullPercent').value);
+ if(!title){$('settingsMessage').textContent='Digite o nome da eleição ou simulação.';return}
+ if(candidateNames.length<2||candidateNames.length>10||candidateNames.some(x=>!x)){ $('settingsMessage').textContent='Preencha de 2 a 10 candidatos.';return}
+ if(new Set(candidateNames.map(x=>x.toLocaleLowerCase('pt-BR'))).size!==candidateNames.length){$('settingsMessage').textContent='Os nomes dos candidatos precisam ser diferentes.';return}
+ if(!unitNames.length||unitNames.some(x=>!x)){ $('settingsMessage').textContent='Preencha o nome de todos os locais.';return}
+ if(unitNames.length>(geoScope==='custom'?50:1000)||capacities.some(x=>!Number.isSafeInteger(x)||x<0||x>100000000)||capacities.reduce((a,b)=>a+b,0)<1){$('settingsMessage').textContent='Informe eleitorados inteiros válidos e pelo menos 1 eleitor no total.';return}
+ if(mode==='time'&&(!Number.isInteger(hours)||!Number.isInteger(minutes)||hours<0||hours>10||minutes<0||minutes>59||hours*60+minutes<1||hours*60+minutes>600)){ $('settingsMessage').textContent='Defina um tempo entre 00:01 e 10:00 horas.';return}
+ if(mode==='bulletins'&&(!Number.isInteger(bulletinCount)||bulletinCount<1||bulletinCount>500)){ $('settingsMessage').textContent='Escolha de 1 a 500 boletins.';return}
+ if(!Number.isFinite(abstentionPercent)||abstentionPercent<0||abstentionPercent>99.9||!Number.isFinite(blankPercent)||blankPercent<0||blankPercent>100||!Number.isFinite(nullPercent)||nullPercent<0||nullPercent>100||blankPercent+nullPercent>100){$('settingsMessage').textContent='Confira as porcentagens: abstenção entre 0 e 99,9%, e brancos + nulos até 100% dos que compareceram.';return}
+ if(Math.round(capacities.reduce((a,b)=>a+b,0)*(1-abstentionPercent/100))<1){$('settingsMessage').textContent='A abstenção está alta demais: pelo menos um eleitor precisa comparecer.';return}
+ const advantages=[...$('advantageEditor').querySelectorAll('[data-advantage]')].map((x,i)=>({advantage:Number(x.value),strength:$('strength'+i)?.value||'medium'}));
+ config={
+  title,unitLabel,format,mode,
+  durationMinutes:mode==='time'?hours*60+minutes:600,
+  bulletinCount:mode==='bulletins'?bulletinCount:20,
+  abstentionPercent,blankPercent,nullPercent,
+  candidates:candidateNames,
+  candidateColors,
+  geo:{scope:geoScope,uf:geoUF,city:geoCity,year:2026,source:geoScope==='custom'?'manual':'TSE/TRE 2026 + IBGE municipal population allocation',estimated:geoScope!=='custom'},
+  units:geoUnits||unitNames.map((name,i)=>({name,electorate:capacities[i],advantage:advantages[i]?.advantage??-1,strength:advantages[i]?.strength??'medium'}))
+ };
+ state={
+  stage:'first',
+  status:(config.format==='two'&&config.candidates.length===2)?'choose-direct':'ready',
+  elapsedMs:0,bulletinsDone:0,matrix:blankMatrix(),processedByUnit:config.units.map(()=>0),blankByUnit:config.units.map(()=>0),nullByUnit:config.units.map(()=>0),finalists:[],
+  firstResult:null,runoffDecision:null,directRunoff:false
+ };
+ if(config.format==='two'&&config.candidates.length===2){
+  $('directRunoffQuestion').textContent='Você cadastrou '+config.candidates[0]+' e '+config.candidates[1]+'. Quer começar diretamente pelo segundo turno com esses dois candidatos?';
+ }
+ $('mainTitle').textContent=config.title.toLocaleUpperCase('pt-BR');
+ $('settingsMessage').textContent='Configurações aplicadas: '+config.candidates.length+' candidatos, '+config.units.length+' '+config.unitLabel.toLocaleLowerCase('pt-BR')+' e '+fmt(totalElectorate())+' eleitores.';
+ $('electorateDisplay').textContent=fmt(totalElectorate())+' ELEITORES';
+ $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES';
+ render();
+}
+function formatClock(ms){
+ const sec=Math.ceil(Math.max(0,ms)/1000),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+ return h>0?[h,m,s].map(x=>String(x).padStart(2,'0')).join(':'):[m,s].map(x=>String(x).padStart(2,'0')).join(':');
+}
+function allocateLargest(total,weights){
+ const sum=weights.reduce((a,b)=>a+b,0);
+ if(total<=0||sum<=0)return weights.map(()=>0);
+ const raw=weights.map(w=>total*w/sum),res=raw.map(Math.floor);
+ let left=total-res.reduce((a,b)=>a+b,0);
+ const order=raw.map((v,i)=>({i,frac:v-res[i],tie:Math.random()})).sort((a,b)=>b.frac-a.frac||a.tie-b.tie);
+ for(let j=0;j<left;j++)res[order[j%order.length].i]++;
+ return res;
+}
+function allocateCapped(total,caps){
+ const result=caps.map(()=>0);let left=total;
+ while(left>0){
+  const active=caps.map((cap,i)=>({i,remaining:cap-result[i]})).filter(x=>x.remaining>0);
+  if(!active.length)break;
+  const weights=active.map(x=>x.remaining*(.82+Math.random()*.36));
+  const weightTotal=weights.reduce((a,b)=>a+b,0);
+  let saturated=false;
+  active.forEach((x,j)=>{
+   const share=left*weights[j]/weightTotal;
+   if(share>=x.remaining){result[x.i]+=x.remaining;left-=x.remaining;saturated=true}
+  });
+  if(!saturated){
+   const portions=allocateLargest(left,weights);
+   active.forEach((x,j)=>result[x.i]+=portions[j]);
+   left=0;
+  }
+ }
+ return result;
+}
+function candidateWeights(unitIndex,ids){
+ return ids.map(id=>{
+  let w=1;
+  const pref=config.units[unitIndex];
+  if(pref.advantage===id){
+   w*=pref.strength==='light'?1.35:pref.strength==='strong'?2.25:1.75;
+  }
+  return w*(.88+Math.random()*.24);
+ });
+}
+function addBatch(amount){
+ if(amount<=0)return;
+ const quotas=electionQuotas();
+ if(!Array.isArray(state.processedByUnit))state.processedByUnit=config.units.map((u,i)=>state.matrix.reduce((sum,row)=>sum+(row[i]||0),0));
+ if(!Array.isArray(state.blankByUnit))state.blankByUnit=config.units.map(()=>0);
+ if(!Array.isArray(state.nullByUnit))state.nullByUnit=config.units.map(()=>0);
+ const unitRemaining=quotas.present.map((cap,i)=>Math.max(0,cap-(state.processedByUnit[i]||0)));
+ const unitAlloc=allocateCapped(Math.min(amount,unitRemaining.reduce((a,b)=>a+b,0)),unitRemaining);
+ const ids=activeCandidateIds();
+ unitAlloc.forEach((unitVotes,u)=>{
+  if(!unitVotes)return;
+  const blankLeft=Math.max(0,quotas.blankByUnit[u]-(state.blankByUnit[u]||0));
+  const nullLeft=Math.max(0,quotas.nullByUnit[u]-(state.nullByUnit[u]||0));
+  const validLeft=Math.max(0,quotas.validByUnit[u]-(state.matrix.reduce((sum,row)=>sum+(row[u]||0),0)));
+  const category=allocateCapped(unitVotes,[validLeft,blankLeft,nullLeft]);
+  const validVotes=category[0];
+  state.blankByUnit[u]=(state.blankByUnit[u]||0)+category[1];
+  state.nullByUnit[u]=(state.nullByUnit[u]||0)+category[2];
+  state.processedByUnit[u]=(state.processedByUnit[u]||0)+unitVotes;
+  if(validVotes>0){
+   const portions=allocateLargest(validVotes,candidateWeights(u,ids));
+   portions.forEach((v,j)=>state.matrix[ids[j]][u]+=v);
+  }
+ });
+}
+function progressInfo(){
+ const n=matrixCount(),total=totalBallotsCast();
+ return {n,total,remaining:Math.max(0,total-n),pct:total?n/total*100:100};
+}
+function currentMajorityWinner(){
+ const vals=candidateTotals(),total=electionQuotas().valid;
+ const ids=activeCandidateIds();
+ return ids.find(id=>vals[id]>total/2)??-1;
+}
+function completeRound(){
+ if(state.stage==='first'){
+  state.firstResult=candidateTotals().slice();
+  if(config.format==='two'&&currentMajorityWinner()<0){
+   const sorted=sortedCandidates(state.firstResult);
+   state.finalists=sorted.slice(0,2).map(x=>x.id);
+   state.status='waiting';
+   $('runoffQuestion').textContent='Ninguém passou de 50%. Os dois mais votados foram '+config.candidates[state.finalists[0]]+' e '+config.candidates[state.finalists[1]]+'. Quer realizar o segundo turno com esses dois candidatos?';
+  }else state.status='finished';
+ }else state.status='finished';
+ stopTimer();render();
+}
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+function tickTime(){
+ if(state.status!=='running')return;
+ const now=Date.now();state.elapsedMs=Math.min(roundDuration(),state.elapsedMs+Math.max(0,now-lastTick));lastTick=now;
+ const target=Math.floor(state.elapsedMs/roundDuration()*totalBallotsCast());
+ addBatch(Math.max(0,target-matrixCount()));
+ if(state.elapsedMs>=roundDuration()||matrixCount()>=totalBallotsCast()){
+  addBatch(totalBallotsCast()-matrixCount());completeRound();return;
+ }
+ render();
+}
+function startTimed(){
+ if(config.mode!=='time'||isFinished()||state.status==='finished'||matrixCount()>=totalBallotsCast())return;
+ if(state.status==='running')return;
+ state.status='running';lastTick=Date.now();
+ timer=setInterval(tickTime,250);render();
+}
+function pauseTimed(){
+ if(state.status!=='running')return;
+ tickTime();
+ if(state.status==='running'){state.status='paused';stopTimer();render()}
+}
+function nextBulletin(){
+ if(config.mode!=='bulletins'||state.status==='finished'||state.status==='waiting')return;
+ const total=totalBallotsCast(),next=state.bulletinsDone+1;
+ const target=next>=config.bulletinCount?total:Math.floor(next/config.bulletinCount*total);
+ addBatch(target-matrixCount());state.bulletinsDone=next;
+ if(state.bulletinsDone>=config.bulletinCount||matrixCount()>=total){addBatch(total-matrixCount());completeRound();return}
+ state.status='paused';render();
+}
+function resetElection(){
+ stopTimer();
+ state={
+  stage:'first',
+  status:(config.format==='two'&&config.candidates.length===2)?'choose-direct':'ready',
+  elapsedMs:0,bulletinsDone:0,matrix:blankMatrix(),processedByUnit:config.units.map(()=>0),blankByUnit:config.units.map(()=>0),nullByUnit:config.units.map(()=>0),finalists:[],
+  firstResult:null,runoffDecision:null,directRunoff:false
+ };
+ $('runoffPrompt').classList.add('hidden');
+ if(config.format==='two'&&config.candidates.length===2){
+  $('directRunoffQuestion').textContent='Você cadastrou '+config.candidates[0]+' e '+config.candidates[1]+'. Quer começar diretamente pelo segundo turno com esses dois candidatos?';
+ }
+ render();
+}
+function beginDirectRunoff(){
+ if(state.status!=='choose-direct'||config.candidates.length!==2)return;
+ state.stage='second';
+ state.status='ready';
+ state.elapsedMs=0;
+ state.bulletinsDone=0;
+ resetRoundTallies();
+ state.finalists=[0,1];
+ state.firstResult=null;
+ state.directRunoff=true;
+ $('directRunoffPrompt').classList.add('hidden');
+ render();
+}
+function beginFirstRoundAfterPrompt(){
+ if(state.status!=='choose-direct')return;
+ state.stage='first';
+ state.status='ready';
+ state.finalists=[];
+ state.firstResult=null;
+ state.directRunoff=false;
+ $('directRunoffPrompt').classList.add('hidden');
+ render();
+}
+function beginRunoff(){
+ if(state.stage!=='first'||state.status!=='waiting'||state.finalists.length!==2)return;
+ state.stage='second';state.status='ready';state.elapsedMs=0;state.bulletinsDone=0;resetRoundTallies();
+ $('runoffPrompt').classList.add('hidden');render();
+}
+function declineRunoff(){state.runoffDecision='no';state.status='finished';$('runoffPrompt').classList.add('hidden');render()}
+function rankingHtml(vals,ids){
+ const total=ids.reduce((s,id)=>s+(vals[id]||0),0);
+ const sorted=sortedCandidates(vals,ids);
+ return sorted.map((item,index)=>{
+  const c=config.candidates[item.id],pct=total?item.v/total*100:0;
+  let badge='';
+  if(state.stage==='first'&&state.status==='finished'&&config.format==='two'&&state.firstResult&&state.firstResult.some(x=>x>electionQuotas().valid/2)){
+   badge=item.v>electionQuotas().valid/2?' — ELEITO':'';
+  }
+  if(state.stage==='second'&&state.status==='finished'){
+   const winner=sorted[0].v>electionQuotas().valid/2&&item.id===sorted[0].id;
+   badge=winner?' — ELEITO':'';
+  }
+  return `<div class="rank-row"><div><b>${index+1}º LUGAR${badge}</b><div><i class="dot" style="background:${candidateColor(item.id)}"></i>${esc(c)}</div></div><div style="text-align:right"><b>${fmt(item.v)} votos</b><div class="muted">${percentage(item.v,total)}</div></div></div>
+  <div class="bar"><div style="width:${Math.min(100,pct)}%;background:${candidateColor(item.id)}"></div></div>`;
+ }).join('');
+}
+function renderTurnoutSummary(){
+ const q=electionQuotas();
+ const blankNow=(state.blankByUnit||[]).reduce((a,b)=>a+b,0),nullNow=(state.nullByUnit||[]).reduce((a,b)=>a+b,0);
+ const validNow=candidateTotals().reduce((a,b)=>a+b,0);
+ const ballotsNow=matrixCount();
+ $('turnoutSummary').innerHTML=[
+  ['ELEITORADO',fmt(q.electorate),'eleitores aptos'],
+  ['ABSTENÇÕES',fmt(q.abstentions),percentage(q.abstentions,q.electorate)+' do eleitorado'],
+  ['VOTOS BRANCOS',fmt(blankNow)+' / '+fmt(q.blank),`${config.blankPercent}% previsto · apurados / total`],
+  ['VOTOS NULOS',fmt(nullNow)+' / '+fmt(q.nullVotes),`${config.nullPercent}% previsto · apurados / total`],
+  ['VOTOS VÁLIDOS',fmt(validNow)+' / '+fmt(q.valid),percentage(validNow,ballotsNow)+' dos votos apurados']
+ ].map(([label,value,sub])=>`<div class="turnout-stat"><b>${value}</b><span>${label} · ${sub}</span></div>`).join('');
+}
+function renderOverview(){
+ const vals=candidateTotals(),ids=activeCandidateIds(),p=progressInfo();
+ renderTurnoutSummary();
+ const title=state.stage==='first'?'CLASSIFICAÇÃO GERAL — 1º TURNO':'CLASSIFICAÇÃO GERAL — 2º TURNO';
+ $('resultHeading').textContent=title;
+ $('resultSubheading').textContent=state.stage==='first'?'Votos de todos os locais somados.':'Somente os dois candidatos classificados disputam este turno.';
+ $('ranking').innerHTML=rankingHtml(vals,ids);
+ let hist='';
+ if(state.firstResult){
+  const rids=config.candidates.map((_,i)=>i);
+  hist='<div class="unit-card"><b>RESULTADO DO 1º TURNO</b>'+rankingHtml(state.firstResult,rids)+'</div>';
+ }
+ if(state.status==='waiting')hist+='<div class="notice warn" style="margin-top:10px">Nenhum candidato ultrapassou 50%. Aguardando sua decisão sobre o segundo turno.</div>';
+ if(state.stage==='second'&&state.status==='finished'){
+  const sorted=sortedCandidates(vals,ids);
+  hist+=`<div class="notice success" style="margin-top:10px"><b>2º TURNO FINALIZADO</b><p>${sorted[0].v>electionQuotas().valid/2?esc(config.candidates[sorted[0].id])+' venceu a eleição!':'O segundo turno terminou empatado.'}</p></div>`;
+ }
+ if(state.runoffDecision==='no')hist+='<div class="notice" style="margin-top:10px">Segundo turno recusado. A eleição foi encerrada com o resultado do primeiro turno.</div>';
+ $('roundHistory').innerHTML=hist;
+}
+function renderUnits(){
+ $('unitsHeading').textContent='RESULTADOS POR '+config.unitLabel.toLocaleUpperCase('pt-BR');
+ const ids=activeCandidateIds();
+ $('unitResults').innerHTML=config.units.map((u,i)=>{
+  const vals=unitTotals(i),total=vals.reduce((a,b)=>a+b,0),processed=state.processedByUnit?.[i]||0,sorted=sortedCandidates(vals,ids);
+  const blank=state.blankByUnit?.[i]||0,nul=state.nullByUnit?.[i]||0;
+  const geoMeta=[u.locationsCount?fmt(u.locationsCount)+' locais de votação':'',u.sectionsCount?fmt(u.sectionsCount)+' seções':'',u.zonesCount&&config.unitLabel==='Municípios'?fmt(u.zonesCount)+' zonas':''].filter(Boolean).join(' · ');
+  return `<div class="unit-card"><div class="between"><b>${esc(u.name)}</b><b>${fmt(processed)} / ${fmt(electionQuotas().present[i])}</b></div>
+   <div class="muted" style="margin:3px 0 7px">${geoMeta?esc(geoMeta)+' · ':''}${percentage(processed,electionQuotas().present[i])} do comparecimento previsto apurado · Brancos: ${fmt(blank)} · Nulos: ${fmt(nul)}</div>
+   ${rankingHtml(vals,ids)}
+  </div>`;
+ }).join('');
+}function renderClockAndProgress(){
+ const p=progressInfo(),done=state.status==='finished'||state.status==='waiting';
+ $('mainTitle').textContent=config.title.toLocaleUpperCase('pt-BR');
+ $('roundBadge').textContent=state.stage==='first'?'1º TURNO':'2º TURNO';
+ $('electorateDisplay').textContent=fmt(totalElectorate())+' ELEITORES';
+ $('progressText').textContent=p.pct.toFixed(2).replace('.',',')+'%';
+ $('progressBar').style.width=p.pct+'%';
+ $('countText').textContent=fmt(p.n)+' de '+fmt(p.total)+' votos de comparecimento apurados';
+ $('remainingText').textContent=fmt(p.remaining)+' votos a apurar';
+ $('clockCaption').textContent=config.mode==='time'?'TEMPO RESTANTE':'BOLETINS APURADOS';
+ if(config.mode==='time')$('clock').textContent=formatClock(roundDuration()-state.elapsedMs);
+ else $('clock').textContent=state.bulletinsDone+' / '+config.bulletinCount;
+ $('statusText').textContent=state.status==='running'?'APURAÇÃO EM ANDAMENTO':state.status==='waiting'?'AGUARDANDO DECISÃO DO 2º TURNO':state.status==='choose-direct'?'ESCOLHA COMO COMEÇAR':state.status==='finished'?'APURAÇÃO FINALIZADA':state.status==='paused'&&p.n?'APURAÇÃO PAUSADA':'PRONTO PARA COMEÇAR';
+ $('modeStatus').textContent=config.mode==='time'
+  ?'Modo por tempo: contagem automática, com duração de '+config.durationMinutes+' minuto(s) por turno.'
+  :'Modo por boletins: '+state.bulletinsDone+' de '+config.bulletinCount+' boletins apurados. Clique para liberar o próximo.';
+ $('startBtn').disabled=state.status==='running'||state.status==='finished'||state.status==='waiting'||state.status==='choose-direct'||p.n>=p.total;
+ $('pauseBtn').disabled=state.status!=='running';
+ $('startBtn').textContent=p.n?'▶ RETOMAR APURAÇÃO':'▶ INICIAR APURAÇÃO';
+ $('nextBulletinBtn').disabled=state.status==='finished'||state.status==='waiting'||state.status==='choose-direct'||state.bulletinsDone>=config.bulletinCount;
+ $('nextBulletinBtn').textContent=state.bulletinsDone>=config.bulletinCount?'BOLETINS CONCLUÍDOS':'▣ APURAR PRÓXIMO BOLETIM ('+(state.bulletinsDone+1)+'/'+config.bulletinCount+')';
+ $('runoffPrompt').classList.toggle('hidden',state.status!=='waiting');
+ $('directRunoffPrompt').classList.toggle('hidden',state.status!=='choose-direct');
+ const majority=currentMajorityWinner();
+ if(state.stage==='first'&&config.format==='two'&&majority>=0&&p.n<p.total){
+  $('mathNotice').classList.remove('hidden');
+  $('mathNotice').innerHTML='<b>ELEIÇÃO MATEMATICAMENTE DEFINIDA</b><p style="margin-top:4px">'+esc(config.candidates[majority])+' já ultrapassou 50% do eleitorado. A apuração continua até 100%.</p>';
+ }else if(state.stage==='second'&&majority>=0&&p.n<p.total){
+  $('mathNotice').classList.remove('hidden');
+  $('mathNotice').innerHTML='<b>2º TURNO MATEMATICAMENTE DEFINIDO</b><p style="margin-top:4px">'+esc(config.candidates[majority])+' já garantiu mais de 50%. A apuração continua até 100%.</p>';
+ }else{$('mathNotice').classList.add('hidden')}
+}
+function render(){
+ renderClockAndProgress();renderOverview();
+ if(currentPage==='units'&&Date.now()-lastUnitsRender>1000){renderUnits();lastUnitsRender=Date.now();}
+ document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===currentPage));
+ $('page-overview').classList.toggle('hidden',currentPage!=='overview');
+ $('page-units').classList.toggle('hidden',currentPage!=='units');
+}
+function snapshot(){
+ return {version:1,savedAt:new Date().toISOString(),config,state:{...state,status:state.status==='running'?'paused':state.status,matrix:state.matrix.map(r=>r.slice()),finalists:state.finalists.slice(),firstResult:state.firstResult?.slice()??null,directRunoff:!!state.directRunoff}};
+}
+function saveGame(){
+ const data=snapshot(),json=JSON.stringify(data,null,2);
+ let stored=false;
+ try{localStorage.setItem(SAVE_KEY,json);stored=true}catch(e){}
+ const blob=new Blob([json],{type:'application/json'});
+ const url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='jogo_'+(config.title.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'')||'eleicao')+'.json';
+ document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+ $('saveMessage').textContent=stored?'Jogo salvo neste navegador e arquivo de segurança baixado.':'Arquivo de segurança baixado. O navegador não permitiu salvar uma cópia interna.';
+ $('continueSavedBtn').disabled=!stored;
+}
+function validateLoaded(data){
+ if(!data||data.version!==1||!data.config||!data.state)throw new Error('Arquivo não reconhecido.');
+ const c=data.config,s=data.state;
+ if(!Array.isArray(c.candidates)||c.candidates.length<2||c.candidates.length>10||!Array.isArray(c.units)||!c.units.length||c.units.length>1000)throw new Error('Configurações do arquivo inválidas.');
+ const sum=c.units.reduce((a,u)=>a+Number(u.electorate||0),0);
+ if(!Number.isSafeInteger(sum)||sum<1)throw new Error('Eleitorado salvo inválido.');
+ const abst=Number(c.abstentionPercent??0),blank=Number(c.blankPercent??0),nul=Number(c.nullPercent??0);
+ if(!Number.isFinite(abst)||abst<0||abst>99.9||!Number.isFinite(blank)||blank<0||blank>100||!Number.isFinite(nul)||nul<0||nul>100||blank+nul>100)throw new Error('Percentuais de abstenção, brancos ou nulos inválidos.');
+ if(Math.round(sum*(1-abst/100))<1)throw new Error('A porcentagem de abstenção deixa a eleição sem eleitores participantes.');
+ if(!Array.isArray(s.matrix)||s.matrix.length!==c.candidates.length||s.matrix.some(r=>!Array.isArray(r)||r.length!==c.units.length))throw new Error('Resultados salvos inválidos.');
+}
+function applyLoaded(data){
+ validateLoaded(data);stopTimer();
+ config=JSON.parse(JSON.stringify(data.config));
+ if(!Array.isArray(config.candidateColors)||config.candidateColors.length!==config.candidates.length){
+  config.candidateColors=config.candidates.map((_,i)=>colors[i%colors.length]);
+ }
+ config.abstentionPercent=Number(config.abstentionPercent)||0;
+ config.blankPercent=Number(config.blankPercent)||0;
+ config.nullPercent=Number(config.nullPercent)||0;
+ state=JSON.parse(JSON.stringify(data.state));
+ if(!Array.isArray(state.processedByUnit))state.processedByUnit=config.units.map((u,i)=>state.matrix.reduce((sum,row)=>sum+(row[i]||0),0));
+ if(!Array.isArray(state.blankByUnit))state.blankByUnit=config.units.map(()=>0);
+ if(!Array.isArray(state.nullByUnit))state.nullByUnit=config.units.map(()=>0);
+ if(state.status==='running')state.status='paused';
+ $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES';
+ $('saveMessage').textContent='Jogo carregado. A apuração foi recuperada e está pausada; clique em retomar ou no próximo boletim.';
+ openSettings();$('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES';
+ render();
+}
+function bindEvents(){
+ $('toggleSettings').addEventListener('click',()=>{
+  if($('settingsPanel').classList.contains('hidden'))openSettings();
+  else{$('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES'}
+ });
+ $('countMode').addEventListener('change',updateModeSettings);
+ $('geoScope').addEventListener('change',async()=>{await updateGeoFields();renderUnitEditor();renderAdvantageEditor();});
+ $('geoState').addEventListener('change',async()=>{
+  if($('geoScope').value==='city')await loadMunicipalities($('geoState').value);
+  else await updateGeoElectorate();
+ });
+ $('geoRegion').addEventListener('change',updateGeoElectorate);
+ $('geoCity').addEventListener('change',updateGeoElectorate);
+ $('applyAdvantagesLiveBtn').addEventListener('click',applyLiveAdvantages);
+ $('candidateCount').addEventListener('change',()=>{
+  const n=Number($('candidateCount').value);
+  if(Number.isInteger(n)&&n>=2&&n<=10)renderCandidateEditor();
+ });
+ $('unitCount').addEventListener('change',()=>{
+  const n=Number($('unitCount').value);
+  if(Number.isInteger(n)&&n>=1&&n<=50)renderUnitEditor();
+ });
+ $('candidateEditor').addEventListener('input',renderAdvantageEditor);
+ $('unitEditor').addEventListener('input',e=>{
+  if(e.target.matches('[data-unit-voters]'))updateElectoratePreview();
+  if(e.target.matches('[data-unit-name]'))renderAdvantageEditor();
+ });
+ $('toggleAdvantages').addEventListener('click',()=>{
+  $('advantagesPanel').classList.toggle('hidden');
+  $('toggleAdvantages').textContent=$('advantagesPanel').classList.contains('hidden')?'＋ PREFERÊNCIAS POR LOCAL (OPCIONAL)':'－ OCULTAR PREFERÊNCIAS';
+ });
+ $('applyBtn').addEventListener('click',setSettings);
+ $('startBtn').addEventListener('click',startTimed);
+ $('pauseBtn').addEventListener('click',pauseTimed);
+ $('nextBulletinBtn').addEventListener('click',nextBulletin);
+ $('resetBtn').addEventListener('click',()=>{
+  if(matrixCount()>0&&!confirm('Reiniciar a apuração? Os votos atuais serão zerados, mas as configurações serão mantidas.'))return;
+  resetElection();
+ });
+ $('directYesBtn').addEventListener('click',beginDirectRunoff);
+ $('directNoBtn').addEventListener('click',beginFirstRoundAfterPrompt);
+ $('yesRunoff').addEventListener('click',beginRunoff);
+ $('noRunoff').addEventListener('click',declineRunoff);
+ $('saveBtn').addEventListener('click',saveGame);
+ $('loadBtn').addEventListener('click',()=>$('loadFile').click());
+ $('loadFile').addEventListener('change',async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{const data=JSON.parse(await file.text());applyLoaded(data)}
+  catch(err){$('saveMessage').textContent='Não foi possível carregar: '+err.message}
+  e.target.value='';
+ });
+ $('continueSavedBtn').addEventListener('click',()=>{
+  try{const raw=localStorage.getItem(SAVE_KEY);if(!raw)throw new Error('Não há jogo salvo neste navegador.');applyLoaded(JSON.parse(raw))}
+  catch(err){$('saveMessage').textContent='Não foi possível recuperar: '+err.message}
+ });
+ document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>{
+  currentPage=b.dataset.page;lastUnitsRender=0;render();
+ }));
+}
+function initialize(){
+ resetRoundTallies();
+ $('mainTitle').textContent=config.title;
+ $('unitCount').value=config.units.length;
+ $('candidateCount').value=config.candidates.length;
+ render();
+ bindEvents();
+ try{$('continueSavedBtn').disabled=!localStorage.getItem(SAVE_KEY)}catch(e){$('continueSavedBtn').disabled=true}
+}
+initialize();
+})();
+</script>
+</body>
+</html>
