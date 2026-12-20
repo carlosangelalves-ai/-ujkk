@@ -1527,6 +1527,18 @@ function renderOverview(){
   hist+=`<div class="notice success" style="margin-top:10px"><b>2º TURNO FINALIZADO</b><p>${sorted[0].v>electionQuotas().valid/2?esc(config.candidates[sorted[0].id])+' venceu a eleição!':'O segundo turno terminou empatado.'}</p></div>`;
  }
  if(state.runoffDecision==='no')hist+='<div class="notice" style="margin-top:10px">Segundo turno recusado. A eleição foi encerrada com o resultado do primeiro turno.</div>';
+ if(config.geo?.scope==='city'){
+  const zoneRows=config.units.map((u,i)=>{
+   const zoneVotes=unitTotals(i),zoneValid=ids.reduce((sum,id)=>sum+(zoneVotes[id]||0),0);
+   const zoneRank=sortedCandidates(zoneVotes,ids),zoneLeader=zoneValid>0?zoneRank[0]:null;
+   const color=zoneLeader?candidateColor(zoneLeader.id):'#aab8c8';
+   return {name:u.name,zoneVotes,zoneValid,zoneLeader,zoneRank,color};
+  });
+  const zoneWins={};zoneRows.forEach(z=>{if(z.zoneLeader)zoneWins[z.zoneLeader.id]=(zoneWins[z.zoneLeader.id]||0)+1});
+  const zoneLegend=ids.map(id=>'<span style="display:inline-flex;align-items:center;gap:6px;margin:3px 9px 3px 0;font-size:12px;font-weight:800"><i style="width:10px;height:10px;border-radius:50%;background:'+candidateColor(id)+'"></i>'+esc(config.candidates[id])+' · '+(zoneWins[id]||0)+' zonas</span>').join('');
+  const zoneCards=zoneRows.map(z=>'<article style="border:1px solid #dce7f5;border-left:5px solid '+z.color+';border-radius:13px;padding:11px 13px;background:#fff;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>'+esc(z.name)+'</b><b style="font-size:12px;color:#56708e">'+fmt(z.zoneValid)+' votos válidos</b></div><div style="margin-top:5px;font-size:13px;font-weight:850;color:'+(z.zoneLeader?z.color:'#71839d')+'">'+(z.zoneLeader?esc(config.candidates[z.zoneLeader.id])+' lidera':'Aguardando votos')+'</div><div style="font-size:12px;color:#71839d">'+(z.zoneLeader?percentage(z.zoneLeader.v,z.zoneValid)+' dos votos válidos · '+fmt(z.zoneLeader.v)+' votos':'Nenhum voto válido apurado')+'</div></article>').join('');
+  hist+='<section class="panel" style="margin-top:12px;padding:15px"><div class="between" style="flex-wrap:wrap"><div><div class="section-kicker">VISÃO LOCAL DA DISPUTA</div><h3 style="margin:0">QUEM ESTÁ GANHANDO EM CADA ZONA</h3></div><b style="font-size:12px;color:#71839d">'+zoneRows.length+' zonas configuradas</b></div><p class="help" style="margin:7px 0 10px">O placar geral da cidade soma todas as zonas. Aqui, cada zona tem seu próprio líder — que pode ser diferente do líder geral.</p><div style="margin-bottom:9px">'+zoneLegend+'</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px">'+zoneCards+'</div></section>';
+ }
  $('roundHistory').innerHTML=hist;
 }
 function renderWinnerMap(){
@@ -1542,7 +1554,7 @@ function renderWinnerMap(){
  return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">Limites municipais reais. A cor indica quem está vencendo em cada município.</div></div><b>'+rows.length+' áreas</b></div><div class="winner-map-legend">'+legend+'</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
 }
 let winnerLeafletMap=null,winnerGeoLayer=null;
-async async function initWinnerGeoMap(){
+async function initWinnerGeoMap(){
  const el=$('winnerGeoMap');if(!el||!window.L)return;
  if(winnerLeafletMap){winnerLeafletMap.remove();winnerLeafletMap=null}
  winnerLeafletMap=L.map(el,{zoomControl:true,scrollWheelZoom:false}).setView([-14.2,-51.9],4);
