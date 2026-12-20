@@ -624,10 +624,12 @@ function renderUnitEditor(){
  renderAdvantageEditor();
 }
 function renderAdvantageEditor(){
- if($('geoScope')?.value!=='custom'){ $('advantageEditor').innerHTML='<p class="help">As unidades geográficas são geradas pelos dados do TSE. Para evitar centenas de controles, as vantagens por local ficam disponíveis nas simulações personalizadas.</p>'; return; }
  const fields=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')];
  const names=fields.map(x=>x.value.trim());
- const unitNames=[...$('unitEditor').querySelectorAll('[data-unit-name]')].map((x,i)=>x.value.trim()||('Local '+(i+1)));
+ const custom=$('geoScope')?.value==='custom';
+ const unitNames=custom
+  ? [...$('unitEditor').querySelectorAll('[data-unit-name]')].map((x,i)=>x.value.trim()||('Local '+(i+1)))
+  : (geoUnits?.length?geoUnits:config.units).map((u,i)=>u.name||('Local '+(i+1)));
  const old=[...$('advantageEditor').querySelectorAll('[data-advantage]')].map((s,i)=>({
   advantage:Number(s.value),
   strength:$('strength'+i)?.value||'medium'
@@ -970,6 +972,7 @@ async function setSettings(){
  if(!Number.isFinite(abstentionPercent)||abstentionPercent<0||abstentionPercent>99.9||!Number.isFinite(blankPercent)||blankPercent<0||blankPercent>100||!Number.isFinite(nullPercent)||nullPercent<0||nullPercent>100||blankPercent+nullPercent>100){$('settingsMessage').textContent='Confira as porcentagens: abstenção entre 0 e 99,9%, e brancos + nulos até 100% dos que compareceram.';return}
  if(Math.round(capacities.reduce((a,b)=>a+b,0)*(1-abstentionPercent/100))<1){$('settingsMessage').textContent='A abstenção está alta demais: pelo menos um eleitor precisa comparecer.';return}
  const advantages=[...$('advantageEditor').querySelectorAll('[data-advantage]')].map((x,i)=>({advantage:Number(x.value),strength:$('strength'+i)?.value||'medium'}));
+ if(geoScope!=='custom'&&geoUnits?.length)geoUnits=geoUnits.map((u,i)=>({...u,advantage:advantages[i]?.advantage??u.advantage??-1,strength:advantages[i]?.strength??u.strength??'medium'}));
  unitsGeoUF=geoScope==='state'?geoUF:'';unitsGeoKind='CAPITAL';unitsGeoLetter='TODAS';
  config={
   title,unitLabel,format,mode,
