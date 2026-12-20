@@ -221,12 +221,109 @@ label{color:#6c809d;font-size:11px;font-weight:900;letter-spacing:.06em}
 .geo-alphabet .geo-letter:disabled{opacity:.28;box-shadow:none}
 @media(max-width:480px){.geo-region-buttons{grid-template-columns:1fr}}
 </style>
+
+<style>
+/* VISUAL + ESTRUTURA — CENTRAL DE APURAÇÃO */
+.header-brand{position:relative;z-index:1}
+.header-kicker{font-size:10px;font-weight:950;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.82);margin-bottom:8px}
+.header-subtitle{margin-top:7px;color:rgba(255,255,255,.9);font-size:14px;font-weight:650}
+header.panel:after{right:20%;top:4px;font-size:112px;opacity:.11}
+.control-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(270px,.78fr);gap:17px;align-items:stretch}
+.control-layout>.panel{height:100%;min-width:0}
+.counting-panel{position:relative;overflow:hidden}
+.counting-panel:after{content:"🗳️";position:absolute;right:16px;top:60px;font-size:72px;opacity:.055;pointer-events:none}
+.section-kicker{font-size:10px;letter-spacing:.14em;font-weight:950;color:#6d88a8;margin-bottom:4px}
+.control-live-tag,.result-live-label{display:inline-flex;align-items:center;gap:7px;border-radius:999px;padding:7px 10px;background:#edf7f3;color:#178366;border:1px solid #cceade;font-size:10px;font-weight:950;letter-spacing:.06em;white-space:nowrap}
+.control-live-tag:before{content:"";width:7px;height:7px;border-radius:50%;background:#21a77d}
+.result-live-label{background:#f0f6ff;color:#3975b8;border-color:#d7e6f8}
+.save-panel{display:flex;flex-direction:column}
+.save-panel .grid2{grid-template-columns:1fr}
+.save-panel #continueSavedBtn{margin-top:9px!important}
+.save-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:#fff5dc;font-size:19px}
+.save-tip{margin-top:auto;padding:10px 11px;border-radius:12px;background:#f5f8fd;border:1px solid #e4ecf7;color:#7386a0;font-size:11px;line-height:1.45}
+.settings-main-panel{border-top:4px solid #68a9d8}
+.results-main-panel{overflow:hidden}
+.results-main-panel>.section-head{align-items:center}
+#resultHeading{margin:0}
+#statusText{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid #dce8f5;border-radius:999px;background:#f7faff;color:#365779;font-size:11px;font-weight:950;letter-spacing:.055em}
+#statusText:before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:#9baec3}
+#statusText[data-status="running"]:before{background:#16a477;box-shadow:0 0 0 4px rgba(22,164,119,.14);animation:statusPulse 1.4s infinite}
+#statusText[data-status="paused"]:before{background:#e0a13b;box-shadow:0 0 0 4px rgba(224,161,59,.14)}
+#statusText[data-status="finished"]:before{background:#397ed0;box-shadow:0 0 0 4px rgba(57,126,208,.14)}
+#statusText[data-status="waiting"]:before{background:#ce8d36;box-shadow:0 0 0 4px rgba(206,141,54,.14)}
+@keyframes statusPulse{50%{box-shadow:0 0 0 8px rgba(22,164,119,.025)}}
+.progress{height:17px;background:#e4edf8;box-shadow:inset 0 2px 4px rgba(39,73,114,.08)}
+.progress-fill{background:linear-gradient(90deg,#1ca77e,#4d9ee9,#8b8ce8);background-size:200% 100%}
+.summary-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:9px}
+.turnout-stat{min-height:94px;display:flex;flex-direction:column;justify-content:center;gap:5px;position:relative;overflow:hidden}
+.turnout-stat:after{content:"";position:absolute;width:58px;height:58px;border-radius:50%;right:-22px;top:-22px;background:rgba(87,151,219,.08)}
+.turnout-stat b{font-size:clamp(16px,1.8vw,21px);line-height:1.12;overflow-wrap:anywhere}
+.turnout-stat span{font-size:10px;line-height:1.4;letter-spacing:.02em}
+.race-pulse{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 16px;margin:13px 0 15px;border:1px solid #d8e6f5;border-radius:17px;background:linear-gradient(110deg,#f1f7ff,#f1fbf8)}
+.race-pulse.idle{background:linear-gradient(110deg,#f8faff,#f8fbff)}
+.race-pulse-main{min-width:0;flex:1}
+.race-pulse-kicker{font-size:10px;font-weight:950;letter-spacing:.13em;color:#6481a3;text-transform:uppercase;margin-bottom:4px}
+.race-pulse-title{font-size:16px;font-weight:950;color:#24496f;overflow-wrap:anywhere}
+.race-pulse-detail{font-size:12px;color:#71839d;margin-top:3px}
+.race-pulse-number{flex:none;text-align:right;font-size:19px;font-weight:950;color:#1a8b73;white-space:nowrap}
+.race-pulse-number small{display:block;font-size:10px;color:#71839d;letter-spacing:.08em}
+.ranking-entry{padding:12px 14px;margin-top:10px;border:1px solid #e0eaf6;border-radius:17px;background:linear-gradient(145deg,#fff,#f8fbff);box-shadow:0 4px 13px rgba(49,82,126,.045);transition:transform .16s,box-shadow .16s,border-color .16s}
+.ranking-entry:hover{transform:translateY(-1px);box-shadow:0 8px 18px rgba(49,82,126,.08)}
+.ranking-entry.is-leading{border-color:#a9dcca;background:linear-gradient(110deg,#f1fbf6,#fff 70%);box-shadow:0 5px 16px rgba(31,146,112,.08)}
+.ranking-entry.is-elected{border-color:#8bc9aa;background:linear-gradient(110deg,#effaf3,#fff 70%)}
+.ranking-entry .rank-row{display:flex;align-items:center;gap:12px;padding:0;border:0}
+.ranking-candidate{display:flex;align-items:center;gap:11px;flex:1;min-width:0}
+.rank-position{width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:12px;background:#edf3fb;color:#466b94;font-size:14px;font-weight:950}
+.is-leading .rank-position{background:linear-gradient(140deg,#ffdb88,#f4b64e);color:#70480b}
+.ranking-person{min-width:0;flex:1}
+.ranking-place-label{font-size:10px;font-weight:950;letter-spacing:.08em;color:#7186a1;margin-bottom:1px}
+.ranking-votes{text-align:right;flex:none;min-width:104px}
+.ranking-votes strong{display:block;font-size:17px;color:#274a70;font-variant-numeric:tabular-nums}
+.ranking-votes small{display:block;font-size:11px;color:#7587a0}
+.ranking-delta{font-size:10px!important;font-weight:850;color:#4f8d79!important}
+.ranking-entry .candidate-identity{margin-top:2px;padding:2px 0;border-radius:0;background:transparent!important;border:0!important}
+.ranking-entry .candidate-identity-main{gap:8px}
+.ranking-entry .party-logo{width:29px;height:29px}
+.ranking-entry .candidate-party-label{font-size:10px;color:#8091a7}
+.ranking-entry .bar{height:9px;margin-top:10px;background:#eaf0f7}
+.ranking-entry .bar>div{box-shadow:0 2px 5px rgba(40,70,110,.15)}
+.tabs{position:sticky;top:8px;z-index:4;padding:5px;border:1px solid #dfe9f5;border-radius:16px;background:rgba(245,249,255,.92);backdrop-filter:blur(12px)}
+.tab{border:0;box-shadow:none!important}
+.unit-card{box-shadow:0 4px 13px rgba(49,82,126,.045)}
+#unitResults{grid-template-columns:repeat(2,minmax(0,1fr))}
+.result-geo-filter{grid-column:1/-1}
+@media(max-width:900px){
+ .control-layout{grid-template-columns:minmax(0,1fr) minmax(250px,.8fr)}
+ .summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ .control-layout{grid-template-columns:1fr}
+ .counting-panel:after{right:12px;top:56px;font-size:57px}
+ .save-panel .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #unitResults{grid-template-columns:1fr}
+ .race-pulse{align-items:flex-start;flex-direction:column}
+ .race-pulse-number{text-align:left}
+ .ranking-entry{padding:10px}
+ .ranking-candidate{gap:8px}
+ .rank-position{width:32px;height:32px}
+ .ranking-votes{min-width:84px}
+ .ranking-votes strong{font-size:15px}
+ .result-live-label{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+ .ranking-entry:hover{transform:none}
+ #statusText[data-status="running"]:before{animation:none}
+}
+</style>
 </head>
 <body>
 <main>
 <header class="panel">
-  <div>
+  <div class="header-brand">
+    <div class="header-kicker">CENTRAL DE APURAÇÃO · SIMULAÇÃO</div>
     <h1 id="mainTitle">SIMULADOR DE ELEIÇÃO</h1>
+    <p class="header-subtitle">Acompanhe a disputa voto a voto.</p>
     <div id="roundBadge" class="round-label">1º TURNO</div>
   </div>
   <div class="header-metrics">
@@ -236,7 +333,12 @@ label{color:#6c809d;font-size:11px;font-weight:900;letter-spacing:.06em}
   </div>
 </header>
 
-<section class="panel">
+<div class="control-layout">
+<section class="panel counting-panel">
+  <div class="section-head">
+    <div><div class="section-kicker">CENTRAL DE CONTROLE</div><h2>Apuração em tempo real</h2></div>
+    <span class="control-live-tag">ELEIÇÃO SIMULADA</span>
+  </div>
   <div class="between"><b id="statusText">PRONTO PARA COMEÇAR</b><b id="progressText">0,00%</b></div>
   <div class="progress"><div id="progressBar" class="progress-fill"></div></div>
   <div class="between muted"><span id="countText">0 de 1.027 votos apurados</span><span id="remainingText">1.027 restantes</span></div>
@@ -250,8 +352,8 @@ label{color:#6c809d;font-size:11px;font-weight:900;letter-spacing:.06em}
   <p id="countingNote" class="help" style="margin-top:9px">A apuração será distribuída ao longo do tempo configurado.</p>
 </section>
 
-<section class="panel">
-  <div class="section-head"><h2>Salvar ou carregar jogo</h2><span class="muted">Não perca sua simulação</span></div>
+<section class="panel save-panel">
+  <div class="section-head"><div><div class="section-kicker">SEU JOGO</div><h2>Salvar e continuar</h2></div><span class="save-icon">💾</span></div>
   <div class="grid2">
     <button id="saveBtn" class="btn gold">↓ SALVAR JOGO</button>
     <button id="loadBtn" class="btn">↑ CARREGAR ARQUIVO</button>
@@ -259,9 +361,11 @@ label{color:#6c809d;font-size:11px;font-weight:900;letter-spacing:.06em}
   <button id="continueSavedBtn" class="btn" style="width:100%;margin-top:8px">↻ CONTINUAR ÚLTIMO JOGO SALVO</button>
   <input type="file" id="loadFile" accept=".json,application/json" class="hidden">
   <div id="saveMessage" class="help" aria-live="polite" style="margin-top:8px">Salvar jogo guarda as configurações e o andamento. Também baixa um arquivo de segurança.</div>
+  <div class="save-tip">Dica: salve antes de fechar o navegador para guardar o andamento.</div>
 </section>
+</div>
 
-<section class="panel">
+<section class="panel settings-main-panel">
   <div class="section-head">
     <h2>Configurações da simulação</h2>
     <button id="toggleSettings" class="btn">⚙ ABRIR CONFIGURAÇÕES</button>
@@ -433,10 +537,14 @@ label{color:#6c809d;font-size:11px;font-weight:900;letter-spacing:.06em}
   <button class="btn tab active" data-page="overview">RESULTADO GERAL</button>
   <button class="btn tab" data-page="units">RESULTADO POR LOCAL</button>
 </nav>
-<section id="page-overview" class="panel">
-  <h2 id="resultHeading">CLASSIFICAÇÃO GERAL</h2>
+<section id="page-overview" class="panel results-main-panel">
+  <div class="section-head">
+    <div><div class="section-kicker">PLACAR DA DISPUTA</div><h2 id="resultHeading">CLASSIFICAÇÃO GERAL</h2></div>
+    <span class="result-live-label">● AO VIVO</span>
+  </div>
   <p id="resultSubheading" class="muted" style="margin:4px 0 9px">Votos de todos os locais somados.</p>
   <div id="turnoutSummary" class="summary-grid" style="margin:10px 0"></div>
+  <div id="racePulse" class="race-pulse idle" aria-live="polite"></div>
   <div id="ranking"></div>
   <div id="roundHistory" style="margin-top:12px"></div>
 </section>
@@ -1202,20 +1310,33 @@ function beginRunoff(){
 }
 function declineRunoff(){state.runoffDecision='no';state.status='finished';$('runoffPrompt').classList.add('hidden');render()}
 function rankingHtml(vals,ids){
- const total=ids.reduce((s,id)=>s+(vals[id]||0),0);
+ const total=ids.reduce((sum,id)=>sum+(vals[id]||0),0);
  const sorted=sortedCandidates(vals,ids);
  return sorted.map((item,index)=>{
-  const c=config.candidates[item.id],pct=total?item.v/total*100:0;
-  let badge='';
-  if(state.stage==='first'&&state.status==='finished'&&config.format==='two'&&state.firstResult&&state.firstResult.some(x=>x>electionQuotas().valid/2)){
-   badge=item.v>electionQuotas().valid/2?' — ELEITO':'';
+  const pct=total?item.v/total*100:0;
+  const previous=index>0?sorted[index-1].v-item.v:0;
+  const next=index<sorted.length-1?item.v-sorted[index+1].v:0;
+  let elected=false;
+  if(state.stage==='first'&&state.status==='finished'&&config.format==='two'&&state.firstResult&&state.firstResult.some(value=>value>electionQuotas().valid/2)){
+   elected=item.v>electionQuotas().valid/2;
   }
   if(state.stage==='second'&&state.status==='finished'){
-   const winner=sorted[0].v>electionQuotas().valid/2&&item.id===sorted[0].id;
-   badge=winner?' — ELEITO':'';
+   elected=index===0&&item.v>electionQuotas().valid/2;
   }
-  return `<div class="rank-row"><div style="flex:1;min-width:0"><b>${index+1}º LUGAR${badge}</b>${candidateIdentityHtml(item.id)}</div><div style="text-align:right"><b>${fmt(item.v)} votos</b><div class="muted">${percentage(item.v,total)}</div></div></div>
-  <div class="bar"><div style="width:${Math.min(100,pct)}%;background:${candidateColor(item.id)}"></div></div>`;
+  const label=elected?'ELEITO':index===0?'LÍDER':index===1?'VICE-LÍDER':(index+1)+'º COLOCADO';
+  const delta=index===0
+   ?(sorted.length>1?(next===0?'Empate na liderança':fmt(next)+' votos à frente'):'')
+   :(fmt(previous)+' votos atrás do anterior');
+  return '<div class="ranking-entry '+(index===0?'is-leading ':'')+(elected?'is-elected':'')+'">'+
+   '<div class="rank-row">'+
+    '<div class="ranking-candidate">'+
+     '<div class="rank-position">'+(index+1)+'º</div>'+
+     '<div class="ranking-person"><div class="ranking-place-label">'+label+'</div>'+candidateIdentityHtml(item.id)+'</div>'+
+    '</div>'+
+    '<div class="ranking-votes"><strong>'+fmt(item.v)+' votos</strong><small>'+percentage(item.v,total)+'</small><small class="ranking-delta">'+delta+'</small></div>'+
+   '</div>'+
+   '<div class="bar"><div style="width:'+Math.min(100,pct)+'%;background:'+candidateColor(item.id)+'"></div></div>'+
+  '</div>';
  }).join('');
 }
 function renderTurnoutSummary(){
@@ -1238,6 +1359,17 @@ function renderOverview(){
  $('resultHeading').textContent=title;
  $('resultSubheading').textContent=state.stage==='first'?'Votos de todos os locais somados. Percentuais dos candidatos calculados somente sobre os votos válidos.':'Somente os dois candidatos classificados disputam este turno. Percentuais calculados somente sobre os votos válidos.';
  $('ranking').innerHTML=rankingHtml(vals,ids);
+ const sortedNow=sortedCandidates(vals,ids),validVotes=ids.reduce((sum,id)=>sum+(vals[id]||0),0);
+ const pulse=$('racePulse');
+ if(!validVotes){
+  pulse.className='race-pulse idle';
+  pulse.innerHTML='<div class="race-pulse-main"><div class="race-pulse-kicker">ACOMPANHAMENTO DA DISPUTA</div><div class="race-pulse-title">A disputa ainda não começou</div><div class="race-pulse-detail">'+config.candidates.length+' candidatos · '+config.units.length+' locais na simulação</div></div><div class="race-pulse-number">'+fmt(totalElectorate())+'<small>ELEITORADO</small></div>';
+ }else{
+  const leader=sortedNow[0],runner=sortedNow[1],margin=leader.v-(runner?.v||0);
+  const tied=margin===0;
+  pulse.className='race-pulse';
+  pulse.innerHTML='<div class="race-pulse-main"><div class="race-pulse-kicker">'+(state.status==='finished'?'RESULTADO FINAL':'LÍDER DA APURAÇÃO')+'</div><div class="race-pulse-title">'+esc(config.candidates[leader.id])+(tied?' · empate na liderança':' está na frente')+'</div><div class="race-pulse-detail">'+(runner?('Diferença para '+esc(config.candidates[runner.id])+': '+fmt(margin)+' votos'):'')+' · '+percentage(leader.v,validVotes)+' dos votos válidos apurados</div></div><div class="race-pulse-number">'+fmt(validVotes)+'<small>VOTOS VÁLIDOS APURADOS</small></div>';
+ } 
  let hist='';
  if(state.firstResult){
   const rids=config.candidates.map((_,i)=>i);
@@ -1253,7 +1385,7 @@ function renderOverview(){
 }
 let unitsGeoKind='CAPITAL',unitsGeoLetter='TODAS',unitsGeoUF='';
 function renderUnits(){
- $('unitsHeading').textContent='RESULTADOS POR '+config.unitLabel.toLocaleUpperCase('pt-BR');
+ $('unitsHeading').textContent=(config.geo?.scope==='state'?'RESULTADOS POR MUNICÍPIO':config.geo?.scope==='city'?'RESULTADOS POR ZONA ELEITORAL':'RESULTADOS POR '+config.unitLabel.toLocaleUpperCase('pt-BR'));
  const ids=activeCandidateIds();
  let indexed=config.units.map((u,i)=>({u,i}));
  let filters='';
@@ -1297,6 +1429,7 @@ function renderUnits(){
  if(config.mode==='time')$('clock').textContent=formatClock(roundDuration()-state.elapsedMs);
  else $('clock').textContent=state.bulletinsDone+' / '+config.bulletinCount;
  $('statusText').textContent=state.status==='running'?'APURAÇÃO EM ANDAMENTO':state.status==='waiting'?'AGUARDANDO DECISÃO DO 2º TURNO':state.status==='choose-direct'?'ESCOLHA COMO COMEÇAR':state.status==='finished'?'APURAÇÃO FINALIZADA':state.status==='paused'&&p.n?'APURAÇÃO PAUSADA':'PRONTO PARA COMEÇAR';
+ $('statusText').dataset.status=state.status;
  $('modeStatus').textContent=config.mode==='time'
   ?'Modo por tempo: contagem automática, com duração de '+config.durationMinutes+' minuto(s) por turno.'
   :'Modo por boletins: '+state.bulletinsDone+' de '+config.bulletinCount+' boletins apurados. Clique para liberar o próximo.';
