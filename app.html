@@ -1546,7 +1546,7 @@ async async function initWinnerGeoMap(){
  const el=$('winnerGeoMap');if(!el||!window.L)return;
  if(winnerLeafletMap){winnerLeafletMap.remove();winnerLeafletMap=null}
  winnerLeafletMap=L.map(el,{zoomControl:true,scrollWheelZoom:false}).setView([-14.2,-51.9],4);
- L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© OpenStreetMap © CARTO',maxZoom:18}).addTo(winnerLeafletMap);
+ L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · © <a href="https://carto.com/attribution/" target="_blank" rel="noopener noreferrer">CARTO</a>',maxZoom:18}).addTo(winnerLeafletMap);
  const status=$('winnerGeoStatus');
  const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city';
  if(!isState&&!isCity){status.textContent='Selecione um estado para visualizar o mapa dividido por municípios.';return}
@@ -1580,7 +1580,7 @@ async async function initWinnerGeoMap(){
    layer.on('click',()=>{const target=$('map-unit-'+item.index);if(target)target.scrollIntoView({behavior:'smooth',block:'center'})});
   }}).addTo(winnerLeafletMap);
   const bounds=winnerGeoLayer.getBounds();if(bounds.isValid())winnerLeafletMap.fitBounds(bounds,{padding:[12,12]});
-  status.textContent='Mapa com limites municipais reais. Clique em um município para ver quem está vencendo e o percentual.';
+  status.innerHTML='Clique em um município para ver quem está vencendo e o percentual.<br>Limites municipais: <a href="https://github.com/henriquemalvar/br-geojson" target="_blank" rel="noopener noreferrer">br-geojson</a>, derivados de dados do IBGE; licença declarada pelo projeto: <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>.';
  }catch(err){status.textContent='Não foi possível carregar a malha geográfica agora. Confira sua conexão e tente atualizar.'}
  setTimeout(()=>winnerLeafletMap&&winnerLeafletMap.invalidateSize(),100);
 }
