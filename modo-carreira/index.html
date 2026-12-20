@@ -27,6 +27,7 @@ a{color:inherit}.shell{max-width:1240px;margin:auto;padding:22px 22px 46px}
 .highlight{background:#0b1b2d;border:1px solid var(--line);border-radius:13px;padding:14px}.highlight small{color:var(--muted);font-size:9px;font-weight:850;letter-spacing:.1em}.highlight strong{display:block;font-size:21px;margin-top:3px}.highlight p{color:var(--muted);font-size:11px;margin:3px 0 0}
 .action-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.action-card{border:1px solid var(--line);border-radius:14px;background:#0d1e31;padding:14px;display:flex;flex-direction:column;min-height:174px}.action-card .action-icon{font-size:22px}.action-card h4{font-size:13px;margin:7px 0 5px}.action-card p{font-size:10px;color:var(--muted);margin:0 0 12px;flex:1}.action-card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}.cost{font-size:10px;color:#e6c67d;font-weight:850}.action-card button{border:0;border-radius:8px;background:#e4bb69;color:#142238;font-size:10px;font-weight:950;padding:8px 10px}.action-card button:disabled{background:#526174;color:#c7d0db}
 .group-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.group-card{background:#0c1b2d;border:1px solid var(--line);border-radius:13px;padding:13px}.group-card-top{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:850}.group-card p{font-size:10px;color:var(--muted);margin:5px 0 10px}.group-card .bar{height:7px}.group-card small{font-size:9px;color:var(--muted)}
+.real-people-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.real-person{overflow:hidden;border:1px solid var(--line);border-radius:15px;background:#0b1b2d}.real-person>img{width:100%;height:230px;object-fit:cover}.real-person-fallback{height:230px;place-items:center;background:#1b3048;font-size:38px}.real-person-info{padding:13px}.real-person-info h4{margin:8px 0 3px;font-size:15px}.real-person-info>b{font-size:11px;color:var(--gold)}.real-person-info p{font-size:11px;color:var(--muted);min-height:30px}.real-person-info a{font-size:10px;color:#a9c8f3}@media(max-width:560px){.real-people-grid{grid-template-columns:1fr}}
 .party-card{border:1px solid var(--line);border-radius:15px;padding:16px;background:#0b1b2d;margin-bottom:10px}.party-banner{height:5px;border-radius:9px;margin:-16px -16px 14px}.party-card h4{font-size:15px;margin:0}.party-card p{font-size:11px;color:var(--muted);margin:5px 0 12px}.party-meta{display:flex;gap:8px;flex-wrap:wrap}.pill{padding:5px 8px;border-radius:7px;background:#1a3049;color:#c5d4e6;font-size:9px;font-weight:850}
 .career-list{display:grid;gap:9px}.career-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:13px;background:#0b1a2b}.career-item.done{border-color:#4d997f77;background:#102c2b}.career-item.current{border-color:#e4bb6977;background:#302d25}.career-num{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;background:#1d334c;color:var(--gold);font-size:11px;font-weight:950}.career-info{flex:1}.career-info b{display:block;font-size:12px}.career-info small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.career-status{font-size:9px;font-weight:900;color:var(--muted)}
 .log{display:grid;gap:8px;max-height:340px;overflow:auto}.log-item{display:flex;gap:10px;padding:10px;border-radius:11px;background:#0b1a2b;border:1px solid var(--line)}.log-item .log-icon{font-size:17px}.log-item b{display:block;font-size:10px}.log-item span{display:block;color:var(--muted);font-size:10px;margin-top:2px}
@@ -53,7 +54,7 @@ footer{text-align:center;color:#71839a;font-size:10px;padding:24px 0 0}
  <div class="setup-card">
   <div class="eyebrow">NOVO COMEÇO</div><h2>Crie sua personagem</h2><p class="sub">Você começa disputando uma vaga de vereador. Nenhum cargo superior fica liberado de início.</p>
   <div class="field"><label for="playerName">NOME DA PERSONAGEM</label><input id="playerName" maxlength="32" placeholder="Digite seu nome"></div>
-  <div class="field"><label>PARTIDO INICIAL</label><div class="party-choices" id="partyChoices"></div></div>
+  <div class="field"><label>PARTIDO INICIAL · 30 LEGENDAS REGISTRADAS NO TSE</label><input id="partySearch" placeholder="Pesquisar partido..."><div class="party-choices" id="partyChoices"></div></div>
   <div class="field"><label>FOTO DO PERFIL (OPCIONAL)</label><div class="avatar-row"><div class="avatar" id="setupAvatar">👤</div><div class="avatar-upload"><input id="photoFile" type="file" accept="image/*"><div>Foto fica salva somente neste navegador.</div></div></div></div>
   <button class="btn primary" style="width:100%;padding:14px;margin-top:9px" id="startBtn">COMEÇAR MINHA CARREIRA →</button>
  </div>
@@ -75,7 +76,7 @@ footer{text-align:center;color:#71839a;font-size:10px;padding:24px 0 0}
  </div>
  <div class="metrics" id="metrics"></div>
  <div class="campaign-strip"><div class="campaign-top"><div class="campaign-title" id="campaignHeadline">ELEIÇÃO PARA VEREADOR<small>90 dias de campanha simulada</small></div><div class="days-pill" id="daysPill">90 DIAS RESTANTES</div></div><div class="track"><span id="daysTrack" style="width:0%"></span></div></div>
- <nav class="nav" id="nav"><button data-tab="overview" class="active">VISÃO GERAL</button><button data-tab="campaign">CAMPANHA</button><button data-tab="people">O POVO</button><button data-tab="party">PARTIDO</button><button data-tab="career">CARREIRA</button></nav>
+ <nav class="nav" id="nav"><button data-tab="overview" class="active">VISÃO GERAL</button><button data-tab="campaign">CAMPANHA</button><button data-tab="people">O POVO</button><button data-tab="party">PARTIDO</button><button data-tab="politicians">POLÍTICOS REAIS</button><button data-tab="career">CARREIRA</button></nav>
  <div id="mainView"></div>
 </section>
 <footer>JORNADA PÚBLICA · Jogo fictício de estratégia e administração pública. Partidos, pessoas e resultados são simulados.</footer>
@@ -86,10 +87,36 @@ footer{text-align:center;color:#71839a;font-size:10px;padding:24px 0 0}
 'use strict';
 var KEY='jornada_publica_carreira_v1';
 var parties=[
- {id:'comunidade',name:'Partido da Comunidade',color:'#7fa8e8',tag:'Participação e serviços locais',desc:'Valoriza escuta pública, serviços de bairro e participação comunitária.',bonus:{popular:2,party:3,social:2}},
- {id:'desenvolvimento',name:'Aliança de Desenvolvimento',color:'#e5a85d',tag:'Produção e infraestrutura',desc:'Prioriza infraestrutura, produção, trabalho e desenvolvimento regional.',bonus:{agro:3,workers:2,party:2}},
- {id:'renovar',name:'Movimento Renovar',color:'#67cdb1',tag:'Transparência e inovação',desc:'Valoriza transparência, inovação, educação e participação.',bonus:{youth:2,rep:3,party:2}},
- {id:'uniao',name:'União Cidadã',color:'#b19be8',tag:'Proteção social e oportunidades',desc:'Prioriza políticas sociais, oportunidades e serviços públicos.',bonus:{social:3,women:2,popular:1}}
+ {id:"MDB",name:"MDB",color:"#4c9bd6",tag:"Legenda 15",desc:"Movimento Democrático Brasileiro",bonus:{popular:0,party:0,rep:0}},
+ {id:"PDT",name:"PDT",color:"#d84b4b",tag:"Legenda 12",desc:"Partido Democrático Trabalhista",bonus:{popular:0,party:0,rep:0}},
+ {id:"PT",name:"PT",color:"#e34b4b",tag:"Legenda 13",desc:"Partido dos Trabalhadores",bonus:{popular:0,party:0,rep:0}},
+ {id:"PCdoB",name:"PCdoB",color:"#d94c4c",tag:"Legenda 65",desc:"Partido Comunista do Brasil",bonus:{popular:0,party:0,rep:0}},
+ {id:"PSB",name:"PSB",color:"#e85a62",tag:"Legenda 40",desc:"Partido Socialista Brasileiro",bonus:{popular:0,party:0,rep:0}},
+ {id:"PSDB",name:"PSDB",color:"#4b8ed8",tag:"Legenda 45",desc:"Partido da Social Democracia Brasileira",bonus:{popular:0,party:0,rep:0}},
+ {id:"AGIR",name:"AGIR",color:"#4ab8a1",tag:"Legenda 36",desc:"AGIR",bonus:{popular:0,party:0,rep:0}},
+ {id:"MOBILIZA",name:"MOBILIZA",color:"#e5a64f",tag:"Legenda 33",desc:"Mobilização Nacional",bonus:{popular:0,party:0,rep:0}},
+ {id:"CIDADANIA",name:"CIDADANIA",color:"#e3a44e",tag:"Legenda 23",desc:"Cidadania",bonus:{popular:0,party:0,rep:0}},
+ {id:"PV",name:"PV",color:"#55b878",tag:"Legenda 43",desc:"Partido Verde",bonus:{popular:0,party:0,rep:0}},
+ {id:"AVANTE",name:"AVANTE",color:"#45a9a0",tag:"Legenda 70",desc:"Avante",bonus:{popular:0,party:0,rep:0}},
+ {id:"PP",name:"PP",color:"#3989c9",tag:"Legenda 11",desc:"Progressistas",bonus:{popular:0,party:0,rep:0}},
+ {id:"PSTU",name:"PSTU",color:"#d94d4d",tag:"Legenda 16",desc:"Partido Socialista dos Trabalhadores Unificado",bonus:{popular:0,party:0,rep:0}},
+ {id:"PCB",name:"PCB",color:"#bd4b4b",tag:"Legenda 21",desc:"Partido Comunista Brasileiro",bonus:{popular:0,party:0,rep:0}},
+ {id:"PRTB",name:"PRTB",color:"#5b9a83",tag:"Legenda 28",desc:"Partido Renovador Trabalhista Brasileiro",bonus:{popular:0,party:0,rep:0}},
+ {id:"DC",name:"DC",color:"#4d7fb7",tag:"Legenda 27",desc:"Democracia Cristã",bonus:{popular:0,party:0,rep:0}},
+ {id:"PCO",name:"PCO",color:"#bd4949",tag:"Legenda 29",desc:"Partido da Causa Operária",bonus:{popular:0,party:0,rep:0}},
+ {id:"PODE",name:"PODE",color:"#e4b94e",tag:"Legenda 20",desc:"Podemos",bonus:{popular:0,party:0,rep:0}},
+ {id:"REPUBLICANOS",name:"REPUBLICANOS",color:"#397fb9",tag:"Legenda 10",desc:"Republicanos",bonus:{popular:0,party:0,rep:0}},
+ {id:"PSOL",name:"PSOL",color:"#e0b34f",tag:"Legenda 50",desc:"Partido Socialismo e Liberdade",bonus:{popular:0,party:0,rep:0}},
+ {id:"PL",name:"PL",color:"#3d77b9",tag:"Legenda 22",desc:"Partido Liberal",bonus:{popular:0,party:0,rep:0}},
+ {id:"PSD",name:"PSD",color:"#4b8fc5",tag:"Legenda 55",desc:"Partido Social Democrático",bonus:{popular:0,party:0,rep:0}},
+ {id:"SOLIDARIEDADE",name:"SOLIDARIEDADE",color:"#e5a64f",tag:"Legenda 77",desc:"Solidariedade",bonus:{popular:0,party:0,rep:0}},
+ {id:"NOVO",name:"NOVO",color:"#e18c45",tag:"Legenda 30",desc:"Partido Novo",bonus:{popular:0,party:0,rep:0}},
+ {id:"REDE",name:"REDE",color:"#50a88b",tag:"Legenda 18",desc:"Rede Sustentabilidade",bonus:{popular:0,party:0,rep:0}},
+ {id:"DEMOCRATA",name:"DEMOCRATA",color:"#557ca9",tag:"Legenda 35",desc:"Democrata",bonus:{popular:0,party:0,rep:0}},
+ {id:"UP",name:"UP",color:"#c84c4c",tag:"Legenda 80",desc:"Unidade Popular",bonus:{popular:0,party:0,rep:0}},
+ {id:"UNIÃO",name:"UNIÃO",color:"#3d83c7",tag:"Legenda 44",desc:"União Brasil",bonus:{popular:0,party:0,rep:0}},
+ {id:"PRD",name:"PRD",color:"#5e9d9b",tag:"Legenda 25",desc:"Partido Renovação Democrática",bonus:{popular:0,party:0,rep:0}},
+ {id:"MISSÃO",name:"MISSÃO",color:"#8c79bd",tag:"Legenda 14",desc:"Partido Missão",bonus:{popular:0,party:0,rep:0}},
 ];
 var stages=[
  {name:'Vereador',short:'Vereador',desc:'Representação municipal e fiscalização da cidade.',budget:82000,req:null},
@@ -118,7 +145,7 @@ var actions=[
  {id:'transparencia',icon:'📊',name:'Prestação de contas pública',desc:'Apresentação de orçamento, metas e indicadores de forma acessível.',cost:1900,effects:{rep:3,party:1.4,popular:1.1,youth:.5}},
  {id:'plenaria',icon:'🏛️',name:'Plenária de propostas',desc:'Debate aberto com perguntas, ideias e prioridades para o mandato.',cost:2200,effects:{popular:2.2,party:1.3,rep:1.3,workers:.5,social:.5}}
 ];
-var state=null,selectedParty='comunidade',pendingPhoto='',tab='overview';
+var state=null,selectedParty='MDB',pendingPhoto='',tab='overview';
 function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
 function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})}
 function num(v){return Math.round(v).toLocaleString('pt-BR')}
@@ -150,7 +177,8 @@ function candidateScore(){
 function avatarHtml(target){var el=document.getElementById(target);if(!el)return;if(state&&state.photo)el.innerHTML='<img src="'+state.photo+'" alt="Foto do perfil">';else el.textContent='👤'}
 function renderSetup(){
  document.getElementById('setup').classList.remove('hidden');document.getElementById('game').classList.add('hidden');
- document.getElementById('partyChoices').innerHTML=parties.map(function(p){return '<button type="button" class="party-choice '+(selectedParty===p.id?'selected':'')+'" data-party="'+p.id+'"><span class="party-dot" style="background:'+p.color+'"></span><b>'+p.name+'</b><small>'+p.tag+'</small></button>'}).join('');
+ var q=(document.getElementById('partySearch')||{}).value||'';
+ document.getElementById('partyChoices').innerHTML=parties.filter(function(p){return (p.name+' '+p.desc+' '+p.tag).toLowerCase().includes(q.toLowerCase())}).map(function(p){return '<button type="button" class="party-choice '+(selectedParty===p.id?'selected':'')+'" data-party="'+p.id+'"><span class="party-dot" style="background:'+p.color+'"></span><b>'+p.name+'</b><small>'+p.desc+' · '+p.tag+'</small></button>'}).join('');
  document.querySelectorAll('[data-party]').forEach(function(b){b.addEventListener('click',function(){selectedParty=b.dataset.party;renderSetup()})});
  document.getElementById('setupAvatar').innerHTML=pendingPhoto?'<img src="'+pendingPhoto+'" alt="Prévia da foto">':'👤';
 }
@@ -210,7 +238,15 @@ function peopleView(){
 }
 function partyView(){
  var p=partyById(state.partyId);
- return '<div class="layout"><div class="panel"><div class="panel-head"><div><h3>Seu partido</h3><small>Vínculo e força interna</small></div><span class="pill">FILIAÇÃO ATUAL</span></div><div class="party-card"><div class="party-banner" style="background:'+p.color+'"></div><h4>'+p.name+'</h4><p>'+p.desc+'</p><div class="party-meta"><span class="pill">'+p.tag+'</span><span class="pill">Força partidária: '+Math.round(state.partyPower)+'/100</span></div></div>'+bar('Confiança dentro do partido',state.partyPower)+'</div><div class="panel"><h3>Partidos disponíveis</h3><p class="sub">Todos os partidos são fictícios e têm perfis diferentes dentro do jogo.</p>'+parties.map(function(x){return '<div class="party-card" style="padding:12px;margin-bottom:8px"><div style="display:flex;align-items:center;gap:8px"><span class="party-dot" style="background:'+x.color+';width:13px;height:13px"></span><b style="font-size:11px">'+x.name+'</b></div><p style="margin-bottom:0">'+x.tag+'</p></div>'}).join('')+'</div></div>';
+ return '<div class="layout"><div class="panel"><div class="panel-head"><div><h3>Seu partido</h3><small>Vínculo e força interna</small></div><span class="pill">FILIAÇÃO ATUAL</span></div><div class="party-card"><div class="party-banner" style="background:'+p.color+'"></div><h4>'+p.name+'</h4><p>'+p.desc+'</p><div class="party-meta"><span class="pill">'+p.tag+'</span><span class="pill">Força partidária: '+Math.round(state.partyPower)+'/100</span></div></div>'+bar('Confiança dentro do partido',state.partyPower)+'</div><div class="panel"><h3>Partidos disponíveis</h3><p class="sub">Lista oficial de partidos registrados no TSE. As métricas de força são elementos fictícios do jogo.</p>'+parties.map(function(x){return '<div class="party-card" style="padding:12px;margin-bottom:8px"><div style="display:flex;align-items:center;gap:8px"><span class="party-dot" style="background:'+x.color+';width:13px;height:13px"></span><b style="font-size:11px">'+x.name+'</b></div><p style="margin-bottom:0">'+x.tag+'</p></div>'}).join('')+'</div></div>';
+}
+
+var politicians=[
+ {name:'André Fernandes',party:'PL',office:'Deputado federal · Ceará',scope:'Brasil / Ceará',photo:'https://www.camara.leg.br/internet/deputado/bandep/pagina_do_deputado/220657.jpg',source:'https://www.camara.leg.br/deputados/220657'},
+ {name:'Elmano de Freitas',party:'PT',office:'Governador do Ceará',scope:'Ceará',photo:'https://ww16.ce.gov.br/wp-content/uploads/2023/01/GovernadorElmanodeFreitas.jpg',source:'https://ww16.ce.gov.br/o-governo/'}
+];
+function politiciansView(){
+ return '<div class="panel"><div class="panel-head"><div><h3>Políticos reais</h3><small>Personalidades públicas com fotos de fontes oficiais</small></div><span class="pill">ELENCO INICIAL</span></div><p class="sub">Os perfis são reais; qualquer disputa, resultado ou acontecimento dentro desta carreira é fictício e não representa candidatura, apoio ou declaração dessas pessoas.</p><div class="real-people-grid">'+politicians.map(function(p){return '<article class="real-person"><img src="'+p.photo+'" alt="Foto de '+p.name+'" loading="lazy" onerror="this.style.display=\'none\';this.nextElementSibling.style.display=\'grid\'"><div class="real-person-fallback" style="display:none">👤</div><div class="real-person-info"><span class="pill">'+p.scope+'</span><h4>'+p.name+'</h4><b>'+p.party+'</b><p>'+p.office+'</p><a href="'+p.source+'" target="_blank" rel="noopener">Perfil e fonte oficial ↗</a></div></article>'}).join('')+'</div><div class="callout">O elenco poderá crescer com mais nomes e retratos oficiais.</div></div>';
 }
 function careerProgressHtml(){
  return '<div class="career-list">'+stages.map(function(s,i){
@@ -234,6 +270,8 @@ function renderView(){
  if(tab==='campaign')el.innerHTML=campaignView();
  else if(tab==='people')el.innerHTML=peopleView();
  else if(tab==='party')el.innerHTML=partyView();
+  else if(tab==='politicians')el.innerHTML=politiciansView();
+  else if(tab==='politicians')el.innerHTML=politiciansView();
  else if(tab==='career')el.innerHTML=careerView();
  else el.innerHTML=overviewView();
  bindViewButtons();
@@ -243,7 +281,7 @@ function bindViewButtons(){
  var skip=document.getElementById('skipDayBtn');if(skip)skip.addEventListener('click',skipDay);
  var election=document.getElementById('electionBtn');if(election)election.addEventListener('click',conductElection);
  var cont=document.getElementById('continueBtn');if(cont)cont.addEventListener('click',continueAfterElection);
- var restart=document.getElementById('restartJourneyBtn');if(restart)restart.addEventListener('click',function(){state=null;pendingPhoto='';selectedParty='comunidade';renderSetup()});
+ var restart=document.getElementById('restartJourneyBtn');if(restart)restart.addEventListener('click',function(){state=null;pendingPhoto='';selectedParty='MDB';renderSetup()});
 }
 function updateEffects(effects){
  Object.keys(effects).forEach(function(key){
@@ -334,7 +372,7 @@ function fileToData(file,callback){
 function startGame(){
  var name=document.getElementById('playerName').value.trim();
  if(!name){toast('Digite o nome da personagem.');return}
- state=newState(name,selectedParty,pendingPhoto);tab='overview';log('🚩','Carreira iniciada','Você entrou no Partido '+partyById(selectedParty).name+'. A primeira disputa é para vereador.');
+ state=newState(name,selectedParty,pendingPhoto);tab='overview';log('🚩','Carreira iniciada','Você se filiou ao '+partyById(selectedParty).name+'. A primeira disputa é para vereador.');
  saveSilent();renderDashboard();toast('Sua jornada começou!');
 }
 function downloadSave(){
@@ -343,7 +381,8 @@ function downloadSave(){
  a.href=url;a.download='jornada-publica-save.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
 }
 function loadSaved(){
- try{var raw=localStorage.getItem(KEY);if(!raw)return false;var s=JSON.parse(raw);if(!s||!s.name||!Array.isArray(s.groups===null?[]:groups))return false;
+ try{var raw=localStorage.getItem(KEY);if(!raw)return false;var s=JSON.parse(raw);if(!s||!s.name||!s.groups||!s.phase)return false;
+   if(!s.partyId||!parties.some(function(p){return p.id===s.partyId}))s.partyId='MDB';
   if(!stages[s.targetIndex]||!['campaign','result','complete'].includes(s.phase))return false;state=s;return true;
  }catch(e){return false}
 }
@@ -355,14 +394,14 @@ document.getElementById('saveBtn').addEventListener('click',save);
 document.getElementById('exportBtn').addEventListener('click',downloadSave);
 document.getElementById('newBtn').addEventListener('click',function(){
  if(state&&!confirm('Começar uma nova carreira? O progresso atual fica salvo apenas se você já exportou um arquivo.'))return;
- state=null;pendingPhoto='';selectedParty='comunidade';document.getElementById('playerName').value='';renderSetup();
+ state=null;pendingPhoto='';selectedParty='MDB';document.getElementById('playerName').value='';renderSetup();
 });
 document.getElementById('nav').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(b)selectTab(b.dataset.tab)});
 document.getElementById('mainView').addEventListener('click',function(e){
  if(e.target&&e.target.id==='skipDayBtn')skipDay();
  if(e.target&&e.target.id==='electionBtn')conductElection();
  if(e.target&&e.target.id==='continueBtn')continueAfterElection();
- if(e.target&&e.target.id==='restartJourneyBtn'){state=null;pendingPhoto='';selectedParty='comunidade';renderSetup();}
+ if(e.target&&e.target.id==='restartJourneyBtn'){state=null;pendingPhoto='';selectedParty='MDB';renderSetup();}
 });
 var loaded=loadSaved();
 if(loaded){renderDashboard()}else{renderSetup()}
