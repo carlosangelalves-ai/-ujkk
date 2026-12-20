@@ -20,6 +20,7 @@ button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1440px;mar
 #territoryInfo .territory-votes b{color:var(--text)}
 .map-touch-hint{font-size:11px;color:var(--muted);margin:7px 0 12px}
 
+.rank-scope{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.ranking-list{display:grid;gap:8px;margin-top:12px}.ranking-row{display:flex;align-items:center;gap:10px;padding:12px;background:#0b1929;border:1px solid var(--line);border-radius:11px}.rank-position{font-size:17px;font-weight:950;color:var(--gold);width:28px}.rank-dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto}.rank-name{flex:1;min-width:0}.rank-name b{display:block;font-size:12px}.rank-name small,.rank-score small{display:block;color:var(--muted);font-size:9px}.rank-score{text-align:right}.rank-score b{font-size:17px;color:var(--gold)}
 </style>
 </head>
 <body>
@@ -266,13 +267,36 @@ async function renderCampaignMap(){
 function actionCards(){return ACTIONS.map(a=>'<div class="action"><div class="ico">'+a.icon+'</div><div><b>'+a.name+'</b><small>'+a.desc+'</small></div><div><div class="cost">'+money(actionCost(a))+'</div><button class="btn" data-action="'+a.id+'">FAZER</button></div></div>').join('')}
 function renderGame(){
  if(!game)return;activeTab='campaign';const p=partyColor(),pct=(game.turn-1)/game.turns*100;
- $('#mainPanel').innerHTML='<div class="panel-head"><div><span class="eyebrow">ELEIÇÃO · '+officeName().toUpperCase()+'</span><h3>'+game.name+' <span class="muted">· '+game.party+'</span></h3><small>'+getTarget()+' · Turno '+game.turn+' de '+game.turns+' · '+(game.actions)+'/3 ações</small></div><span class="pill">CAMPANHA ATIVA</span></div><div class="gamebar"><div class="metric gold"><span>VERBA</span><b>'+money(game.funds)+'</b></div><div class="metric"><span>ENERGIA</span><b>'+game.energy+'/10</b></div><div class="metric"><span>REPUTAÇÃO</span><b>'+game.reputation+'</b></div><div class="metric"><span>ORGANIZAÇÃO</span><b>'+game.organisation+'</b></div><div class="metric gold"><span>PESQUISA</span><b>'+game.poll.toFixed(1).replace('.',',')+'%</b></div></div><div class="tabs"><button class="tab active" data-tab="campaign">MAPA E CAMPANHA</button><button class="tab" data-tab="numbers">PESQUISAS</button><button class="tab" data-tab="news">NOTÍCIAS</button></div><div id="tabContent"></div>';
+ $('#mainPanel').innerHTML='<div class="panel-head"><div><span class="eyebrow">ELEIÇÃO · '+officeName().toUpperCase()+'</span><h3>'+game.name+' <span class="muted">· '+game.party+'</span></h3><small>'+getTarget()+' · Turno '+game.turn+' de '+game.turns+' · '+(game.actions)+'/3 ações</small></div><span class="pill">CAMPANHA ATIVA</span></div><div class="gamebar"><div class="metric gold"><span>VERBA</span><b>'+money(game.funds)+'</b></div><div class="metric"><span>ENERGIA</span><b>'+game.energy+'/10</b></div><div class="metric"><span>REPUTAÇÃO</span><b>'+game.reputation+'</b></div><div class="metric"><span>ORGANIZAÇÃO</span><b>'+game.organisation+'</b></div><div class="metric gold"><span>PESQUISA</span><b>'+game.poll.toFixed(1).replace('.',',')+'%</b></div></div><div class="tabs"><button class="tab active" data-tab="campaign">MAPA E CAMPANHA</button><button class="tab" data-tab="numbers">PESQUISAS</button><button class="tab" data-tab="rankings">CLASSIFICAÇÕES</button><button class="tab" data-tab="news">NOTÍCIAS</button></div><div id="tabContent"></div>';
  $$('#mainPanel [data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
  renderSide();switchTab('campaign');save();
 }
 function renderSide(){
  $('#sidePanel')?.remove();const side=document.createElement('aside');side.className='panel';side.id='sidePanel';side.innerHTML='<div class="panel-head"><div><h3>Central da campanha</h3><small>Seu desempenho nesta eleição</small></div><span class="pill">TURNO '+game.turn+'</span></div><div class="poll"><span class="tiny">INTENÇÃO DE VOTO ESTIMADA</span><br><strong>'+game.poll.toFixed(1).replace('.',',')+'%</strong><div class="track"><i style="width:'+clamp(game.poll,0,100)+'%;background:'+game.color+'"></i></div><span class="tiny">Adversário principal: '+game.opponentPoll.toFixed(1).replace('.',',')+'%</span></div><div class="panel-head"><div><h3>Recursos</h3><small>Administre suas escolhas.</small></div></div><div class="group"><span>Verba</span><div class="bar"><i style="width:'+clamp(game.funds/(game.office==='president'?2800000:1450000)*100,0,100)+'%;background:var(--gold)"></i></div><b>'+Math.round(game.funds/1000)+'k</b></div><div class="group"><span>Energia</span><div class="bar"><i style="width:'+game.energy*10+'%;background:#48b6a0"></i></div><b>'+game.energy+'/10</b></div><div class="group"><span>Reputação</span><div class="bar"><i style="width:'+game.reputation+'%;background:#6c9bf0"></i></div><b>'+game.reputation+'</b></div><div class="group"><span>Estrutura</span><div class="bar"><i style="width:'+game.organisation+'%;background:#b18ae4"></i></div><b>'+game.organisation+'</b></div><div class="notice"><b>ÚLTIMO ACONTECIMENTO</b><p>'+game.lastEvent+'</p></div><div class="round-actions"><button class="btn" id="saveBtn">Salvar</button><button class="btn danger" id="quitBtn">Sair</button></div>';
  document.querySelector('.layout').appendChild(side);$('#saveBtn').onclick=()=>{save();toast('Partida salva!')};$('#quitBtn').onclick=()=>{if(confirm('Sair da partida? O progresso salvo será mantido.')){save();location.reload()}};
+}
+function politicalRegion(uf){
+ const regions={N:['AC','AP','AM','PA','RO','RR','TO'],NE:['AL','BA','CE','MA','PB','PE','PI','RN','SE'],CO:['DF','GO','MT','MS'],SE:['ES','MG','RJ','SP'],S:['PR','RS','SC']};
+ return Object.keys(regions).find(k=>regions[k].includes(uf))||'Nacional';
+}
+function rankingRows(scope){
+ const region=politicalRegion(game.uf),target=scope==='municipal'?game.city:scope==='regional'?'Região '+region:scope==='state'?UFS[game.uf]:'Brasil';
+ const seed=stableHash(target+'|'+game.name+'|'+game.opponentName);
+ const variation=(n)=>((stableHash(String(seed+n))%170)-85)/10;
+ const playerBase=clamp(game.poll*.42+game.reputation*.22+game.organisation*.16+(game.candidateStrength||3)*2+(game.partyStructure||3)*1.5,5,95);
+ const rivalBase=clamp(game.opponentPoll*.55+39+variation(7),5,95);
+ const factors={municipal:variation(1),regional:variation(2),state:variation(3),national:variation(4)};
+ const rows=[
+  {name:game.name,party:game.party,color:game.color,score:clamp(playerBase+factors[scope],0,100),kind:'Sua candidatura'},
+  {name:game.opponentName,party:'Adversário',color:'#db6570',score:clamp(rivalBase+factors[scope]*.7,0,100),kind:'Candidatura adversária'}
+ ];
+ return {target,rows:rows.sort((a,b)=>b.score-a.score)};
+}
+function renderRankings(scope='municipal'){
+ const host=$('#rankingContent');if(!host)return;
+ const data=rankingRows(scope);
+ host.innerHTML='<div class="rank-scope">'+[['municipal','MUNICIPAL'],['regional','REGIONAL'],['state','ESTADUAL'],['national','NACIONAL']].map(([v,l])=>'<button class="btn '+(scope===v?'primary':'')+'" data-rank-scope="'+v+'">'+l+'</button>').join('')+'</div><div class="notice"><b>ABRANGÊNCIA: '+data.target.toUpperCase()+'</b><p>Classificação fictícia de força política dentro desta partida. Não representa pesquisa, votação oficial ou avaliação real de políticos.</p></div><div class="ranking-list">'+data.rows.map((r,i)=>'<div class="ranking-row"><span class="rank-position">'+(i+1)+'º</span><span class="rank-dot" style="background:'+r.color+'"></span><div class="rank-name"><b>'+escapeHtml(r.name)+'</b><small>'+escapeHtml(r.party)+' · '+r.kind+'</small></div><div class="rank-score"><b>'+r.score.toFixed(1).replace('.',',')+'</b><small>FORÇA</small></div></div>').join('')+'</div>';
+ $('[data-rank-scope]').forEach(b=>b.onclick=()=>renderRankings(b.dataset.rankScope));
 }
 function switchTab(tab){
  activeTab=tab;$$('#mainPanel [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));const host=$('#tabContent');
@@ -281,6 +305,9 @@ function switchTab(tab){
   renderCampaignMap();$$('[data-action]').forEach(b=>b.onclick=()=>doAction(b.dataset.action));$('#endTurn').onclick=endTurn;$('#advanceTurn').onclick=endTurn;
  }else if(tab==='numbers'){
   host.innerHTML='<div class="panel-head"><div><h3>Pesquisas e cenário eleitoral</h3><small>Indicadores fictícios da sua partida.</small></div><span class="pill">TURNO '+game.turn+'</span></div><div class="result-row"><div class="result-candidate"><b>'+game.name+'</b><strong style="color:'+game.color+'">'+game.poll.toFixed(1).replace('.',',')+'%</strong><div class="track"><i style="width:'+game.poll+'%;background:'+game.color+'"></i></div></div><div class="result-candidate"><b>'+game.opponentName+'</b><strong style="color:#db6570">'+game.opponentPoll.toFixed(1).replace('.',',')+'%</strong><div class="track"><i style="width:'+game.opponentPoll+'%;background:#db6570"></i></div></div></div><div class="notice"><b>LEITURA DA DISPUTA</b><p>'+ (game.poll>game.opponentPoll+5?'Sua candidatura aparece na frente na pesquisa simulada. Mantenha uma campanha consistente.':game.opponentPoll>game.poll+5?'O adversário está à frente. A campanha ainda pode mudar o cenário.':'A disputa está equilibrada dentro da simulação.')+'</p></div><div class="panel-head" style="margin-top:15px"><div><h3>Força por grupos</h3><small>Indicadores simulados de reconhecimento.</small></div></div>'+GROUPS.map((g,i)=>{const v=clamp(35+game.reputation*.3+game.organisation*.15+Math.sin(i*3+game.turn)*12,8,92);return '<div class="group"><span>'+g+'</span><div class="bar"><i style="width:'+v+'%;background:'+game.color+'"></i></div><b>'+Math.round(v)+'</b></div>'}).join('');
+ }else if(tab==='rankings'){
+  host.innerHTML='<div class="panel-head"><div><h3>Classificação política</h3><small>Quatro níveis de influência dentro da partida.</small></div><span class="pill">RANKINGS</span></div><div id="rankingContent"></div>';
+  renderRankings('municipal');
  }else{
   host.innerHTML='<div class="panel-head"><div><h3>Notícias da campanha</h3><small>Histórico de acontecimentos e decisões.</small></div></div><div class="feed">'+(game.events.length?game.events.slice().reverse().map(e=>'<div class="feed-item"><span>'+e.icon+'</span><div><b>'+e.title+'</b><small>'+e.text+'</small></div></div>').join(''):'<p class="muted">Ainda não há notícias.</p>')+'</div>';
  }
