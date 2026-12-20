@@ -397,7 +397,7 @@ label{color:#6c809d;font-size:11px;font-weight:900;letter-spacing:.06em}
     <div class="setting-block" style="margin-top:14px">
       <button id="toggleAdvantages" class="btn" style="width:100%">＋ PREFERÊNCIAS POR LOCAL (OPCIONAL)</button>
       <div id="advantagesPanel" class="hidden" style="margin-top:10px">
-        <p class="help">Escolha qual candidato recebe uma vantagem simulada neste local e defina a intensidade: leve, moderada ou forte. A vantagem aumenta a chance de receber votos, mas NÃO determina a colocação: o candidato ainda pode terminar em qualquer posição (1º, 2º, 3º etc.). “Candidato 1” identifica o candidato na lista, não o primeiro lugar.</p>
+        <p class="help">Em eleição estadual, aparecem todos os municípios do estado; em eleição municipal, aparecem todas as zonas da cidade. Escolha pelo NOME qual dos candidatos cadastrados (1º, 2º, 3º, 4º etc.) recebe a vantagem. Leve, moderada ou forte aumenta a chance de votos, mas NÃO define a colocação final: o candidato pode terminar em qualquer posição.</p>
         <div id="advantageEditor" class="editor-list"></div>
       </div>
     </div>
@@ -623,36 +623,68 @@ function renderUnitEditor(){
  updateElectoratePreview();
  renderAdvantageEditor();
 }
+function getAdvantageUnitsForEditor(){
+ const scope=$('geoScope')?.value||'custom';
+ if(scope==='custom'){
+  return [...$('unitEditor').querySelectorAll('[data-unit-name]')].map((input,i)=>({
+   name:input.value.trim()||('Local '+(i+1)),
+   electorate:Number($('unitEditor').querySelector('[data-unit-voters="'+i+'"]')?.value)||0
+  }));
+ }
+ const uf=$('geoState')?.value||config.geo?.uf;
+ const data=approximateStateGeoCache[uf];
+ if(data){
+  if(scope==='state')return data.cityList.map(city=>({
+   name:city.name,electorate:city.electorate,locationsCount:city.locationsCount||0,
+   sectionsCount:city.sectionsCount||0,zonesCount:city.zonesCount||0
+  }));
+  if(scope==='city'){
+   const cityName=$('geoCity')?.value||config.geo?.city;
+   const city=data.cityList.find(item=>normalizeCity(item.name)===normalizeCity(cityName));
+   return (city?.zoneList||[]).map(zone=>({...zone}));
+  }
+ }
+ const saved=savedGeoUnitsForCurrentSelection();
+ return saved||[];
+}
 function renderAdvantageEditor(){
  const fields=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')];
- const names=fields.map(x=>x.value.trim());
- const custom=$('geoScope')?.value==='custom';
- const unitNames=custom
-  ? [...$('unitEditor').querySelectorAll('[data-unit-name]')].map((x,i)=>x.value.trim()||('Local '+(i+1)))
-  : (geoUnits?.length?geoUnits:config.units).map((u,i)=>u.name||('Local '+(i+1)));
- const old=[...$('advantageEditor').querySelectorAll('[data-advantage]')].map((s,i)=>({
-  advantage:Number(s.value),
-  strength:$('strength'+i)?.value||'medium'
- }));
- $('advantageEditor').innerHTML=unitNames.map((name,i)=>{
-  const advantage=old[i]?.advantage??config.units[i]?.advantage??-1;
-  const strength=old[i]?.strength??config.units[i]?.strength??'medium';
-  return `<div class="editor-card">
-   <b>${esc(name)}</b>
-   <div class="field" style="margin-top:7px"><label>CANDIDATO QUE RECEBE A VANTAGEM (NÃO É COLOCAÇÃO)</label>
-    <select data-advantage="${i}">
-     <option value="-1">Sem preferência</option>
-     ${names.map((n,k)=>n?`<option value="${k}" ${advantage===k?'selected':''}>${esc(n)}</option>`:'').join('')}
-    </select>
-   </div>
-   <div class="field" style="margin-top:7px"><label>INTENSIDADE</label>
-    <select id="strength${i}">
-     <option value="light" ${strength==='light'?'selected':''}>Leve</option>
-     <option value="medium" ${strength==='medium'?'selected':''}>Moderada</option>
-     <option value="strong" ${strength==='strong'?'selected':''}>Forte</option>
-    </select>
-   </div>
-  </div>`;
+ const names=fields.map((input,i)=>{
+  const typed=input.value.trim();
+  const saved=String(config.candidates[i]||'').trim();
+  const isPlaceholder=value=>/^Candidato\\s+\\d+$/i.test(value);
+  return typed&&!isPlaceholder(typed)?typed:(saved&&!isPlaceholder(saved)?saved:'');
+ });
+ const rows=getAdvantageUnitsForEditor();
+ const previous=new Map([...$('advantageEditor').querySelectorAll('[data-advantage]')].map((select,i)=>[
+  select.dataset.advantageUnit||'',
+  {advantage:Number(select.value),strength:$('strength'+i)?.value||'medium'}
+ ]));
+ const savedByName=new Map((config.units||[]).map(unit=>[unit.name,{advantage:Number(unit.advantage??-1),strength:unit.strength||'medium'}]));
+ if(!rows.length){
+  const scope=$('geoScope')?.value||'custom';
+  $('advantageEditor').innerHTML='<p class="help">'+(scope==='state'?'Carregando a lista completa de municípios do estado…':scope==='city'?'Carregando as zonas eleitorais da cidade…':'Cadastre os locais para configurar as vantagens.')+'</p>';
+  return;
+ }
+ $('advantageEditor').innerHTML=rows.map((unit,i)=>{
+  const name=unit.name||('Local '+(i+1));
+  const choice=previous.get(name)||savedByName.get(name)||{advantage:-1,strength:'medium'};
+  const options=names.map((candidate,k)=>candidate?'<option value="'+k+'" '+(choice.advantage===k?'selected':'')+'>'+esc(candidate)+'</option>':'').join('');
+  return '<div class="editor-card" data-advantage-card="'+i+'">'+
+   '<b>'+esc(name)+'</b>'+
+   '<div class="field" style="margin-top:7px"><label>CANDIDATO QUE RECEBE A VANTAGEM</label>'+
+    '<select data-advantage="'+i+'" data-advantage-unit="'+esc(name)+'">'+
+     '<option value="-1" '+(choice.advantage===-1?'selected':'')+'>Sem preferência</option>'+options+
+    '</select>'+
+   '</div>'+
+   '<div class="field" style="margin-top:7px"><label>INTENSIDADE</label>'+
+    '<select id="strength'+i+'">'+
+     '<option value="light" '+(choice.strength==='light'?'selected':'')+'>Leve</option>'+
+     '<option value="medium" '+(choice.strength==='medium'?'selected':'')+'>Moderada</option>'+
+     '<option value="strong" '+(choice.strength==='strong'?'selected':'')+'>Forte</option>'+
+    '</select>'+
+   '</div>'+
+  '</div>';
  }).join('');
 }
 function parseDelimitedLine(line,delimiter){
@@ -880,12 +912,18 @@ async function updateGeoFields(){
 function applyLiveAdvantages(){
  const selects=[...$('advantageEditor').querySelectorAll('[data-advantage]')];
  if(!selects.length){$('settingsMessage').textContent='Abra as preferências por local para editar as vantagens.';return}
+ let applied=0;
  selects.forEach((select,i)=>{
-  if(!config.units[i])return;
-  config.units[i].advantage=Number(select.value);
-  config.units[i].strength=$('strength'+i)?.value||'medium';
+  const unitName=select.dataset.advantageUnit||'';
+  const unit=config.units.find(item=>item.name===unitName);
+  if(!unit)return;
+  unit.advantage=Number(select.value);
+  unit.strength=$('strength'+i)?.value||'medium';
+  applied++;
  });
- $('settingsMessage').textContent='Vantagens atualizadas sem reiniciar. Os votos já apurados foram mantidos; a nova preferência vale para os próximos votos.';
+ $('settingsMessage').textContent=applied
+  ?'Vantagens atualizadas em '+applied+' local(is), sem reiniciar. Os votos já apurados foram mantidos; a nova preferência vale para os próximos votos.'
+  :'A lista exibida não corresponde à eleição aplicada. Aplique as configurações da eleição primeiro.';
  render();
 }
 function updateModeSettings(){
@@ -924,7 +962,8 @@ function openSettings(){
  $('unitCount').value=config.units.length;
  $('candidateEditor').innerHTML='';
  $('unitEditor').innerHTML='';
- renderCandidateEditor();renderUnitEditor();updateModeSettings();updateGeoFields();
+ renderCandidateEditor();renderUnitEditor();updateModeSettings();
+ updateGeoFields().then(()=>renderAdvantageEditor()).catch(error=>{$('settingsMessage').textContent='Não foi possível carregar os locais para as vantagens: '+error.message;});
 }
 async function setSettings(){
  if(timer||state.status==='running'||state.status==='waiting'||matrixCount()>0||state.stage!=='first'){
@@ -971,7 +1010,8 @@ async function setSettings(){
  if(mode==='bulletins'&&(!Number.isInteger(bulletinCount)||bulletinCount<1||bulletinCount>500)){ $('settingsMessage').textContent='Escolha de 1 a 500 boletins.';return}
  if(!Number.isFinite(abstentionPercent)||abstentionPercent<0||abstentionPercent>99.9||!Number.isFinite(blankPercent)||blankPercent<0||blankPercent>100||!Number.isFinite(nullPercent)||nullPercent<0||nullPercent>100||blankPercent+nullPercent>100){$('settingsMessage').textContent='Confira as porcentagens: abstenção entre 0 e 99,9%, e brancos + nulos até 100% dos que compareceram.';return}
  if(Math.round(capacities.reduce((a,b)=>a+b,0)*(1-abstentionPercent/100))<1){$('settingsMessage').textContent='A abstenção está alta demais: pelo menos um eleitor precisa comparecer.';return}
- const advantages=[...$('advantageEditor').querySelectorAll('[data-advantage]')].map((x,i)=>({advantage:Number(x.value),strength:$('strength'+i)?.value||'medium'}));
+ const advantageByUnit=new Map([...$('advantageEditor').querySelectorAll('[data-advantage]')].map((select,i)=>[select.dataset.advantageUnit||'',{advantage:Number(select.value),strength:$('strength'+i)?.value||'medium'}]));
+ const advantages=unitNames.map((name,i)=>advantageByUnit.get(name)||({advantage:-1,strength:'medium'}));
  if(geoScope!=='custom'&&geoUnits?.length)geoUnits=geoUnits.map((u,i)=>({...u,advantage:advantages[i]?.advantage??u.advantage??-1,strength:advantages[i]?.strength??u.strength??'medium'}));
  unitsGeoUF=geoScope==='state'?geoUF:'';unitsGeoKind='CAPITAL';unitsGeoLetter='TODAS';
  config={
@@ -1338,9 +1378,10 @@ function bindEvents(){
   geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';
   if($('geoScope').value==='city')await loadMunicipalities($('geoState').value);
   else await updateGeoElectorate();
+  renderAdvantageEditor();
  });
  $('geoRegion').addEventListener('change',updateGeoElectorate);
- $('geoCity').addEventListener('change',updateGeoElectorate);
+ $('geoCity').addEventListener('change',async()=>{await updateGeoElectorate();renderAdvantageEditor();});
  $('applyAdvantagesLiveBtn').addEventListener('click',applyLiveAdvantages);
  $('candidateCount').addEventListener('change',()=>{
   const n=Number($('candidateCount').value);
