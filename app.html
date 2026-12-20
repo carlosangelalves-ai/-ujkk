@@ -529,8 +529,9 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
         <div class="field">
           <label for="geoScope">TIPO DE ELEIÇÃO</label>
           <select id="geoScope">
-            <option value="custom">Simulação personalizada</option>
+            <option value="presidential">Presidência da República</option>
             <option value="state">Governo estadual</option>
+            <option value="custom">Simulação personalizada</option>
             <option value="city">Prefeitura municipal</option>
           </select>
         </div>
@@ -883,6 +884,7 @@ function renderUnitEditor(){
 }
 function getAdvantageUnitsForEditor(){
  const scope=$('geoScope')?.value||'custom';
+ if(scope==='presidential')return Object.keys(stateNames).map(uf=>({name:stateNames[uf],electorate:stateElectorates2026[uf]||0})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
  if(scope==='custom'){
   return [...$('unitEditor').querySelectorAll('[data-unit-name]')].map((input,i)=>({
    name:input.value.trim()||('Local '+(i+1)),
@@ -1131,7 +1133,13 @@ async function loadMunicipalities(uf){
 }
 async function updateGeoElectorate(){
  const scope=$('geoScope').value,uf=$('geoState').value,field=$('geoElectorate');
- if(scope==='state'){
+ if(scope==='presidential'){
+  const rows=Object.keys(stateNames).map(uf=>({name:stateNames[uf],electorate:stateElectorates2026[uf]||0})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+  const total=rows.reduce((sum,row)=>sum+row.electorate,0);
+  field.value=total;renderGeoDataPreview([],scope);
+  setGeoNote('Presidência da República: apuração nacional por estado, com eleitorado de referência 2026. O mapa mostrará o Brasil inteiro, colorido conforme o candidato que lidera em cada estado.');
+  $('electionName').value='PRESIDÊNCIA DA REPÚBLICA';
+ }else if(scope==='state'){
   try{
    const data=await ensureApproxStateData(uf);if($('geoState').value!==uf)return;
    field.value=data.electorate;renderGeoDataPreview(data.cityList,'state');
@@ -1155,12 +1163,17 @@ async function updateGeoElectorate(){
 }
 async function updateGeoFields(){
  const scope=$('geoScope').value,uf=$('geoState').value;
- $('geoStateField').classList.toggle('hidden',scope==='custom');
+ $('geoStateField').classList.toggle('hidden',scope==='custom'||scope==='presidential');
  $('geoRegionField').classList.toggle('hidden',true);
  $('geoCityField').classList.toggle('hidden',scope!=='city');
  $('geoElectorateField').classList.toggle('hidden',scope==='custom');
  $('manualUnitsBlock').classList.toggle('hidden',scope!=='custom');
  $('geoDataPreview').classList.toggle('hidden',scope==='custom');
+ if(scope==='presidential'){
+  $('geoCityField').classList.add('hidden');
+  $('geoDataPreview').classList.add('hidden');
+  await updateGeoElectorate();return;
+ }
  if(scope==='custom'){
   setGeoNote('Simulação personalizada: use os locais e eleitorados cadastrados manualmente.');
   renderGeoDataPreview([],scope);return;
@@ -1239,7 +1252,11 @@ async function setSettings(){
  let unitNames=[...$('unitEditor').querySelectorAll('[data-unit-name]')].map(x=>x.value.trim());
  let capacities=[...$('unitEditor').querySelectorAll('[data-unit-voters]')].map(x=>Number(x.value));
  let geoUnits=null;
- if(geoScope==='state'){
+ if(geoScope==='presidential'){
+  geoUnits=Object.keys(stateNames).map(uf=>({name:stateNames[uf],uf,electorate:stateElectorates2026[uf]||0,advantage:-1,strength:'medium',estimate:false,source:'TSE 2026'})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+  unitLabel='Estados';unitNames=geoUnits.map(unit=>unit.name);capacities=geoUnits.map(unit=>unit.electorate);
+  title='PRESIDÊNCIA DA REPÚBLICA';
+ }else if(geoScope==='state'){
   const stateData=approximateStateGeoCache[geoUF]||await ensureApproxStateData(geoUF);
   const rows=stateData.cityList;
   if(!rows.length){$('settingsMessage').textContent='Não foi possível obter os municípios deste estado.';return}
@@ -1551,11 +1568,11 @@ function renderWinnerMap(){
   const vals=unitTotals(i),rank=sortedCandidates(vals,ids),leader=rank[0],valid=vals.reduce((sum,v)=>sum+v,0);
   return {u,i,leader,valid,color:leader&&valid>0?candidateColor(leader.id):'#dce5ed'};
  });
- const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city';
- const title=isState?'MAPA REAL DOS MUNICÍPIOS — '+(stateNames[config.geo.uf]||config.geo.uf):isCity?'MAPA DAS ZONAS ELEITORAIS — '+(config.geo.city||'Município'):'MAPA GEOGRÁFICO DOS RESULTADOS';
+ const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city',isPresidential=config.geo?.scope==='presidential';
+ const title=isPresidential?'MAPA NACIONAL — PRESIDÊNCIA DA REPÚBLICA':isState?'MAPA DOS MUNICÍPIOS — '+(stateNames[config.geo.uf]||config.geo.uf):isCity?'MAPA DAS ZONAS ELEITORAIS — '+(config.geo.city||'Município'):'MAPA GEOGRÁFICO DOS RESULTADOS';
  const winners={};rows.forEach(r=>{if(r.leader&&r.valid>0)winners[r.leader.id]=(winners[r.leader.id]||0)+1});
  const legend=ids.map(id=>'<span class="winner-map-legend-item"><i class="winner-map-swatch" style="background:'+candidateColor(id)+'"></i>'+esc(config.candidates[id])+' · '+(winners[id]||0)+' áreas</span>').join('');
- return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">Limites municipais reais. A cor indica quem está vencendo em cada município.</div></div><b>'+rows.length+' áreas</b></div><div class="winner-map-legend">'+legend+'</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
+ return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">'+(isPresidential?'Cada estado recebe a cor do candidato que está liderando nele.':isState?'Zoom automático no estado selecionado: cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.')+'</div></div><b>'+rows.length+(isPresidential?' estados':isState?' municípios':' áreas')+'</b></div><div class="winner-map-legend">'+legend+'</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
 }
 let winnerMapTopoPromise=null,winnerMapZonesPromise=null,winnerMapRenderToken=0;
 const WINNER_MAP_TOPO_URL='https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/brasil.topo.json';
@@ -1647,26 +1664,29 @@ function attachWinnerMapInteractions(el){
 async function initWinnerGeoMap(){
  const el=$('winnerGeoMap');if(!el)return;
  const token=++winnerMapRenderToken,status=$('winnerGeoStatus');
- const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city';
- if(!isState&&!isCity){status.textContent='Escolha um estado ou município nas configurações para abrir o mapa geográfico.';return;}
+ const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city',isPresidential=config.geo?.scope==='presidential';
+ if(!isState&&!isCity&&!isPresidential){status.textContent='Escolha um tipo de eleição geográfica nas configurações para abrir o mapa.';return;}
  try{
   status.textContent='Preparando os limites geográficos…';
   const topology=await winnerMapTopology();
   if(token!==winnerMapRenderToken||!$('winnerGeoMap'))return;
-  if(isState){
+  if(isState||isPresidential){
    const uf=String(config.geo.uf||'').toUpperCase();
-   const ids=activeCandidateIds();
    const byName=new Map(config.units.map((unit,index)=>[normalizeCity(unit.name),index]));
-   const rows=topology.features.map(feature=>{
-    const props=feature.properties||{},name=props.n||'Município';
-    const index=String(props.uf||'').toUpperCase()===uf?(byName.get(normalizeCity(name))??null):null;
+   const byUf=new Map(config.units.map((unit,index)=>[String(unit.uf||'').toUpperCase(),index]));
+   const rows=topology.features.filter(feature=>isPresidential||String(feature.properties?.uf||'').toUpperCase()===uf).map(feature=>{
+    const props=feature.properties||{},name=props.n||'Município',stateCode=String(props.uf||'').toUpperCase();
+    const index=isPresidential?(byUf.get(stateCode)??null):(byName.get(normalizeCity(name))??null);
     return {d:feature.d,index,name};
    });
-   const viewBox=winnerMapViewBox(topology.width,topology.height);
-   el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button></div>'+winnerMapSvg(rows,viewBox,'Mapa dos 5.570 municípios do Brasil');
+   if(!rows.length){status.textContent='Não encontrei os municípios para montar este mapa.';return;}
+   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+   rows.forEach(row=>{const values=row.d.match(/-?[0-9]+(?:\\.[0-9]+)?/g)||[];for(let i=0;i<values.length;i+=2){const x=Number(values[i]),y=Number(values[i+1]);minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}});
+   const viewBox=winnerMapViewBox(maxX-minX,maxY-minY);viewBox.x+=minX;viewBox.y+=minY;
+   el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button></div>'+winnerMapSvg(rows,viewBox,isPresidential?'Mapa nacional por estado':'Mapa de municípios do estado selecionado');
    attachWinnerMapInteractions(el);
    const colored=rows.filter(row=>row.index!=null).length;
-   status.textContent='Mapa nacional com '+rows.length.toLocaleString('pt-BR')+' municípios. '+colored+' município(s) do estado selecionado recebem as cores dos candidatos; os demais ficam neutros. Malha municipal baseada em dados do IBGE, via Open Apuração Brazil.';
+   status.textContent=isPresidential?'Mapa do Brasil com '+rows.length.toLocaleString('pt-BR')+' municípios, agrupados pelas 27 unidades da Federação. Cada município recebe a cor do líder no respectivo estado.': 'Zoom automático no estado '+(stateNames[uf]||uf)+': '+rows.length.toLocaleString('pt-BR')+' municípios exibidos, '+colored+' vinculados aos resultados da apuração. Malha municipal baseada no IBGE, via Open Apuração Brazil.';
    return;
   }
   const zones=await winnerMapZones();
