@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#091525">
+<title>Jornada Pública — Modo Carreira</title>
+<style>
+:root{color-scheme:dark;--bg:#081321;--panel:#101f32;--panel2:#142740;--line:rgba(190,210,235,.13);--text:#edf3fb;--muted:#9eafc6;--gold:#e4bb69;--mint:#62d5ae;--blue:#79aef7;--red:#f28b91;--shadow:0 20px 55px rgba(0,0,0,.28)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% -10%,rgba(68,111,177,.24),transparent 38%),radial-gradient(ellipse at 92% 8%,rgba(36,139,118,.13),transparent 28%),var(--bg);color:var(--text);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Arial,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}
+a{color:inherit}.shell{max-width:1240px;margin:auto;padding:22px 22px 46px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#e7c77d,#9c7339);display:grid;place-items:center;color:#122036;font-size:22px;box-shadow:0 8px 24px #d7ad5740}.brand strong{font-size:14px;letter-spacing:.13em}.brand small{display:block;color:var(--muted);font-size:11px;letter-spacing:.12em;margin-top:2px}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#172940;color:var(--text);border-radius:11px;padding:10px 14px;font-weight:750;font-size:12px;letter-spacing:.02em;transition:.15s}.btn:hover{transform:translateY(-1px);border-color:#7190b7}.btn.primary{background:linear-gradient(135deg,#e7c77d,#bd8f4c);color:#172236;border:0}.btn.soft{background:transparent}.btn.danger{color:#ffb3b6;border-color:#743f4a;background:#351f2b}
+.hero{display:grid;grid-template-columns:1.3fr .7fr;gap:18px;margin-bottom:18px}.hero-copy,.hero-aside,.panel,.setup-card{background:linear-gradient(150deg,rgba(21,41,65,.96),rgba(13,27,44,.98));border:1px solid var(--line);border-radius:21px;box-shadow:var(--shadow)}
+.hero-copy{padding:28px 30px;position:relative;overflow:hidden}.hero-copy:after{content:"";position:absolute;width:240px;height:240px;border:1px solid #e4bb6920;border-radius:50%;right:-48px;top:-82px;box-shadow:0 0 0 25px #e4bb6908,0 0 0 52px #e4bb6906}
+.eyebrow{color:var(--gold);font-weight:850;font-size:10px;letter-spacing:.19em;text-transform:uppercase}.hero h1{font-size:clamp(28px,4vw,48px);line-height:1.08;margin:12px 0 12px;letter-spacing:-.04em;max-width:700px}.hero p{margin:0;color:var(--muted);max-width:660px;font-size:14px}.hero-aside{padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:15px}.aside-label{font-size:10px;letter-spacing:.15em;color:var(--muted);font-weight:850}.career-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}.career-step{border:1px solid var(--line);border-radius:10px;padding:9px 7px;text-align:center;color:#c4d1e2;font-size:10px;background:#0c1b2c}.career-step b{display:block;color:var(--gold);font-size:12px;margin-bottom:2px}
+.setup-grid{display:grid;grid-template-columns:1fr .85fr;gap:18px}.setup-card{padding:24px}.setup-card h2{margin:0 0 6px;font-size:22px}.sub{color:var(--muted);font-size:12px;margin:0 0 18px}.field{margin:13px 0}.field label{display:block;color:#adbed3;font-size:10px;letter-spacing:.12em;font-weight:850;margin-bottom:7px}.field input,.field select{width:100%;background:#0a192a;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:12px 13px;outline:none}.field input:focus,.field select:focus{border-color:#7ba7db;box-shadow:0 0 0 3px #7ba7db20}.party-choices{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.party-choice{border:1px solid var(--line);border-radius:13px;padding:12px;background:#0b1a2b;text-align:left;color:var(--text)}.party-choice.selected{border-color:var(--gold);background:#2a2a27;box-shadow:inset 0 0 0 1px #e4bb6940}.party-dot{width:10px;height:10px;display:inline-block;border-radius:50%;margin-right:7px}.party-choice b{font-size:12px}.party-choice small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.avatar-row{display:flex;align-items:center;gap:12px}.avatar{width:66px;height:66px;border-radius:19px;border:1px solid #d1b87577;background:linear-gradient(145deg,#293d57,#15263a);display:grid;place-items:center;font-size:31px;overflow:hidden;flex:none}.avatar img{width:100%;height:100%;object-fit:cover}.avatar-upload{font-size:11px;color:var(--muted)}
+.side-list{display:grid;gap:12px}.side-row{display:flex;gap:11px;align-items:flex-start}.side-icon{width:32px;height:32px;border-radius:10px;background:#203c58;display:grid;place-items:center;flex:none}.side-row b{display:block;font-size:12px}.side-row span{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+#game{margin-top:16px}.dashboard-head{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:15px}.profile-line{display:flex;align-items:center;gap:13px}.profile-line .avatar{width:58px;height:58px;border-radius:16px}.profile-line h2{font-size:19px;margin:0}.profile-line p{font-size:11px;color:var(--muted);margin:2px 0 0}.office-tag{display:inline-flex;padding:4px 8px;border-radius:7px;border:1px solid #e4bb6940;background:#e4bb6912;color:var(--gold);font-size:9px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;margin-bottom:5px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.metric{padding:15px 16px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(145deg,#152b45,#102036)}.metric small{display:block;color:var(--muted);font-size:9px;letter-spacing:.12em;font-weight:850}.metric strong{font-size:25px;display:block;margin-top:2px;letter-spacing:-.03em}.metric em{font-style:normal;color:var(--muted);font-size:10px}
+.campaign-strip{padding:17px 19px;border:1px solid #ddba6c44;border-radius:17px;background:linear-gradient(100deg,#322f29,#17283b 70%);margin-bottom:14px}.campaign-top{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}.campaign-title{font-weight:900}.campaign-title small{display:block;color:#d3c5a4;font-size:10px;font-weight:600;margin-top:2px}.days-pill{background:#e4bb69;color:#192437;border-radius:9px;padding:7px 11px;font-size:11px;font-weight:950}.track{height:7px;border-radius:99px;background:#071526;margin-top:12px;overflow:hidden}.track span{display:block;height:100%;background:linear-gradient(90deg,#8cd9bb,#e8c477);border-radius:99px}
+.nav{display:flex;gap:7px;overflow:auto;padding:4px 1px 10px;margin-bottom:5px}.nav button{white-space:nowrap;border:1px solid var(--line);background:#0e2034;color:#aebdd0;border-radius:10px;padding:10px 14px;font-size:11px;font-weight:850}.nav button.active{background:#e4bb69;color:#16243a;border-color:#e4bb69}
+.layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,.75fr);gap:14px}.panel{padding:19px}.panel h3{font-size:15px;margin:0 0 5px}.panel-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:14px}.panel-head small{color:var(--muted);font-size:10px}.overview-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.bar-row{margin:13px 0}.bar-top{display:flex;justify-content:space-between;gap:10px;font-size:11px;margin-bottom:6px}.bar-top span{color:var(--muted)}.bar{height:8px;border-radius:99px;background:#091729;overflow:hidden}.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#65cba6,#e2bc6e)}
+.highlight{background:#0b1b2d;border:1px solid var(--line);border-radius:13px;padding:14px}.highlight small{color:var(--muted);font-size:9px;font-weight:850;letter-spacing:.1em}.highlight strong{display:block;font-size:21px;margin-top:3px}.highlight p{color:var(--muted);font-size:11px;margin:3px 0 0}
+.action-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.action-card{border:1px solid var(--line);border-radius:14px;background:#0d1e31;padding:14px;display:flex;flex-direction:column;min-height:174px}.action-card .action-icon{font-size:22px}.action-card h4{font-size:13px;margin:7px 0 5px}.action-card p{font-size:10px;color:var(--muted);margin:0 0 12px;flex:1}.action-card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}.cost{font-size:10px;color:#e6c67d;font-weight:850}.action-card button{border:0;border-radius:8px;background:#e4bb69;color:#142238;font-size:10px;font-weight:950;padding:8px 10px}.action-card button:disabled{background:#526174;color:#c7d0db}
+.group-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.group-card{background:#0c1b2d;border:1px solid var(--line);border-radius:13px;padding:13px}.group-card-top{display:flex;justify-content:space-between;gap:8px;font-size:11px;font-weight:850}.group-card p{font-size:10px;color:var(--muted);margin:5px 0 10px}.group-card .bar{height:7px}.group-card small{font-size:9px;color:var(--muted)}
+.party-card{border:1px solid var(--line);border-radius:15px;padding:16px;background:#0b1b2d;margin-bottom:10px}.party-banner{height:5px;border-radius:9px;margin:-16px -16px 14px}.party-card h4{font-size:15px;margin:0}.party-card p{font-size:11px;color:var(--muted);margin:5px 0 12px}.party-meta{display:flex;gap:8px;flex-wrap:wrap}.pill{padding:5px 8px;border-radius:7px;background:#1a3049;color:#c5d4e6;font-size:9px;font-weight:850}
+.career-list{display:grid;gap:9px}.career-item{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:13px;background:#0b1a2b}.career-item.done{border-color:#4d997f77;background:#102c2b}.career-item.current{border-color:#e4bb6977;background:#302d25}.career-num{width:31px;height:31px;border-radius:10px;display:grid;place-items:center;background:#1d334c;color:var(--gold);font-size:11px;font-weight:950}.career-info{flex:1}.career-info b{display:block;font-size:12px}.career-info small{display:block;color:var(--muted);font-size:10px;margin-top:2px}.career-status{font-size:9px;font-weight:900;color:var(--muted)}
+.log{display:grid;gap:8px;max-height:340px;overflow:auto}.log-item{display:flex;gap:10px;padding:10px;border-radius:11px;background:#0b1a2b;border:1px solid var(--line)}.log-item .log-icon{font-size:17px}.log-item b{display:block;font-size:10px}.log-item span{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.empty{color:var(--muted);font-size:12px;padding:18px;text-align:center;border:1px dashed var(--line);border-radius:12px}.callout{padding:13px;border-radius:12px;background:#1c2c3c;border:1px solid #e4bb6933;color:#d8e2ef;font-size:11px;margin-top:12px}.callout b{color:var(--gold)}
+.result-box{border:1px solid #e4bb6955;border-radius:17px;padding:20px;background:linear-gradient(145deg,#302d26,#14263b);margin-bottom:14px}.result-box h3{font-size:21px;margin:5px 0}.result-score{font-size:39px;letter-spacing:-.05em;font-weight:950;color:var(--gold)}.result-box p{color:#c5d0de;font-size:12px}.result-votes{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.result-votes div{background:#0a1a2a;border-radius:10px;padding:10px}.result-votes b{display:block;font-size:18px}.result-votes small{color:var(--muted);font-size:9px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#e7c77d;color:#162338;font-size:12px;font-weight:900;padding:11px 16px;border-radius:11px;box-shadow:var(--shadow);z-index:10;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}
+.hidden{display:none!important}.muted{color:var(--muted)}.tiny{font-size:10px;color:var(--muted)}
+footer{text-align:center;color:#71839a;font-size:10px;padding:24px 0 0}
+@media(max-width:860px){.hero,.setup-grid,.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.hero-aside{min-height:190px}}
+@media(max-width:560px){.shell{padding:14px 12px 34px}.topbar{align-items:flex-start}.brand strong{font-size:11px}.top-actions .btn{padding:8px;font-size:10px}.hero-copy{padding:22px}.hero-aside,.setup-card{padding:18px}.career-steps{grid-template-columns:repeat(4,1fr)}.metrics{gap:7px}.metric{padding:12px}.metric strong{font-size:21px}.action-grid,.group-grid,.overview-grid,.party-choices{grid-template-columns:1fr}.action-card{min-height:150px}.panel{padding:15px}.dashboard-head{align-items:flex-start}.profile-line h2{font-size:16px}.result-votes{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="topbar">
+ <div class="brand"><div class="brand-mark">◆</div><div><strong>JORNADA PÚBLICA</strong><small>UM JOGO DE CARREIRA E DECISÕES</small></div></div>
+ <div class="top-actions"><button class="btn soft" id="saveBtn">☁ SALVAR</button><button class="btn soft" id="newBtn">＋ NOVA CARREIRA</button></div>
+</header>
+<section class="hero">
+ <div class="hero-copy"><div class="eyebrow">MODO CARREIRA · SIMULAÇÃO</div><h1>Uma trajetória.<br>Várias escolhas.<br><span style="color:var(--gold)">Um país para construir.</span></h1><p>Comece do primeiro cargo, conquiste espaço com trabalho, fortaleça sua relação com o partido e acompanhe como suas decisões afetam diferentes setores da população.</p></div>
+ <div class="hero-aside"><div><div class="aside-label">CAMINHO DA CARREIRA</div><p class="tiny" style="margin:5px 0 14px">Cada etapa exige força popular, apoio partidário e uma eleição vencida.</p></div><div class="career-steps"><div class="career-step"><b>01</b>Vereador</div><div class="career-step"><b>02</b>Prefeito</div><div class="career-step"><b>03</b>Deputado</div><div class="career-step"><b>04</b>Governo</div><div class="career-step"><b>05</b>Federal</div><div class="career-step"><b>06</b>Senado</div><div class="career-step"><b>07</b>Presidência</div><div class="career-step"><b>★</b>Legado</div></div></div>
+</section>
+<section id="setup" class="setup-grid">
+ <div class="setup-card">
+  <div class="eyebrow">NOVO COMEÇO</div><h2>Crie sua personagem</h2><p class="sub">Você começa disputando uma vaga de vereador. Nenhum cargo superior fica liberado de início.</p>
+  <div class="field"><label for="playerName">NOME DA PERSONAGEM</label><input id="playerName" maxlength="32" placeholder="Digite seu nome"></div>
+  <div class="field"><label>PARTIDO INICIAL</label><div class="party-choices" id="partyChoices"></div></div>
+  <div class="field"><label>FOTO DO PERFIL (OPCIONAL)</label><div class="avatar-row"><div class="avatar" id="setupAvatar">👤</div><div class="avatar-upload"><input id="photoFile" type="file" accept="image/*"><div>Foto fica salva somente neste navegador.</div></div></div></div>
+  <button class="btn primary" style="width:100%;padding:14px;margin-top:9px" id="startBtn">COMEÇAR MINHA CARREIRA →</button>
+ </div>
+ <div class="setup-card">
+  <div class="eyebrow">COMO FUNCIONA</div><h2>Construa sua força</h2><p class="sub">Toda eleição tem 90 dias simulados. Use sua verba com responsabilidade e acompanhe os efeitos das decisões.</p>
+  <div class="side-list">
+   <div class="side-row"><div class="side-icon">👥</div><div><b>Força com o povo</b><span>Apoio geral e relação com diferentes grupos da população.</span></div></div>
+   <div class="side-row"><div class="side-icon">🏛️</div><div><b>Força com o partido</b><span>Confiança interna, estrutura e apoio partidário.</span></div></div>
+   <div class="side-row"><div class="side-icon">💰</div><div><b>Verba de campanha</b><span>Orçamento limitado para agendas, projetos e atividades públicas.</span></div></div>
+   <div class="side-row"><div class="side-icon">📅</div><div><b>Eleição de 90 dias</b><span>Uma decisão por dia. No fim, você acompanha a apuração do jogo.</span></div></div>
+   <div class="side-row"><div class="side-icon">📈</div><div><b>Progressão por requisitos</b><span>Para avançar, precisa conquistar o cargo e alcançar os requisitos da etapa seguinte.</span></div></div>
+  </div>
+ </div>
+</section>
+<section id="game" class="hidden">
+ <div class="dashboard-head">
+  <div class="profile-line"><div class="avatar" id="gameAvatar">👤</div><div><div class="office-tag" id="officeTag">PRÉ-CANDIDATURA</div><h2 id="playerTitle">Sua carreira</h2><p id="playerSubtitle">Partido · Etapa atual</p></div></div>
+  <div class="top-actions"><button class="btn" id="profilePhotoBtn">📷 TROCAR FOTO</button><button class="btn" id="exportBtn">↓ EXPORTAR SAVE</button><input id="gamePhotoFile" type="file" accept="image/*" class="hidden"></div>
+ </div>
+ <div class="metrics" id="metrics"></div>
+ <div class="campaign-strip"><div class="campaign-top"><div class="campaign-title" id="campaignHeadline">ELEIÇÃO PARA VEREADOR<small>90 dias de campanha simulada</small></div><div class="days-pill" id="daysPill">90 DIAS RESTANTES</div></div><div class="track"><span id="daysTrack" style="width:0%"></span></div></div>
+ <nav class="nav" id="nav"><button data-tab="overview" class="active">VISÃO GERAL</button><button data-tab="campaign">CAMPANHA</button><button data-tab="people">O POVO</button><button data-tab="party">PARTIDO</button><button data-tab="career">CARREIRA</button></nav>
+ <div id="mainView"></div>
+</section>
+<footer>JORNADA PÚBLICA · Jogo fictício de estratégia e administração pública. Partidos, pessoas e resultados são simulados.</footer>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+'use strict';
+var KEY='jornada_publica_carreira_v1';
+var parties=[
+ {id:'comunidade',name:'Partido da Comunidade',color:'#7fa8e8',tag:'Participação e serviços locais',desc:'Valoriza escuta pública, serviços de bairro e participação comunitária.',bonus:{popular:2,party:3,social:2}},
+ {id:'desenvolvimento',name:'Aliança de Desenvolvimento',color:'#e5a85d',tag:'Produção e infraestrutura',desc:'Prioriza infraestrutura, produção, trabalho e desenvolvimento regional.',bonus:{agro:3,workers:2,party:2}},
+ {id:'renovar',name:'Movimento Renovar',color:'#67cdb1',tag:'Transparência e inovação',desc:'Valoriza transparência, inovação, educação e participação.',bonus:{youth:2,rep:3,party:2}},
+ {id:'uniao',name:'União Cidadã',color:'#b19be8',tag:'Proteção social e oportunidades',desc:'Prioriza políticas sociais, oportunidades e serviços públicos.',bonus:{social:3,women:2,popular:1}}
+];
+var stages=[
+ {name:'Vereador',short:'Vereador',desc:'Representação municipal e fiscalização da cidade.',budget:82000,req:null},
+ {name:'Prefeito',short:'Prefeito',desc:'Administração municipal e serviços da cidade.',budget:155000,req:{popular:35,party:28,rep:35}},
+ {name:'Deputado estadual',short:'Deputado estadual',desc:'Representação e projetos no âmbito estadual.',budget:210000,req:{popular:42,party:36,rep:42}},
+ {name:'Deputado federal',short:'Deputado federal',desc:'Atuação e representação em âmbito nacional.',budget:290000,req:{popular:49,party:44,rep:48}},
+ {name:'Governador',short:'Governador',desc:'Gestão do governo estadual.',budget:420000,req:{popular:57,party:52,rep:54}},
+ {name:'Senador',short:'Senador',desc:'Representação do estado no Senado.',budget:470000,req:{popular:62,party:58,rep:60}},
+ {name:'Presidente da República',short:'Presidente',desc:'Liderança do governo federal.',budget:680000,req:{popular:70,party:66,rep:68}}
+];
+var groups=[
+ {id:'agro',name:'Agro e produção rural',icon:'🌾',desc:'Produtores, cooperativas e comunidades rurais.'},
+ {id:'social',name:'Projetos sociais',icon:'🤝',desc:'Pessoas atendidas por ações sociais e redes comunitárias.'},
+ {id:'women',name:'Mulheres',icon:'👩',desc:'Participação, segurança e oportunidades.'},
+ {id:'conservative',name:'Valores e tradições',icon:'🏡',desc:'Comunidades ligadas a costumes e tradições.'},
+ {id:'youth',name:'Juventude',icon:'🎓',desc:'Educação, formação, cultura e primeiro emprego.'},
+ {id:'workers',name:'Trabalhadores',icon:'🧰',desc:'Emprego, renda e condições de trabalho.'}
+];
+var actions=[
+ {id:'escuta',icon:'🗣️',name:'Roda de escuta nos bairros',desc:'Reunião aberta para ouvir problemas e registrar propostas dos moradores.',cost:0,effects:{popular:1.2,rep:1,social:.5,women:.3,workers:.3}},
+ {id:'campo',icon:'🌾',name:'Agenda no campo',desc:'Visitas a cooperativas e conversa sobre estradas, assistência técnica e produção rural.',cost:1700,effects:{agro:4,popular:1,party:.6,workers:.5}},
+ {id:'social',icon:'🤝',name:'Projeto social comunitário',desc:'Plano de parceria para ampliar acesso a serviços e oportunidades nos bairros.',cost:2900,effects:{social:4,women:1.5,youth:1.5,popular:1.4,rep:.5}},
+ {id:'mulheres',icon:'👩‍👧',name:'Programa de oportunidades e proteção',desc:'Proposta pública de acolhimento, segurança, formação e autonomia para mulheres.',cost:2600,effects:{women:4,social:1.5,popular:1.2,rep:.6}},
+ {id:'tradicao',icon:'🏡',name:'Encontro de cultura e tradições',desc:'Escuta de associações culturais, famílias e organizações comunitárias.',cost:1300,effects:{conservative:3.5,popular:.9,rep:.5}},
+ {id:'trabalho',icon:'🧰',name:'Plano de emprego e infraestrutura',desc:'Debate sobre qualificação, mobilidade, obras e oportunidades de trabalho.',cost:3500,effects:{workers:3.5,agro:1.2,youth:1.5,popular:1.1}},
+ {id:'transparencia',icon:'📊',name:'Prestação de contas pública',desc:'Apresentação de orçamento, metas e indicadores de forma acessível.',cost:1900,effects:{rep:3,party:1.4,popular:1.1,youth:.5}},
+ {id:'plenaria',icon:'🏛️',name:'Plenária de propostas',desc:'Debate aberto com perguntas, ideias e prioridades para o mandato.',cost:2200,effects:{popular:2.2,party:1.3,rep:1.3,workers:.5,social:.5}}
+];
+var state=null,selectedParty='comunidade',pendingPhoto='',tab='overview';
+function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+function money(v){return Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0})}
+function num(v){return Math.round(v).toLocaleString('pt-BR')}
+function avgGroups(obj){return groups.reduce(function(sum,g){return sum+(obj[g.id]||0)},0)/groups.length}
+function partyById(id){return parties.find(function(p){return p.id===id})||parties[0]}
+function groupById(id){return groups.find(function(g){return g.id===id})}
+function toast(message){var el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(function(){el.classList.remove('show')},2200)}
+function save(){if(!state)return;try{localStorage.setItem(KEY,JSON.stringify(state));toast('Carreira salva neste navegador.')}catch(e){toast('Não foi possível salvar. A foto pode estar muito grande.')} }
+function log(icon,title,text){state.log.unshift({icon:icon,title:title,text:text,day:90-state.daysLeft});state.log=state.log.slice(0,30)}
+function newState(name,partyId,photo){
+ var s={name:name,partyId:partyId,photo:photo||'',officeIndex:-1,targetIndex:0,popular:27,partyPower:19,reputation:35,funds:stages[0].budget,groups:{agro:31,social:34,women:32,conservative:30,youth:29,workers:33},daysLeft:90,actionsDone:0,totalActions:0,elections:0,wins:0,phase:'campaign',electionResult:null,log:[],lastAction:'Sua jornada começou. A primeira disputa é para vereador.',campaignBudget:stages[0].budget};
+ var bonus=partyById(partyId).bonus;
+ s.popular=clamp(s.popular+(bonus.popular||0),0,100);
+ s.partyPower=clamp(s.partyPower+(bonus.party||0),0,100);
+ s.reputation=clamp(s.reputation+(bonus.rep||0),0,100);
+ Object.keys(bonus).forEach(function(k){if(s.groups[k]!=null)s.groups[k]=clamp(s.groups[k]+bonus[k],0,100)});
+ return s;
+}
+function currentStage(){return stages[state.targetIndex]||stages[0]}
+function heldOffice(){return state.officeIndex>=0?stages[state.officeIndex].name:'Ainda não eleito'}
+function reqMet(index){
+ var req=stages[index]&&stages[index].req;if(!req)return true;
+ return state.popular>=req.popular&&state.partyPower>=req.party&&state.reputation>=req.rep;
+}
+function reqText(req){return 'Povo '+req.popular+' · Partido '+req.party+' · Reputação '+req.rep}
+function candidateScore(){
+ return clamp(state.popular*.38+state.partyPower*.20+state.reputation*.14+avgGroups(state.groups)*.28,0,100);
+}
+function avatarHtml(target){var el=document.getElementById(target);if(!el)return;if(state&&state.photo)el.innerHTML='<img src="'+state.photo+'" alt="Foto do perfil">';else el.textContent='👤'}
+function renderSetup(){
+ document.getElementById('setup').classList.remove('hidden');document.getElementById('game').classList.add('hidden');
+ document.getElementById('partyChoices').innerHTML=parties.map(function(p){return '<button type="button" class="party-choice '+(selectedParty===p.id?'selected':'')+'" data-party="'+p.id+'"><span class="party-dot" style="background:'+p.color+'"></span><b>'+p.name+'</b><small>'+p.tag+'</small></button>'}).join('');
+ document.querySelectorAll('[data-party]').forEach(function(b){b.addEventListener('click',function(){selectedParty=b.dataset.party;renderSetup()})});
+ document.getElementById('setupAvatar').innerHTML=pendingPhoto?'<img src="'+pendingPhoto+'" alt="Prévia da foto">':'👤';
+}
+function renderMetrics(){
+ var rows=[
+  ['FORÇA COM O POVO',state.popular,'apoio geral'],
+  ['FORÇA COM O PARTIDO',state.partyPower,'confiança interna'],
+  ['REPUTAÇÃO',state.reputation,'credibilidade pública'],
+  ['VERBA DISPONÍVEL',money(state.funds),'orçamento da campanha']
+ ];
+ document.getElementById('metrics').innerHTML=rows.map(function(m,i){return '<div class="metric"><small>'+m[0]+'</small><strong style="'+(i===3?'font-size:20px':'')+'">'+(i===3?m[1]:Math.round(m[1])+'/100')+'</strong><em>'+m[2]+'</em></div>'}).join('');
+}
+function renderDashboard(){
+ var p=partyById(state.partyId),stage=currentStage(),progress=(90-state.daysLeft)/90*100;
+ document.getElementById('setup').classList.add('hidden');document.getElementById('game').classList.remove('hidden');
+ document.getElementById('playerTitle').textContent=state.name;
+ document.getElementById('playerSubtitle').textContent=p.name+' · Cargo atual: '+heldOffice();
+ document.getElementById('officeTag').textContent=state.officeIndex<0?'PRÉ-CANDIDATURA':heldOffice().toUpperCase();
+ avatarHtml('gameAvatar');renderMetrics();
+ document.getElementById('campaignHeadline').innerHTML=(state.phase==='result'?'RESULTADO DA ELEIÇÃO':(state.phase==='complete'?'CARREIRA CONCLUÍDA':'DISPUTA PARA '+stage.name.toLocaleUpperCase('pt-BR')))+'<small>'+(state.phase==='result'?'A apuração do jogo foi concluída.':state.phase==='complete'?'Você chegou ao último cargo da carreira.':'Campanha simulada · '+stage.desc)+'</small>';
+ document.getElementById('daysPill').textContent=state.phase==='result'||state.phase==='complete'?'ETAPA CONCLUÍDA':state.daysLeft+' DIAS RESTANTES';
+ document.getElementById('daysTrack').style.width=progress+'%';
+ document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active',b.dataset.tab===tab)});
+ renderView();
+}
+function bar(label,value,colorText){
+ return '<div class="bar-row"><div class="bar-top"><b>'+label+'</b><span>'+Math.round(value)+'/100</span></div><div class="bar"><i style="width:'+clamp(value,0,100)+'%;'+(colorText?'background:'+colorText:'')+'"></i></div></div>';
+}
+function groupCards(){
+ return '<div class="group-grid">'+groups.map(function(g){var value=state.groups[g.id]||0;return '<div class="group-card"><div class="group-card-top"><span>'+g.icon+' '+g.name+'</span><b>'+Math.round(value)+'</b></div><p>'+g.desc+'</p><div class="bar"><i style="width:'+value+'%"></i></div><small>Força atual no grupo · escala simulada de 0 a 100</small></div>'}).join('')+'</div>';
+}
+function logHtml(){
+ if(!state.log.length)return '<div class="empty">Suas atividades aparecerão aqui conforme a carreira avançar.</div>';
+ return '<div class="log">'+state.log.map(function(item){return '<div class="log-item"><div class="log-icon">'+item.icon+'</div><div><b>'+item.title+'</b><span>'+item.text+'</span></div></div>'}).join('')+'</div>';
+}
+function actionCards(){
+ var disabled=state.phase!=='campaign'||state.daysLeft<=0;
+ return '<div class="action-grid">'+actions.map(function(a){
+  var can=state.funds>=a.cost;
+  return '<article class="action-card"><div class="action-icon">'+a.icon+'</div><h4>'+a.name+'</h4><p>'+a.desc+'</p><div class="action-card-foot"><span class="cost">'+(a.cost===0?'SEM CUSTO':money(a.cost))+'</span><button data-action="'+a.id+'" '+(disabled||!can?'disabled':'')+'>'+(disabled?'INDISPONÍVEL':!can?'SEM VERBA':'REALIZAR')+'</button></div></article>';
+ }).join('')+'</div>';
+}
+function overviewView(){
+ var p=partyById(state.partyId),stage=currentStage(),opp=state.officeIndex>=0?stages[state.officeIndex].name:'Nenhum cargo ocupado';
+ var html='<div class="layout"><div class="panel"><div class="panel-head"><div><h3>Painel da sua trajetória</h3><small>Indicadores principais da carreira</small></div><span class="pill">ETAPA '+(state.targetIndex+1)+' / 7</span></div><div class="overview-grid"><div class="highlight"><small>OBJETIVO ATUAL</small><strong>'+stage.name+'</strong><p>'+stage.desc+'</p></div><div class="highlight"><small>CARGO CONQUISTADO</small><strong>'+opp+'</strong><p>'+(state.wins)+' vitória(s) eleitoral(is) · '+state.elections+' disputa(s)</p></div></div><div style="margin-top:17px">'+bar('Força com o povo',state.popular)+' '+bar('Força com o partido',state.partyPower)+' '+bar('Reputação pública',state.reputation)+'</div><div class="callout"><b>Próximo passo:</b> '+(state.targetIndex===0?'Conquiste a primeira vaga de vereador.':reqMet(state.targetIndex)?'Seus requisitos estão atendidos. Faça uma campanha consistente para tentar '+stage.name+'.':'Aumente sua força para liberar a próxima etapa: '+reqText(stage.req||{popular:0,party:0,rep:0})+'.')+'</div></div><div class="panel"><div class="panel-head"><div><h3>Partido e orçamento</h3><small>Estrutura disponível</small></div></div><div class="party-card"><div class="party-banner" style="background:'+p.color+'"></div><h4>'+p.name+'</h4><p>'+p.desc+'</p><div class="party-meta"><span class="pill">Força '+Math.round(state.partyPower)+'/100</span><span class="pill">Verba '+money(state.funds)+'</span></div></div><h3 style="margin-top:17px">Últimas movimentações</h3>'+logHtml()+'</div></div>';
+ if(state.phase==='result')html=resultPanel()+html;
+ if(state.phase==='complete')html=completePanel()+html;
+ return html;
+}
+function campaignView(){
+ if(state.phase==='result')return resultPanel()+'<div class="panel">'+careerProgressHtml()+'</div>';
+ if(state.phase==='complete')return completePanel();
+ return '<div class="layout"><div class="panel"><div class="panel-head"><div><h3>Agenda da campanha</h3><small>Escolha uma atividade para o dia '+(91-state.daysLeft)+'</small></div><span class="pill">'+state.actionsDone+' ações realizadas</span></div><p class="sub">Cada atividade consome um dia da campanha e usa parte da verba. As mudanças nos grupos são efeitos fictícios das políticas e atividades escolhidas.</p>'+actionCards()+'<div class="callout">O orçamento atual é de <b>'+money(state.funds)+'</b>. Uma atividade gratuita de escuta pública está disponível para manter a agenda mesmo com pouca verba.</div></div><div class="panel"><div class="panel-head"><div><h3>Calendário eleitoral</h3><small>Prazo total: 90 dias</small></div></div><div class="highlight"><small>DIAS RESTANTES</small><strong style="font-size:38px;color:var(--gold)">'+state.daysLeft+'</strong><p>Dia '+(91-state.daysLeft)+' de 90</p></div><div style="margin-top:14px">'+bar('Avanço da campanha',(90-state.daysLeft)/90*100)+'</div><div class="highlight" style="margin-top:12px"><small>FORÇA ESTIMADA DA CAMPANHA</small><strong>'+Math.round(candidateScore())+'/100</strong><p>Combina apoio popular, força partidária, reputação e relação com os grupos.</p></div><button class="btn" style="width:100%;margin-top:13px" id="skipDayBtn" '+(state.phase!=='campaign'?'disabled':'')+'>AVANÇAR SEM AÇÃO · 1 DIA</button><p class="tiny">Ao chegar ao dia 90, o botão de apuração será liberado.</p></div></div>';
+}
+function peopleView(){
+ return '<div class="layout"><div class="panel"><div class="panel-head"><div><h3>Força com o povo</h3><small>Relação simulada com diferentes setores</small></div><span class="pill">MÉDIA '+Math.round(avgGroups(state.groups))+'/100</span></div>'+groupCards()+'</div><div class="panel"><h3>Como interpretar</h3><p class="sub">Cada indicador representa a relação construída pela personagem com um grupo fictício do jogo. Os números mudam conforme as decisões, projetos e atividades.</p><div class="highlight"><small>APOIO POPULAR GERAL</small><strong>'+Math.round(state.popular)+'/100</strong><p>Não é uma pesquisa real. É um atributo da simulação.</p></div><div class="callout"><b>Equilíbrio:</b> decisões diferentes podem fortalecer setores distintos. O jogo não exige que um grupo seja deixado de lado.</div></div></div>';
+}
+function partyView(){
+ var p=partyById(state.partyId);
+ return '<div class="layout"><div class="panel"><div class="panel-head"><div><h3>Seu partido</h3><small>Vínculo e força interna</small></div><span class="pill">FILIAÇÃO ATUAL</span></div><div class="party-card"><div class="party-banner" style="background:'+p.color+'"></div><h4>'+p.name+'</h4><p>'+p.desc+'</p><div class="party-meta"><span class="pill">'+p.tag+'</span><span class="pill">Força partidária: '+Math.round(state.partyPower)+'/100</span></div></div>'+bar('Confiança dentro do partido',state.partyPower)+'</div><div class="panel"><h3>Partidos disponíveis</h3><p class="sub">Todos os partidos são fictícios e têm perfis diferentes dentro do jogo.</p>'+parties.map(function(x){return '<div class="party-card" style="padding:12px;margin-bottom:8px"><div style="display:flex;align-items:center;gap:8px"><span class="party-dot" style="background:'+x.color+';width:13px;height:13px"></span><b style="font-size:11px">'+x.name+'</b></div><p style="margin-bottom:0">'+x.tag+'</p></div>'}).join('')+'</div></div>';
+}
+function careerProgressHtml(){
+ return '<div class="career-list">'+stages.map(function(s,i){
+ var done=i<=state.officeIndex,current=i===state.targetIndex,unlocked=i===0||(i>0&&reqMet(i));
+ var status=done?'CONQUISTADO':current?'EM DISPUTA':unlocked?'REQUISITOS ATENDIDOS':'BLOQUEADO';
+ return '<div class="career-item '+(done?'done':current?'current':'')+'"><div class="career-num">'+(done?'✓':String(i+1).padStart(2,'0'))+'</div><div class="career-info"><b>'+s.name+'</b><small>'+s.desc+(i>0?' · '+reqText(s.req):'')+'</small></div><div class="career-status">'+status+'</div></div>';
+ }).join('')+'</div>';
+}
+function careerView(){
+ return '<div class="layout"><div class="panel"><div class="panel-head"><div><h3>Escada da carreira</h3><small>Não é possível pular etapas</small></div><span class="pill">'+(state.officeIndex+1)+' / 7</span></div>'+careerProgressHtml()+'</div><div class="panel"><h3>Requisitos do próximo cargo</h3><p class="sub">Para avançar, você precisa vencer a eleição da etapa atual e atingir os indicadores mínimos da etapa seguinte.</p>'+(state.targetIndex<stages.length-1?'<div class="highlight"><small>PRÓXIMA ETAPA</small><strong>'+stages[state.targetIndex+1].name+'</strong><p>'+reqText(stages[state.targetIndex+1].req)+'</p></div>':'<div class="highlight"><small>ÚLTIMA ETAPA</small><strong>Presidência</strong><p>Conquiste a última eleição para concluir a carreira.</p></div>')+'<div class="callout">Seu cargo atual é <b>'+heldOffice()+'</b>. Sua próxima disputa é <b>'+currentStage().name+'</b>.</div></div></div>';
+}
+function resultPanel(){
+ var r=state.electionResult;if(!r)return '';
+ return '<div class="result-box"><div class="eyebrow">APURAÇÃO CONCLUÍDA · '+r.office.toUpperCase()+'</div><h3>'+(r.won?'Você conquistou a eleição!':'Desta vez, a vaga ficou com outro candidato.')+'</h3><div class="result-score">'+r.share.toFixed(1).replace('.',',')+'%</div><p>Participação de votos da sua personagem no resultado simulado. '+(r.won?'A vitória registra mais uma etapa na carreira.':'A campanha termina aqui, mas a carreira pode continuar em uma nova disputa.')+'</p><div class="result-votes"><div><b>'+num(r.playerVotes)+'</b><small>VOTOS DA SUA PERSONAGEM</small></div><div><b>'+num(r.opponentVotes)+'</b><small>VOTOS DOS OUTROS CANDIDATOS</small></div></div><div class="callout">'+r.note+'</div><button class="btn primary" style="margin-top:15px;width:100%" id="continueBtn">'+(r.won?'CONTINUAR A CARREIRA →':'PREPARAR NOVA TENTATIVA →')+'</button></div>';
+}
+function completePanel(){
+ return '<div class="result-box"><div class="eyebrow">JORNADA CONCLUÍDA</div><h3>Você chegou à Presidência da República!</h3><div class="result-score">★</div><p>Você percorreu todas as etapas da carreira fictícia. Seu legado é formado pelas decisões, projetos e relações construídas ao longo da jornada.</p><button class="btn primary" id="restartJourneyBtn">COMEÇAR OUTRA CARREIRA</button></div>';
+}
+function renderView(){
+ var el=document.getElementById('mainView');
+ if(tab==='campaign')el.innerHTML=campaignView();
+ else if(tab==='people')el.innerHTML=peopleView();
+ else if(tab==='party')el.innerHTML=partyView();
+ else if(tab==='career')el.innerHTML=careerView();
+ else el.innerHTML=overviewView();
+ bindViewButtons();
+}
+function bindViewButtons(){
+ document.querySelectorAll('[data-action]').forEach(function(b){b.addEventListener('click',function(){doAction(b.dataset.action)})});
+ var skip=document.getElementById('skipDayBtn');if(skip)skip.addEventListener('click',skipDay);
+ var cont=document.getElementById('continueBtn');if(cont)cont.addEventListener('click',continueAfterElection);
+ var restart=document.getElementById('restartJourneyBtn');if(restart)restart.addEventListener('click',function(){state=null;pendingPhoto='';selectedParty='comunidade';renderSetup()});
+}
+function updateEffects(effects){
+ Object.keys(effects).forEach(function(key){
+  var amount=effects[key];
+  if(key==='popular')state.popular=clamp(state.popular+amount,0,100);
+  else if(key==='party')state.partyPower=clamp(state.partyPower+amount,0,100);
+  else if(key==='rep')state.reputation=clamp(state.reputation+amount,0,100);
+  else if(state.groups[key]!=null)state.groups[key]=clamp(state.groups[key]+amount,0,100);
+ });
+}
+function advanceDay(){
+ state.daysLeft=clamp(state.daysLeft-1,0,90);
+ state.actionsDone++;
+}
+function doAction(id){
+ if(!state||state.phase!=='campaign'||state.daysLeft<=0)return;
+ var a=actions.find(function(x){return x.id===id});if(!a)return;
+ if(state.funds<a.cost){toast('Verba insuficiente para esta atividade.');return}
+ state.funds-=a.cost;updateEffects(a.effects);advanceDay();state.totalActions++;
+ state.lastAction=a.name;log(a.icon,a.name,'Dia '+(90-state.daysLeft)+' · Custo: '+money(a.cost)+'.');
+ if(state.daysLeft===0)log('🗳️','Campanha encerrada','A apuração da eleição está liberada.');
+ saveSilent();renderDashboard();tab='campaign';document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active',b.dataset.tab==='campaign')});renderView();
+}
+function skipDay(){
+ if(!state||state.phase!=='campaign'||state.daysLeft<=0)return;
+ advanceDay();state.lastAction='Dia avançado sem atividade.';log('📅','Dia avançado','Você decidiu não realizar uma atividade neste dia.');
+ saveSilent();renderDashboard();tab='campaign';document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active',b.dataset.tab==='campaign')});renderView();
+}
+function saveSilent(){if(!state)return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function conductElection(){
+ if(state.phase!=='campaign'||state.daysLeft>0)return;
+ var score=candidateScore(),opponent=clamp(34+state.targetIndex*4+Math.random()*9,0,95);
+ var won=score>=opponent,share=clamp(50+(score-opponent)*1.15,7,93),total=120000+state.targetIndex*85000;
+ var playerVotes=Math.round(total*share/100),opponentVotes=total-playerVotes;
+ state.elections++;
+ if(won){
+  state.wins++;state.officeIndex=Math.max(state.officeIndex,state.targetIndex);
+  state.popular=clamp(state.popular+3,0,100);state.partyPower=clamp(state.partyPower+3,0,100);state.reputation=clamp(state.reputation+5,0,100);
+  var next=state.officeIndex+1;
+  if(next<stages.length&&reqMet(next)){
+   state.nextTarget=next;
+   var note='Próxima etapa liberada: '+stages[next].name+'. Os requisitos de força popular, partidária e reputação foram alcançados.';
+  }else if(next<stages.length){
+   state.nextTarget=state.officeIndex;
+   var req=stages[next].req;
+   var note='Você conquistou '+stages[state.officeIndex].name+'. Para liberar '+stages[next].name+', alcance: '+reqText(req)+'. Por enquanto, você poderá disputar novamente o cargo atual.';
+  }else{
+   state.nextTarget=state.targetIndex;state.phase='complete';
+   var note='Você concluiu todas as etapas da carreira.';
+  }
+  state.electionResult={won:true,office:stages[state.targetIndex].name,share:share,playerVotes:playerVotes,opponentVotes:opponentVotes,note:note};
+  log('🏆','Vitória eleitoral','Você conquistou o cargo de '+stages[state.officeIndex].name+'.');
+ }else{
+  state.popular=clamp(state.popular-2.5,0,100);state.partyPower=clamp(state.partyPower-1.5,0,100);state.reputation=clamp(state.reputation-1.5,0,100);state.funds=Math.round(state.funds*.9);
+  state.nextTarget=state.targetIndex;
+  var note='A disputa não foi vencida. Você mantém a trajetória, reorganiza a verba restante e poderá tentar novamente após uma nova campanha de 90 dias.';
+  state.electionResult={won:false,office:stages[state.targetIndex].name,share:share,playerVotes:playerVotes,opponentVotes:opponentVotes,note:note};
+  log('🗳️','Resultado eleitoral','A eleição terminou sem vitória. Sua carreira continua.');
+ }
+ if(state.phase!=='complete')state.phase='result';
+ saveSilent();renderDashboard();tab='overview';document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active',b.dataset.tab==='overview')});renderView();
+}
+function continueAfterElection(){
+ if(!state||!state.electionResult)return;
+ if(state.phase==='complete'){tab='career';renderDashboard();return}
+ state.targetIndex=state.nextTarget==null?state.targetIndex:state.nextTarget;
+ state.daysLeft=90;state.actionsDone=0;state.phase='campaign';state.electionResult=null;
+ var base=stages[state.targetIndex].budget;
+ state.campaignBudget=base;
+ state.funds=Math.max(state.funds,base);
+ log('📅','Nova campanha iniciada','90 dias para a disputa de '+stages[state.targetIndex].name+'.');
+ tab='campaign';saveSilent();renderDashboard();
+}
+function selectTab(name){tab=name;document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active',b.dataset.tab===name)});renderView()}
+function fileToData(file,callback){
+ if(!file||!file.type||!file.type.startsWith('image/')){toast('Escolha um arquivo de imagem.');return}
+ var reader=new FileReader();
+ reader.onload=function(){
+  var img=new Image();img.onload=function(){
+   var scale=Math.min(1,520/Math.max(img.width,img.height)),canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+   canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+   callback(canvas.toDataURL('image/jpeg',.78));
+  };img.onerror=function(){toast('Não consegui abrir essa imagem.')};img.src=reader.result;
+ };
+ reader.onerror=function(){toast('Falha ao ler o arquivo.')};reader.readAsDataURL(file);
+}
+function startGame(){
+ var name=document.getElementById('playerName').value.trim();
+ if(!name){toast('Digite o nome da personagem.');return}
+ state=newState(name,selectedParty,pendingPhoto);tab='overview';log('🚩','Carreira iniciada','Você entrou no Partido '+partyById(selectedParty).name+'. A primeira disputa é para vereador.');
+ saveSilent();renderDashboard();toast('Sua jornada começou!');
+}
+function downloadSave(){
+ if(!state){toast('Comece uma carreira antes de exportar.');return}
+ var blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='jornada-publica-save.json';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+function loadSaved(){
+ try{var raw=localStorage.getItem(KEY);if(!raw)return false;var s=JSON.parse(raw);if(!s||!s.name||!Array.isArray(s.groups===null?[]:groups))return false;
+  if(!stages[s.targetIndex]||!['campaign','result','complete'].includes(s.phase))return false;state=s;return true;
+ }catch(e){return false}
+}
+document.getElementById('startBtn').addEventListener('click',startGame);
+document.getElementById('photoFile').addEventListener('change',function(e){fileToData(e.target.files[0],function(data){pendingPhoto=data;document.getElementById('setupAvatar').innerHTML='<img src="'+data+'" alt="Prévia">';})});
+document.getElementById('gamePhotoFile').addEventListener('change',function(e){if(!state)return;fileToData(e.target.files[0],function(data){state.photo=data;saveSilent();avatarHtml('gameAvatar');toast('Foto atualizada.');})});
+document.getElementById('profilePhotoBtn').addEventListener('click',function(){document.getElementById('gamePhotoFile').click()});
+document.getElementById('saveBtn').addEventListener('click',save);
+document.getElementById('exportBtn').addEventListener('click',downloadSave);
+document.getElementById('newBtn').addEventListener('click',function(){
+ if(state&&!confirm('Começar uma nova carreira? O progresso atual fica salvo apenas se você já exportou um arquivo.'))return;
+ state=null;pendingPhoto='';selectedParty='comunidade';document.getElementById('playerName').value='';renderSetup();
+});
+document.getElementById('nav').addEventListener('click',function(e){var b=e.target.closest('[data-tab]');if(b)selectTab(b.dataset.tab)});
+document.getElementById('mainView').addEventListener('click',function(e){
+ if(e.target&&e.target.id==='skipDayBtn')skipDay();
+ if(e.target&&e.target.id==='continueBtn')continueAfterElection();
+ if(e.target&&e.target.id==='restartJourneyBtn'){state=null;pendingPhoto='';selectedParty='comunidade';renderSetup();}
+});
+var loaded=loadSaved();
+if(loaded){renderDashboard()}else{renderSetup()}
+})();
+</script>
+</body>
+</html>
