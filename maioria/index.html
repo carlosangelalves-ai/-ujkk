@@ -34,12 +34,23 @@ button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1440px;mar
 <div class="grid2"><div class="field"><label for="candidate">NOME DA CANDIDATURA</label><input id="candidate" maxlength="38" value="João Carlos"></div><div class="field"><label for="party">PARTIDO</label><select id="party"><option>PL</option><option>PT</option><option>MDB</option><option>PSD</option><option>UNIÃO</option><option>PP</option><option>PSB</option><option>PSOL</option><option>REPUBLICANOS</option><option>PDT</option><option>PSDB</option><option>PODE</option><option>AVANTE</option><option>PV</option><option>PCdoB</option><option>CIDADANIA</option><option>REDE</option><option>NOVO</option><option>SOLIDARIEDADE</option><option>PRD</option><option>AGIR</option><option>DC</option><option>MISSÃO</option><option>UP</option><option>PCB</option><option>PCO</option><option>PSTU</option><option>PRTB</option><option>MOBILIZA</option></select></div></div>
 <div class="grid2">
 <div class="field"><label for="ideology">IDEOLOGIA DA CANDIDATURA</label><select id="ideology"><option value="left">Esquerda</option><option value="center-left">Centro-esquerda</option><option value="center" selected>Centro</option><option value="center-right">Centro-direita</option><option value="right">Direita</option></select></div>
-<div class="field"><label for="candidateStrength">FORÇA DO CANDIDATO</label><select id="candidateStrength"><option value="1">Emergente</option><option value="2">Em crescimento</option><option value="3" selected>Conhecido</option><option value="4">Muito conhecido</option><option value="5">Grande projeção</option></select></div>
+<div class="field"><label for="candidateStrength">ATRIBUTO FICTÍCIO DO CANDIDATO</label><select id="candidateStrength"><option value="1">Emergente</option><option value="2">Em crescimento</option><option value="3" selected>Conhecido</option><option value="4">Muito conhecido</option><option value="5">Grande projeção</option></select></div>
 </div>
 <div class="grid2">
-<div class="field"><label for="partyStructure">FORÇA DA ESTRUTURA DO PARTIDO</label><select id="partyStructure"><option value="1">Pequena</option><option value="2">Limitada</option><option value="3" selected>Intermediária</option><option value="4">Ampla</option><option value="5">Muito ampla</option></select><small class="muted">Configuração fictícia da partida, não uma classificação real dos partidos.</small></div>
+<div class="field"><label for="partyStructure">ATRIBUTO FICTÍCIO DA ESTRUTURA PARTIDÁRIA</label><select id="partyStructure"><option value="1">Pequena</option><option value="2">Limitada</option><option value="3" selected>Intermediária</option><option value="4">Ampla</option><option value="5">Muito ampla</option></select><small class="muted">Configuração fictícia da partida, não uma classificação real dos partidos.</small></div>
 <div class="field"><label for="opponentName">NOME DO PRINCIPAL ADVERSÁRIO</label><input id="opponentName" maxlength="38" value="Candidatura adversária"></div>
 </div>
+
+<div class="field" style="margin-top:10px">
+<label for="publicFigureSelect">ELENCO DE FIGURAS PÚBLICAS</label>
+<div class="grid2">
+<select id="publicFigureSelect"><option value="">Escolha um nome do elenco...</option><option value="Luiz Inácio Lula da Silva|PT">Luiz Inácio Lula da Silva · PT</option><option value="Flávio Bolsonaro|PL">Flávio Bolsonaro · PL</option><option value="Geraldo Alckmin|PSB">Geraldo Alckmin · PSB</option><option value="Tarcísio de Freitas|REPUBLICANOS">Tarcísio de Freitas · REPUBLICANOS</option><option value="Elmano de Freitas|PT">Elmano de Freitas · PT</option><option value="Jorginho Mello|PL">Jorginho Mello · PL</option><option value="Daniel Vilela|MDB">Daniel Vilela · MDB</option><option value="Davi Alcolumbre|UNIÃO">Davi Alcolumbre · UNIÃO</option><option value="Hugo Motta|REPUBLICANOS">Hugo Motta · REPUBLICANOS</option><option value="Tereza Cristina|PP">Tereza Cristina · PP</option><option value="Camilo Santana|PT">Camilo Santana · PT</option><option value="Cid Gomes|PSB">Cid Gomes · PSB</option><option value="Eduardo Girão|NOVO">Eduardo Girão · NOVO</option><option value="Michelle Bolsonaro|PL">Michelle Bolsonaro · PL</option><option value="Rui Costa|PT">Rui Costa · PT</option><option value="Jaques Wagner|PT">Jaques Wagner · PT</option><option value="Arthur Lira|PP">Arthur Lira · PP</option><option value="Marília Arraes|PDT">Marília Arraes · PDT</option><option value="Sergio Moro|PL">Sergio Moro · PL</option><option value="Omar Aziz|PSD">Omar Aziz · PSD</option><option value="Renan Calheiros|MDB">Renan Calheiros · MDB</option><option value="Marcos Pontes|PL">Marcos Pontes · PL</option><option value="Randolfe Rodrigues|PT">Randolfe Rodrigues · PT</option><option value="Alessandro Vieira|MDB">Alessandro Vieira · MDB</option><option value="Ana Paula Lobato|PSB">Ana Paula Lobato · PSB</option><option value="Alan Rick|REPUBLICANOS">Alan Rick · REPUBLICANOS</option><option value="Professora Dorinha Seabra|UNIÃO">Professora Dorinha Seabra · UNIÃO</option><option value="Marcel van Hattem|NOVO">Marcel van Hattem · NOVO</option><option value="Gustavo Gayer|PL">Gustavo Gayer · PL</option><option value="Kim Kataguiri|MISSÃO">Kim Kataguiri · MISSÃO</option></select>
+<select id="publicFigureTarget"><option value="player">Adicionar como sua candidatura</option><option value="opponent">Adicionar como adversário</option></select>
+</div>
+<button type="button" class="btn" id="addPublicFigureBtn" style="width:100%;margin-top:7px">＋ USAR NOME DO ELENCO</button>
+<small class="muted">Elenco de referência, com nomes de diferentes partidos e regiões. Não é uma lista de recomendações nem uma classificação. Os atributos do jogo são fictícios e iguais na configuração inicial.</small>
+</div>
+
 <div class="panel-head" style="margin-top:16px"><div><h3>Apoios políticos</h3><small>O efeito beneficia somente o candidato escolhido.</small></div><span class="pill">OPCIONAL</span></div>
 <div class="grid2">
 <div class="field"><label for="supporterName">LIDERANÇA / FIGURA PÚBLICA</label><input id="supporterName" maxlength="48" placeholder="Nome de quem apoia na história do jogo"></div>
@@ -267,7 +278,7 @@ async function renderCampaignMap(){
 function actionCards(){return ACTIONS.map(a=>'<div class="action"><div class="ico">'+a.icon+'</div><div><b>'+a.name+'</b><small>'+a.desc+'</small></div><div><div class="cost">'+money(actionCost(a))+'</div><button class="btn" data-action="'+a.id+'">FAZER</button></div></div>').join('')}
 function renderGame(){
  if(!game)return;activeTab='campaign';const p=partyColor(),pct=(game.turn-1)/game.turns*100;
- $('#mainPanel').innerHTML='<div class="panel-head"><div><span class="eyebrow">ELEIÇÃO · '+officeName().toUpperCase()+'</span><h3>'+game.name+' <span class="muted">· '+game.party+'</span></h3><small>'+getTarget()+' · Turno '+game.turn+' de '+game.turns+' · '+(game.actions)+'/3 ações</small></div><span class="pill">CAMPANHA ATIVA</span></div><div class="gamebar"><div class="metric gold"><span>VERBA</span><b>'+money(game.funds)+'</b></div><div class="metric"><span>ENERGIA</span><b>'+game.energy+'/10</b></div><div class="metric"><span>REPUTAÇÃO</span><b>'+game.reputation+'</b></div><div class="metric"><span>ORGANIZAÇÃO</span><b>'+game.organisation+'</b></div><div class="metric gold"><span>PESQUISA</span><b>'+game.poll.toFixed(1).replace('.',',')+'%</b></div></div><div class="tabs"><button class="tab active" data-tab="campaign">MAPA E CAMPANHA</button><button class="tab" data-tab="numbers">PESQUISAS</button><button class="tab" data-tab="rankings">CLASSIFICAÇÕES</button><button class="tab" data-tab="news">NOTÍCIAS</button></div><div id="tabContent"></div>';
+ $('#mainPanel').innerHTML='<div class="panel-head"><div><span class="eyebrow">ELEIÇÃO · '+officeName().toUpperCase()+'</span><h3>'+game.name+' <span class="muted">· '+game.party+'</span></h3><small>'+getTarget()+' · Turno '+game.turn+' de '+game.turns+' · '+(game.actions)+'/3 ações</small></div><span class="pill">CAMPANHA ATIVA</span></div><div class="gamebar"><div class="metric gold"><span>VERBA</span><b>'+money(game.funds)+'</b></div><div class="metric"><span>ENERGIA</span><b>'+game.energy+'/10</b></div><div class="metric"><span>REPUTAÇÃO</span><b>'+game.reputation+'</b></div><div class="metric"><span>ORGANIZAÇÃO</span><b>'+game.organisation+'</b></div><div class="metric gold"><span>PESQUISA</span><b>'+game.poll.toFixed(1).replace('.',',')+'%</b></div></div><div class="tabs"><button class="tab active" data-tab="campaign">MAPA E CAMPANHA</button><button class="tab" data-tab="numbers">PESQUISAS</button><button class="tab" data-tab="rankings">PERFIS</button><button class="tab" data-tab="news">NOTÍCIAS</button></div><div id="tabContent"></div>';
  $$('#mainPanel [data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
  renderSide();switchTab('campaign');save();
 }
@@ -281,21 +292,15 @@ function politicalRegion(uf){
 }
 function rankingRows(scope){
  const region=politicalRegion(game.uf),target=scope==='municipal'?game.city:scope==='regional'?'Região '+region:scope==='state'?UFS[game.uf]:'Brasil';
- const seed=stableHash(target+'|'+game.name+'|'+game.opponentName);
- const variation=(n)=>((stableHash(String(seed+n))%170)-85)/10;
- const playerBase=clamp(game.poll*.42+game.reputation*.22+game.organisation*.16+(game.candidateStrength||3)*2+(game.partyStructure||3)*1.5,5,95);
- const rivalBase=clamp(game.opponentPoll*.55+39+variation(7),5,95);
- const factors={municipal:variation(1),regional:variation(2),state:variation(3),national:variation(4)};
- const rows=[
-  {name:game.name,party:game.party,color:game.color,score:clamp(playerBase+factors[scope],0,100),kind:'Sua candidatura'},
-  {name:game.opponentName,party:'Adversário',color:'#db6570',score:clamp(rivalBase+factors[scope]*.7,0,100),kind:'Candidatura adversária'}
- ];
- return {target,rows:rows.sort((a,b)=>b.score-a.score)};
+ return {target,rows:[
+  {name:game.name,party:game.party,color:game.color,kind:'Sua candidatura'},
+  {name:game.opponentName,party:'Partido não informado',color:'#db6570',kind:'Candidatura adversária'}
+ ]};
 }
 function renderRankings(scope='municipal'){
  const host=$('#rankingContent');if(!host)return;
  const data=rankingRows(scope);
- host.innerHTML='<div class="rank-scope">'+[['municipal','MUNICIPAL'],['regional','REGIONAL'],['state','ESTADUAL'],['national','NACIONAL']].map(([v,l])=>'<button class="btn '+(scope===v?'primary':'')+'" data-rank-scope="'+v+'">'+l+'</button>').join('')+'</div><div class="notice"><b>ABRANGÊNCIA: '+data.target.toUpperCase()+'</b><p>Classificação fictícia de força política dentro desta partida. Não representa pesquisa, votação oficial ou avaliação real de políticos.</p></div><div class="ranking-list">'+data.rows.map((r,i)=>'<div class="ranking-row"><span class="rank-position">'+(i+1)+'º</span><span class="rank-dot" style="background:'+r.color+'"></span><div class="rank-name"><b>'+escapeHtml(r.name)+'</b><small>'+escapeHtml(r.party)+' · '+r.kind+'</small></div><div class="rank-score"><b>'+r.score.toFixed(1).replace('.',',')+'</b><small>FORÇA</small></div></div>').join('')+'</div>';
+ host.innerHTML='<div class="rank-scope">'+[['municipal','MUNICIPAL'],['regional','REGIONAL'],['state','ESTADUAL'],['national','NACIONAL']].map(([v,l])=>'<button class="btn '+(scope===v?'primary':'')+'" data-rank-scope="'+v+'">'+l+'</button>').join('')+'</div><div class="notice"><b>ABRANGÊNCIA: '+data.target.toUpperCase()+'</b><p>Perfis cadastrados nesta partida. Esta tela não atribui notas, força, posições ou previsões a pessoas reais.</p></div><div class="ranking-list">'+data.rows.map(r=>'<div class="ranking-row"><span class="rank-dot" style="background:'+r.color+'"></span><div class="rank-name"><b>'+escapeHtml(r.name)+'</b><small>'+escapeHtml(r.party)+' · '+r.kind+'</small></div></div>').join('')+'</div>';
  $('[data-rank-scope]').forEach(b=>b.onclick=()=>renderRankings(b.dataset.rankScope));
 }
 function switchTab(tab){
@@ -306,7 +311,7 @@ function switchTab(tab){
  }else if(tab==='numbers'){
   host.innerHTML='<div class="panel-head"><div><h3>Pesquisas e cenário eleitoral</h3><small>Indicadores fictícios da sua partida.</small></div><span class="pill">TURNO '+game.turn+'</span></div><div class="result-row"><div class="result-candidate"><b>'+game.name+'</b><strong style="color:'+game.color+'">'+game.poll.toFixed(1).replace('.',',')+'%</strong><div class="track"><i style="width:'+game.poll+'%;background:'+game.color+'"></i></div></div><div class="result-candidate"><b>'+game.opponentName+'</b><strong style="color:#db6570">'+game.opponentPoll.toFixed(1).replace('.',',')+'%</strong><div class="track"><i style="width:'+game.opponentPoll+'%;background:#db6570"></i></div></div></div><div class="notice"><b>LEITURA DA DISPUTA</b><p>'+ (game.poll>game.opponentPoll+5?'Sua candidatura aparece na frente na pesquisa simulada. Mantenha uma campanha consistente.':game.opponentPoll>game.poll+5?'O adversário está à frente. A campanha ainda pode mudar o cenário.':'A disputa está equilibrada dentro da simulação.')+'</p></div><div class="panel-head" style="margin-top:15px"><div><h3>Força por grupos</h3><small>Indicadores simulados de reconhecimento.</small></div></div>'+GROUPS.map((g,i)=>{const v=clamp(35+game.reputation*.3+game.organisation*.15+Math.sin(i*3+game.turn)*12,8,92);return '<div class="group"><span>'+g+'</span><div class="bar"><i style="width:'+v+'%;background:'+game.color+'"></i></div><b>'+Math.round(v)+'</b></div>'}).join('');
  }else if(tab==='rankings'){
-  host.innerHTML='<div class="panel-head"><div><h3>Classificação política</h3><small>Quatro níveis de influência dentro da partida.</small></div><span class="pill">RANKINGS</span></div><div id="rankingContent"></div>';
+  host.innerHTML='<div class="panel-head"><div><h3>Perfis da disputa</h3><small>Consulte os nomes por abrangência territorial.</small></div><span class="pill">RANKINGS</span></div><div id="rankingContent"></div>';
   renderRankings('municipal');
  }else{
   host.innerHTML='<div class="panel-head"><div><h3>Notícias da campanha</h3><small>Histórico de acontecimentos e decisões.</small></div></div><div class="feed">'+(game.events.length?game.events.slice().reverse().map(e=>'<div class="feed-item"><span>'+e.icon+'</span><div><b>'+e.title+'</b><small>'+e.text+'</small></div></div>').join(''):'<p class="muted">Ainda não há notícias.</p>')+'</div>';
@@ -371,6 +376,16 @@ async function renderFinalMap(data){
 function showHome(){clearTimeout(apTimer);game=null;$('#sidePanel')?.remove();$('#mainPanel').innerHTML='<div class="panel-head"><div><h3>Monte sua candidatura</h3><small>Configure a eleição antes de começar a campanha.</small></div><span class="pill">NOVA PARTIDA</span></div><div class="tiny">Recarregue a página para abrir a tela inicial novamente.</div>'}
 $('#startHero').onclick=()=>$('#candidate').focus();$('#createBtn').onclick=createGame;$('#officeChoices').onclick=e=>{const b=e.target.closest('[data-office]');if(b)setOffice(b.dataset.office)};
 ['candidate','party','color'].forEach(id=>$('#'+id).addEventListener('input',refreshPreview));
+
+const publicRoster=[["Luiz Inácio Lula da Silva","PT"],["Flávio Bolsonaro","PL"],["Geraldo Alckmin","PSB"],["Tarcísio de Freitas","REPUBLICANOS"],["Elmano de Freitas","PT"],["Jorginho Mello","PL"],["Daniel Vilela","MDB"],["Davi Alcolumbre","UNIÃO"],["Hugo Motta","REPUBLICANOS"],["Tereza Cristina","PP"],["Camilo Santana","PT"],["Cid Gomes","PSB"],["Eduardo Girão","NOVO"],["Michelle Bolsonaro","PL"],["Rui Costa","PT"],["Jaques Wagner","PT"],["Arthur Lira","PP"],["Marília Arraes","PDT"],["Sergio Moro","PL"],["Omar Aziz","PSD"],["Renan Calheiros","MDB"],["Marcos Pontes","PL"],["Randolfe Rodrigues","PT"],["Alessandro Vieira","MDB"],["Ana Paula Lobato","PSB"],["Alan Rick","REPUBLICANOS"],["Professora Dorinha Seabra","UNIÃO"],["Marcel van Hattem","NOVO"],["Gustavo Gayer","PL"],["Kim Kataguiri","MISSÃO"]];
+$('#addPublicFigureBtn').onclick=()=>{
+ const selected=$('#publicFigureSelect').value;if(!selected)return toast('Escolha um nome do elenco.');
+ const [name,party]=selected.split('|');
+ if($('#publicFigureTarget').value==='player'){
+  $('#candidate').value=name;$('#party').value=party;refreshPreview();
+ }else{$('#opponentName').value=name;}
+ toast('Nome adicionado à partida. Ajuste os dados fictícios como quiser.');
+};
 $('#photo').onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{photoData=reader.result;refreshPreview()};reader.readAsDataURL(file)};
 $('#continueBtn').onclick=()=>{const s=load();if(!s)return toast('Nenhuma partida salva.');game=s;if(game.phase==='campaign')renderGame();else if(game.phase==='result')finishElection(game.results.data,game.results.mine,game.results.other);else renderGame()};
 $('#resetBtn').onclick=()=>{if(confirm('Começar uma nova partida? A campanha salva será substituída.')){localStorage.removeItem('maioria-save');location.reload()}};
