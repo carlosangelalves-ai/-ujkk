@@ -1582,7 +1582,7 @@ function renderWinnerMap(){
  if(isPresidential){
   return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">Escolha a visualização: mapa dos 27 estados ou mapa detalhado dos municípios brasileiros. A cor municipal representa o líder do respectivo estado.</div></div><b>27 estados</b></div><div class="winner-map-legend">'+legend+'</div><div class="presidential-map-switch"><button type="button" class="btn active" data-presidential-map-view="states" aria-pressed="true">🧭 MAPA DOS ESTADOS</button><button type="button" class="btn" data-presidential-map-view="municipalities" aria-pressed="false">🏙️ MAPA DOS MUNICÍPIOS</button></div><div class="winner-map-sub" style="margin:0 0 8px">Use +/− ou a rodinha do mouse para aproximar e afastar. Clique e arraste para navegar; ↺ restaura a visão inicial.</div><div data-presidential-map-pane="states"><div class="winner-map-title" style="font-size:13px;margin:4px 0 7px">MAPA POR ESTADOS</div><div id="winnerGeoMapStates" role="img" aria-label="Mapa do Brasil colorido por estado"></div><div id="winnerGeoStatusStates" class="winner-map-note">Carregando mapa dos estados…</div></div><div data-presidential-map-pane="municipalities" class="hidden"><div class="winner-map-title" style="font-size:13px;margin:4px 0 7px">MAPA POR MUNICÍPIOS</div><div id="winnerGeoMapMunicipalities" role="img" aria-label="Mapa do Brasil dividido por municípios"></div><div id="winnerGeoStatusMunicipalities" class="winner-map-note">Carregando mapa dos municípios…</div></div></section>';
  }
- return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">'+(isState?'Zoom automático no estado selecionado: cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.')+'</div></div><b>'+rows.length+(isState?' municípios':' áreas')+'</b></div><div class="winner-map-legend">'+legend+'</div><div class="winner-map-sub" style="margin:0 0 8px">Use o botão +/− ou a rodinha do mouse para dar zoom. Clique e arraste o mapa para navegar; ↺ restaura a visão inicial.</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
+ return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">'+(isState?'Exibe exclusivamente os municípios do estado escolhido, centralizados no mapa. Cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.')+'</div></div><b>'+rows.length+(isState?' municípios':' áreas')+'</b></div><div class="winner-map-legend">'+legend+'</div><div class="winner-map-sub" style="margin:0 0 8px">Use o botão +/− ou a rodinha do mouse para dar zoom. Clique e arraste o mapa para navegar; ↺ restaura a visão inicial.</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
 }
 let winnerMapTopoPromise=null,winnerMapZonesPromise=null,winnerMapRenderToken=0;
 const WINNER_MAP_TOPO_URL='https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/brasil.topo.json';
@@ -1726,6 +1726,22 @@ function winnerMapBounds(rows){
  viewBox.x+=minX;viewBox.y+=minY;
  return viewBox;
 }
+const WINNER_MAP_IBGE_UF_PREFIX={
+ '11':'RO','12':'AC','13':'AM','14':'RR','15':'PA','16':'AP','17':'TO',
+ '21':'MA','22':'PI','23':'CE','24':'RN','25':'PB','26':'PE','27':'AL','28':'SE','29':'BA',
+ '31':'MG','32':'ES','33':'RJ','35':'SP','41':'PR','42':'SC','43':'RS',
+ '50':'MS','51':'MT','52':'GO','53':'DF'
+};
+function winnerMapFeatureUF(feature){
+ const props=feature?.properties||{};
+ const code=String(props.id||'').padStart(7,'0').slice(0,2);
+ return WINNER_MAP_IBGE_UF_PREFIX[code]||String(props.uf||'').trim().toUpperCase();
+}
+function winnerMapStateFeatures(topology,uf){
+ const selected=String(uf||'').trim().toUpperCase();
+ if(!selected||!Object.values(WINNER_MAP_IBGE_UF_PREFIX).includes(selected))return [];
+ return topology.features.filter(feature=>winnerMapFeatureUF(feature)===selected);
+}
 async function initWinnerGeoMapTarget(elementId,statusId,presidentialView='default',sharedToken=null){
  const el=$(elementId);if(!el)return;
  const status=$(statusId);
@@ -1740,7 +1756,7 @@ async function initWinnerGeoMapTarget(elementId,statusId,presidentialView='defau
    const uf=String(config.geo.uf||'').toUpperCase();
    const byName=new Map(config.units.map((unit,index)=>[normalizeCity(unit.name),index]));
    const byUf=new Map(config.units.map((unit,index)=>[String(unit.uf||'').toUpperCase(),index]));
-   const rows=topology.features.filter(feature=>isPresidential||String(feature.properties?.uf||'').toUpperCase()===uf).map(feature=>{
+   const selectedFeatures=isPresidential?topology.features:winnerMapStateFeatures(topology,uf);\n   const rows=selectedFeatures.map(feature=>{
     const props=feature.properties||{},name=props.n||'Município',stateCode=String(props.uf||'').toUpperCase();
     const index=isPresidential?(byUf.get(stateCode)??null):(byName.get(normalizeCity(name))??null);
     return {d:feature.d,index,name};
@@ -1754,7 +1770,7 @@ async function initWinnerGeoMapTarget(elementId,statusId,presidentialView='defau
    const colored=rows.filter(row=>row.index!=null).length;
    status.textContent=isPresidential
     ?(hideBorders?'Mapa nacional agrupado visualmente por estado: os limites municipais ficam ocultos e cada estado recebe a cor do seu líder.':'Mapa nacional dividido em municípios: cada município recebe a cor do candidato que lidera no respectivo estado. '+rows.length.toLocaleString('pt-BR')+' municípios desenhados.')
-    :'Zoom automático no estado '+(stateNames[uf]||uf)+': '+rows.length.toLocaleString('pt-BR')+' municípios exibidos, '+colored+' vinculados aos resultados da apuração. Malha municipal baseada no IBGE, via Open Apuração Brazil.';
+    :'Somente '+(stateNames[uf]||uf)+' ('+uf+'): '+rows.length.toLocaleString('pt-BR')+' municípios deste estado exibidos; nenhum município de outra UF entra no mapa. '+colored+' municípios vinculados aos resultados. Mapa enquadrado e centralizado automaticamente. Malha do IBGE, via Open Apuração Brazil.';
    return;
   }
   const zones=await winnerMapZones();
