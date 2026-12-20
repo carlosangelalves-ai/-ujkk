@@ -1580,8 +1580,14 @@ let winnerMapTopoPromise=null,winnerMapZonesPromise=null,winnerMapRenderToken=0;
 const WINNER_MAP_TOPO_URL='./brasil.topo.json';
 const WINNER_MAP_ZONES_URL='./zonas.json';
 const WINNER_MAP_TOPO_FALLBACK_URL='https://cdn.jsdelivr.net/gh/bpinheiroms/open-apuracao-brazil@main/public/data/brasil.topo.json';
+const WINNER_MAP_ZONES_FALLBACK_URL='https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/zonas.json';
+const WINNER_MAP_ZONES_CDN_URL='https://cdn.jsdelivr.net/gh/bpinheiroms/open-apuracao-brazil@main/public/data/zonas.json';
 async function winnerMapJson(url){
- const sources=url===WINNER_MAP_TOPO_URL?[url,WINNER_MAP_TOPO_FALLBACK_URL,'https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/brasil.topo.json']:[url];
+ const sources=url===WINNER_MAP_TOPO_URL
+  ?[url,WINNER_MAP_TOPO_FALLBACK_URL,'https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/brasil.topo.json']
+  :url===WINNER_MAP_ZONES_URL
+   ?[url,WINNER_MAP_ZONES_FALLBACK_URL,WINNER_MAP_ZONES_CDN_URL]
+   :[url];
  let lastError=null;
  for(const source of sources){
   try{
@@ -1784,7 +1790,8 @@ async function initWinnerGeoMap(){
   status.innerHTML='Zonas aproximadas a partir dos locais de votação; <b>não são limites oficiais do TSE</b>. Dados geográficos do <a href="https://github.com/bpinheiroms/open-apuracao-brazil" target="_blank" rel="noopener noreferrer">Open Apuração Brazil</a>. Clique em uma zona para destacar o resultado correspondente.';
  }catch(error){
   if(token!==winnerMapRenderToken)return;
-  status.textContent='Não foi possível carregar o mapa agora. Confira a conexão e tente novamente.';
+  console.error('Falha ao montar o mapa eleitoral:',error);
+  status.textContent='Erro ao montar o mapa: '+(error?.message||String(error))+' Confira a conexão e atualize a página.';
  }
 }
 let unitsGeoKind='CAPITAL',unitsGeoLetter='TODAS',unitsGeoUF='';
