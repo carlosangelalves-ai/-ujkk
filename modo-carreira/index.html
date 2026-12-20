@@ -38,6 +38,8 @@ a{color:inherit}.shell{max-width:1240px;margin:auto;padding:22px 22px 46px}
 footer{text-align:center;color:#71839a;font-size:10px;padding:24px 0 0}
 @media(max-width:860px){.hero,.setup-grid,.layout{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.hero-aside{min-height:190px}}
 @media(max-width:560px){.shell{padding:14px 12px 34px}.topbar{align-items:flex-start}.brand strong{font-size:11px}.top-actions .btn{padding:8px;font-size:10px}.hero-copy{padding:22px}.hero-aside,.setup-card{padding:18px}.career-steps{grid-template-columns:repeat(4,1fr)}.metrics{gap:7px}.metric{padding:12px}.metric strong{font-size:21px}.action-grid,.group-grid,.overview-grid,.party-choices{grid-template-columns:1fr}.action-card{min-height:150px}.panel{padding:15px}.dashboard-head{align-items:flex-start}.profile-line h2{font-size:16px}.result-votes{grid-template-columns:1fr 1fr}}
+
+.election-map-panel{margin-top:14px;padding:16px}.map-legend{display:flex;gap:16px;flex-wrap:wrap;margin:10px 0 13px}.map-legend span{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800}.map-legend i{display:inline-block;width:12px;height:12px;border-radius:3px}.career-election-map{position:relative;min-height:260px;background:#f5f8fc;border:1px solid #dbe4ef;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:8px}.career-map-svg{width:100%;height:auto;max-height:570px;display:block}.map-loading{padding:28px;text-align:center;color:#60748d;font-size:12px}.map-note{font-size:10px;color:var(--muted);margin:9px 0 12px}.map-result-heading{font-size:10px;font-weight:900;letter-spacing:1px;margin:12px 0 8px;color:var(--muted)}.map-result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;max-height:330px;overflow:auto}.map-result-card{border:1px solid var(--line);border-radius:10px;padding:9px;display:grid;gap:4px;background:rgba(255,255,255,.03)}.map-result-card b{font-size:11px}.map-result-card span{font-size:10px;font-weight:900}.map-result-card small{font-size:9px;color:var(--muted)}@media(max-width:560px){.election-map-panel{padding:11px}.career-election-map{min-height:190px}}
 </style>
 </head>
 <body>
@@ -54,6 +56,8 @@ footer{text-align:center;color:#71839a;font-size:10px;padding:24px 0 0}
  <div class="setup-card">
   <div class="eyebrow">NOVO COMEÇO</div><h2>Crie sua personagem</h2><p class="sub">Você começa disputando uma vaga de vereador. Nenhum cargo superior fica liberado de início.</p>
   <div class="field"><label for="playerName">NOME DA PERSONAGEM</label><input id="playerName" maxlength="32" placeholder="Digite seu nome"></div>
+  <div class="field"><label for="homeUf">ESTADO DA SUA CARREIRA</label><select id="homeUf"><option value="CE" selected>Ceará</option><option value="AC">Acre</option><option value="AL">Alagoas</option><option value="AP">Amapá</option><option value="AM">Amazonas</option><option value="BA">Bahia</option><option value="DF">Distrito Federal</option><option value="ES">Espírito Santo</option><option value="GO">Goiás</option><option value="MA">Maranhão</option><option value="MT">Mato Grosso</option><option value="MS">Mato Grosso do Sul</option><option value="MG">Minas Gerais</option><option value="PA">Pará</option><option value="PB">Paraíba</option><option value="PR">Paraná</option><option value="PE">Pernambuco</option><option value="PI">Piauí</option><option value="RJ">Rio de Janeiro</option><option value="RN">Rio Grande do Norte</option><option value="RS">Rio Grande do Sul</option><option value="RO">Rondônia</option><option value="RR">Roraima</option><option value="SC">Santa Catarina</option><option value="SP">São Paulo</option><option value="SE">Sergipe</option><option value="TO">Tocantins</option></select></div>
+  <div class="field"><label for="homeCity">MUNICÍPIO DA PRIMEIRA CAMPANHA</label><input id="homeCity" value="Fortaleza" maxlength="60" placeholder="Ex.: Fortaleza"></div>
   <div class="field"><label>PARTIDO INICIAL · 30 LEGENDAS REGISTRADAS NO TSE</label><input id="partySearch" placeholder="Pesquisar partido..."><div class="party-choices" id="partyChoices"></div></div>
   <div class="field"><label>FOTO DO PERFIL (OPCIONAL)</label><div class="avatar-row"><div class="avatar" id="setupAvatar">👤</div><div class="avatar-upload"><input id="photoFile" type="file" accept="image/*"><div>Foto fica salva somente neste navegador.</div></div></div></div>
   <button class="btn primary" style="width:100%;padding:14px;margin-top:9px" id="startBtn">COMEÇAR MINHA CARREIRA →</button>
@@ -155,8 +159,8 @@ function groupById(id){return groups.find(function(g){return g.id===id})}
 function toast(message){var el=document.getElementById('toast');el.textContent=message;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(function(){el.classList.remove('show')},2200)}
 function save(){if(!state)return;try{localStorage.setItem(KEY,JSON.stringify(state));toast('Carreira salva neste navegador.')}catch(e){toast('Não foi possível salvar. A foto pode estar muito grande.')} }
 function log(icon,title,text){state.log.unshift({icon:icon,title:title,text:text,day:90-state.daysLeft});state.log=state.log.slice(0,30)}
-function newState(name,partyId,photo){
- var s={name:name,partyId:partyId,photo:photo||'',officeIndex:-1,targetIndex:0,popular:27,partyPower:19,reputation:35,funds:stages[0].budget,groups:{agro:31,social:34,women:32,conservative:30,youth:29,workers:33},daysLeft:90,round:1,actionsThisRound:0,pollShare:27,pollHistory:[27],lastEvent:'A campanha começou. Organize suas primeiras ações.',actionsDone:0,totalActions:0,elections:0,wins:0,phase:'campaign',electionResult:null,log:[],lastAction:'Sua jornada começou. A primeira disputa é para vereador.',campaignBudget:stages[0].budget};
+function newState(name,partyId,photo,homeUf,homeCity){
+ var s={name:name,partyId:partyId,photo:photo||'',homeUf:homeUf||'CE',homeCity:homeCity||'Fortaleza',officeIndex:-1,targetIndex:0,popular:27,partyPower:19,reputation:35,funds:stages[0].budget,groups:{agro:31,social:34,women:32,conservative:30,youth:29,workers:33},daysLeft:90,round:1,actionsThisRound:0,pollShare:27,pollHistory:[27],lastEvent:'A campanha começou. Organize suas primeiras ações.',actionsDone:0,totalActions:0,elections:0,wins:0,phase:'campaign',electionResult:null,log:[],lastAction:'Sua jornada começou. A primeira disputa é para vereador.',campaignBudget:stages[0].budget};
  var bonus=partyById(partyId).bonus;
  s.popular=clamp(s.popular+(bonus.popular||0),0,100);
  s.partyPower=clamp(s.partyPower+(bonus.party||0),0,100);
@@ -260,9 +264,106 @@ function careerProgressHtml(){
 function careerView(){
  return '<div class="layout"><div class="panel"><div class="panel-head"><div><h3>Escada da carreira</h3><small>Não é possível pular etapas</small></div><span class="pill">'+(state.officeIndex+1)+' / 7</span></div>'+careerProgressHtml()+'</div><div class="panel"><h3>Requisitos do próximo cargo</h3><p class="sub">Para avançar, você precisa vencer a eleição da etapa atual e atingir os indicadores mínimos da etapa seguinte.</p>'+(state.targetIndex<stages.length-1?'<div class="highlight"><small>PRÓXIMA ETAPA</small><strong>'+stages[state.targetIndex+1].name+'</strong><p>'+reqText(stages[state.targetIndex+1].req)+'</p></div>':'<div class="highlight"><small>ÚLTIMA ETAPA</small><strong>Presidência</strong><p>Conquiste a última eleição para concluir a carreira.</p></div>')+'<div class="callout">Seu cargo atual é <b>'+heldOffice()+'</b>. Sua próxima disputa é <b>'+currentStage().name+'</b>.</div></div></div>';
 }
+
+const MAP_STATES_URL='../mapa-brasil-estados.svg',MAP_TOPO_URL='../brasil.topo.json',MAP_ZONES_URL='../zonas.json';
+let careerTopoCache=null,careerZonesCache=null,careerStatesSvg=null;
+const careerStateNames={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
+function careerNormalize(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+async function careerLoadJson(url){const r=await fetch(url);if(!r.ok)throw new Error('HTTP '+r.status+' ao carregar '+url);return r.json()}
+async function careerGetTopo(){if(!careerTopoCache)careerTopoCache=careerLoadJson(MAP_TOPO_URL);return careerTopoCache}
+async function careerGetZones(){if(!careerZonesCache)careerZonesCache=careerLoadJson(MAP_ZONES_URL);return careerZonesCache}
+async function careerGetStateSvg(){if(!careerStatesSvg){careerStatesSvg=fetch(MAP_STATES_URL).then(r=>{if(!r.ok)throw new Error('Mapa estadual não encontrado');return r.text()})}return careerStatesSvg}
+function careerDecodeTopo(topology){
+ const tr=topology.transform,arcs=topology.arcs.map(arc=>{let x=0,y=0;return arc.map(p=>{x+=p[0];y+=p[1];return [(x*tr.scale[0]+tr.translate[0])/1000,-(y*tr.scale[1]+tr.translate[1])/1000]})});
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ arcs.forEach(a=>a.forEach(p=>{minX=Math.min(minX,p[0]);minY=Math.min(minY,p[1]);maxX=Math.max(maxX,p[0]);maxY=Math.max(maxY,p[1])}));
+ const ox=minX,oy=minY;
+ function ringPath(ring){let points=[];ring.forEach((id,i)=>{let a=id<0?arcs[~id].slice().reverse():arcs[id];points.push(...a.slice(i?1:0))});return points.length?'M'+points.map(p=>(p[0]-ox).toFixed(2)+' '+(p[1]-oy).toFixed(2)).join('L')+'Z':''}
+ const features=topology.objects.municipios.geometries.map(g=>{const polys=g.type==='Polygon'?[g.arcs]:g.arcs;return {properties:g.properties,d:polys.map(poly=>poly.map(ringPath).join('')).join('')}});
+ return {features,ox,oy};
+}
+function careerPathFromZone(rings,originX,originY){let d='';(rings||[]).forEach(ring=>{let x=0,y=0,pts=[];for(let i=0;i<ring.length;i+=2){x+=ring[i];y+=ring[i+1];pts.push([(x/1000)-originX,(-y/1000)-originY])}if(pts.length)d+='M'+pts.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L')+'Z'});return d}
+function careerMapFill(result){return result.winner===0?result.playerColor:result.opponentColor}
+function careerMakeSvg(rows,viewBox,label){
+ const paths=rows.map(row=>'<path d="'+row.d+'" fill="'+careerMapFill(row.result)+'" stroke="#fff" stroke-width="1.3" vector-effect="non-scaling-stroke"><title>'+row.name+' · '+row.result.winnerName+' · '+row.result.share.toFixed(1).replace('.',',')+'%</title></path>').join('');
+ return '<svg class="career-map-svg" viewBox="'+viewBox.join(' ')+'" role="img" aria-label="'+label+'">'+paths+'</svg>';
+}
+async function initCareerElectionMap(){
+ const el=document.getElementById('careerElectionMap');if(!el||!state||!state.electionResult)return;
+ const r=state.electionResult;
+ try{
+  let rows=[],scope=r.mapScope,viewBox,label,note='';
+  if(scope==='states'){
+   const source=await careerGetStateSvg(),doc=new DOMParser().parseFromString(source,'image/svg+xml'),svg=doc.documentElement;
+   const byUf=new Map(r.mapResults.map(x=>[x.code,x]));
+   const paths=[...svg.querySelectorAll('path[data-uf]')];
+   paths.forEach(p=>{const code=p.getAttribute('data-uf'),result=byUf.get(code);p.setAttribute('fill',result?careerMapFill(result):'#cbd5e1');p.setAttribute('stroke','#fff');p.setAttribute('stroke-width','2.6');p.setAttribute('vector-effect','non-scaling-stroke');if(result){const t=doc.createElementNS('http://www.w3.org/2000/svg','title');t.textContent=(careerStateNames[code]||code)+' · '+result.winnerName+' · '+result.share.toFixed(1).replace('.',',')+'%';p.appendChild(t)}});
+   svg.setAttribute('class','career-map-svg');svg.setAttribute('preserveAspectRatio','xMidYMid meet');el.innerHTML=new XMLSerializer().serializeToString(svg);
+   note='Mapa nacional: 27 unidades da Federação. Cada estado recebe a cor do candidato que liderou no resultado simulado.';
+   renderCareerMapTable(r.mapResults);
+   document.getElementById('careerMapNote').textContent=note;
+   return;
+  }
+  const topo=await careerGetTopo(),decoded=careerDecodeTopo(topo);
+  if(scope==='municipalities'){
+   const byName=new Map(r.mapResults.map(x=>[careerNormalize(x.name),x]));
+   rows=decoded.features.filter(f=>String(f.properties.uf).toUpperCase()===r.uf).map(f=>({d:f.d,name:f.properties.n,result:byName.get(careerNormalize(f.properties.n))})).filter(x=>x.result);
+   note='Mapa municipal de '+(careerStateNames[r.uf]||r.uf)+': municípios coloridos conforme a liderança local na simulação.';
+  }else{
+   const municipality=decoded.features.find(f=>String(f.properties.uf).toUpperCase()===r.uf&&careerNormalize(f.properties.n)===careerNormalize(r.city));
+   if(!municipality)throw new Error('Município não localizado na malha geográfica.');
+   const zones=await careerGetZones(),source=zones.m[String(municipality.properties.id)];
+   if(!source||!source.a)throw new Error('Ainda não há desenho de zonas disponível para '+r.city+'. Os resultados detalhados continuam listados abaixo.');
+   const byCode=new Map(r.mapResults.map(x=>[String(x.code),x]));
+   rows=source.a.map((rings,i)=>({d:careerPathFromZone(rings,decoded.ox,decoded.oy),name:'Zona Eleitoral '+source.z[i],result:byCode.get(String(source.z[i]))})).filter(x=>x.d&&x.result);
+   note='Mapa de zonas de '+r.city+'. Os polígonos são aproximações geográficas construídas a partir dos locais de votação, não limites oficiais das zonas eleitorais.';
+  }
+  if(!rows.length)throw new Error('Não foi possível relacionar os resultados à malha do mapa.');
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  rows.forEach(row=>{const n=row.d.match(/-?[0-9]+(?:\.[0-9]+)?/g)||[];for(let i=0;i<n.length;i+=2){let x=+n[i],y=+n[i+1];minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y)}});
+  let pad=Math.max(maxX-minX,maxY-minY)*.025;viewBox=[minX-pad,minY-pad,maxX-minX+pad*2,maxY-minY+pad*2];
+  el.innerHTML=careerMakeSvg(rows,viewBox,'Mapa da apuração de '+(scope==='zones'?r.city:(careerStateNames[r.uf]||r.uf)));
+  renderCareerMapTable(r.mapResults);
+  document.getElementById('careerMapNote').textContent=note;
+ }catch(err){
+  el.innerHTML='<div class="map-loading">Não foi possível desenhar o mapa: '+String(err.message||err)+'</div>';
+  document.getElementById('careerMapNote').textContent='Os resultados territoriais continuam disponíveis na lista. Confira sua conexão e tente abrir novamente.';
+  renderCareerMapTable(r.mapResults||[]);
+ }
+}
+function renderCareerMapTable(results){
+ const host=document.getElementById('careerMapTable');if(!host)return;
+ host.innerHTML='<div class="map-result-heading">RESULTADO POR TERRITÓRIO</div><div class="map-result-grid">'+results.slice().sort((a,b)=>b.playerVotes+b.opponentVotes-(a.playerVotes+a.opponentVotes)).map(x=>'<div class="map-result-card"><b>'+x.name+'</b><span style="color:'+(x.winner===0?x.playerColor:x.opponentColor)+'">'+x.winnerName+'</span><small>'+x.share.toFixed(1).replace('.',',')+'% · '+num(x.playerVotes)+' votos seus</small></div>').join('')+'</div>';
+}
+async function createCareerMapResults(scope,share,total,uf,city,playerName,playerColor,opponentName,opponentColor){
+ let units=[];
+ if(scope==='states'){
+  const codes=Object.keys(careerStateNames);units=codes.map(code=>({code,name:careerStateNames[code],weight:1}));
+ }else{
+  const topo=await careerGetTopo(),features=topo.objects.municipios.geometries;
+  if(scope==='municipalities'){
+   units=features.filter(g=>String(g.properties.uf).toUpperCase()===uf).map(g=>({code:g.properties.id,name:g.properties.n,weight:Math.max(1,Number(g.properties.p)||10000)}));
+  }else{
+   const m=features.find(g=>String(g.properties.uf).toUpperCase()===uf&&careerNormalize(g.properties.n)===careerNormalize(city));
+   const z=await careerGetZones(),data=m&&z.m[String(m.properties.id)];
+   if(!data||!data.z)throw new Error('Não encontrei zonas com dados para '+city+'. Escolha uma cidade com zonas disponíveis.');
+   units=data.z.map((code,i)=>({code:String(code),name:'Zona Eleitoral '+code,weight:Math.max(1,Number(data.el[i])||10000)}));
+  }
+ }
+ const weightTotal=units.reduce((s,u)=>s+u.weight,0)||units.length;
+ let playerTotal=0,oppTotal=0;
+ const results=units.map((u,i)=>{
+  const electorate=Math.max(500,Math.round(total*u.weight/weightTotal));
+  const localShare=clamp(share+(Math.sin((i+1)*12.9898)*8)+(Math.cos((i+3)*7.233)*4),3,97);
+  const pv=Math.round(electorate*localShare/100),ov=electorate-pv,winner=pv>=ov?0:1;
+  playerTotal+=pv;oppTotal+=ov;
+  return {code:String(u.code),name:u.name,playerVotes:pv,opponentVotes:ov,winner,winnerName:winner===0?playerName:opponentName,share:localShare,playerColor,opponentColor};
+ });
+ return {scope,uf,city,results,playerTotal,oppTotal};
+}
 function resultPanel(){
  var r=state.electionResult;if(!r)return '';
- return '<div class="result-box"><div class="eyebrow">APURAÇÃO CONCLUÍDA · '+r.office.toUpperCase()+'</div><h3>'+(r.won?'Você conquistou a eleição!':'Desta vez, a vaga ficou com outro candidato.')+'</h3><div class="result-score">'+r.share.toFixed(1).replace('.',',')+'%</div><p>Participação de votos da sua personagem no resultado simulado. '+(r.won?'A vitória registra mais uma etapa na carreira.':'A campanha termina aqui, mas a carreira pode continuar em uma nova disputa.')+'</p><div class="result-votes"><div><b>'+num(r.playerVotes)+'</b><small>VOTOS DA SUA PERSONAGEM</small></div><div><b>'+num(r.opponentVotes)+'</b><small>VOTOS DOS OUTROS CANDIDATOS</small></div></div><div class="callout">'+r.note+'</div><button class="btn primary" style="margin-top:15px;width:100%" id="continueBtn">'+(r.won?'CONTINUAR A CARREIRA →':'PREPARAR NOVA TENTATIVA →')+'</button></div>';
+ return '<div class="result-box"><div class="eyebrow">APURAÇÃO CONCLUÍDA · '+r.office.toUpperCase()+'</div><h3>'+(r.won?'Você conquistou a eleição!':'Desta vez, a vaga ficou com outro candidato.')+'</h3><div class="result-score">'+r.share.toFixed(1).replace('.',',')+'%</div><p>Participação de votos da sua personagem no resultado simulado. '+(r.won?'A vitória registra mais uma etapa na carreira.':'A campanha termina aqui, mas a carreira pode continuar em uma nova disputa.')+'</p><div class="result-votes"><div><b>'+num(r.playerVotes)+'</b><small>VOTOS DA SUA PERSONAGEM</small></div><div><b>'+num(r.opponentVotes)+'</b><small>VOTOS DOS OUTROS CANDIDATOS</small></div></div><div class="callout">'+r.note+'</div><button class="btn primary" style="margin-top:15px;width:100%" id="continueBtn">'+(r.won?'CONTINUAR A CARREIRA →':'PREPARAR NOVA TENTATIVA →')+'</button></div><section class="panel election-map-panel"><div class="panel-head"><div><h3>🗺️ Mapa da apuração</h3><small>Territórios coloridos pelo candidato que venceu em cada área</small></div><span class="pill">RESULTADO TERRITORIAL</span></div><div class="map-legend"><span><i style="background:'+r.playerColor+'"></i>'+r.playerName+'</span><span><i style="background:'+r.opponentColor+'"></i>'+r.opponentName+'</span></div><div id="careerElectionMap" class="career-election-map"><div class="map-loading">Preparando o mapa da apuração…</div></div><p id="careerMapNote" class="map-note">Mapa baseado nos arquivos geográficos do nosso simulador anterior. Resultado fictício do jogo.</p><div id="careerMapTable" class="map-result-list"></div></section>';
 }
 function completePanel(){
  return '<div class="result-box"><div class="eyebrow">JORNADA CONCLUÍDA</div><h3>Você chegou à Presidência da República!</h3><div class="result-score">★</div><p>Você percorreu todas as etapas da carreira fictícia. Seu legado é formado pelas decisões, projetos e relações construídas ao longo da jornada.</p><button class="btn primary" id="restartJourneyBtn">COMEÇAR OUTRA CARREIRA</button></div>';
@@ -273,10 +374,10 @@ function renderView(){
  else if(tab==='people')el.innerHTML=peopleView();
  else if(tab==='party')el.innerHTML=partyView();
   else if(tab==='politicians')el.innerHTML=politiciansView();
-  else if(tab==='politicians')el.innerHTML=politiciansView();
  else if(tab==='career')el.innerHTML=careerView();
  else el.innerHTML=overviewView();
  bindViewButtons();
+ if(state&&state.phase==='result'&&state.electionResult&&state.electionResult.mapScope)initCareerElectionMap();
 }
 function bindViewButtons(){
  document.querySelectorAll('[data-action]').forEach(function(b){b.addEventListener('click',function(){doAction(b.dataset.action)})});
@@ -337,34 +438,34 @@ function skipDay(){
  saveSilent();renderDashboard();tab='campaign';document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active',b.dataset.tab==='campaign')});renderView();
 }
 function saveSilent(){if(!state)return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
-function conductElection(){
+async function conductElection(){
  if(state.phase!=='campaign'||state.daysLeft>0)return;
  var score=candidateScore(),opponent=clamp(34+state.targetIndex*4+Math.random()*9,0,95);
  var won=score>=opponent,share=clamp(50+(score-opponent)*1.15,7,93),total=120000+state.targetIndex*85000;
  var playerVotes=Math.round(total*share/100),opponentVotes=total-playerVotes;
+ var playerName=state.name,playerColor=partyById(state.partyId).color,opponentName='Candidatura adversária',opponentColor='#d65b69';
+ var mapScope=state.targetIndex===6?'states':state.targetIndex<=1?'zones':'municipalities';
+ var territorial={scope:mapScope,uf:state.homeUf||'CE',city:state.homeCity||'Fortaleza',results:[]};
+ try{
+  var mapData=await createCareerMapResults(mapScope,share,total,territorial.uf,territorial.city,playerName,playerColor,opponentName,opponentColor);
+  territorial=mapData;
+  playerVotes=mapData.playerTotal;opponentVotes=mapData.oppTotal;total=playerVotes+opponentVotes;share=total?playerVotes/total*100:share;won=playerVotes>opponentVotes;
+ }catch(mapError){territorial.error=mapError.message;territorial.scope=mapScope;}
  state.elections++;
  if(won){
   state.wins++;state.officeIndex=Math.max(state.officeIndex,state.targetIndex);
   state.popular=clamp(state.popular+3,0,100);state.partyPower=clamp(state.partyPower+3,0,100);state.reputation=clamp(state.reputation+5,0,100);
   var next=state.officeIndex+1;
-  if(next<stages.length&&reqMet(next)){
-   state.nextTarget=next;
-   var note='Próxima etapa liberada: '+stages[next].name+'. Os requisitos de força popular, partidária e reputação foram alcançados.';
-  }else if(next<stages.length){
-   state.nextTarget=state.officeIndex;
-   var req=stages[next].req;
-   var note='Você conquistou '+stages[state.officeIndex].name+'. Para liberar '+stages[next].name+', alcance: '+reqText(req)+'. Por enquanto, você poderá disputar novamente o cargo atual.';
-  }else{
-   state.nextTarget=state.targetIndex;state.phase='complete';
-   var note='Você concluiu todas as etapas da carreira.';
-  }
-  state.electionResult={won:true,office:stages[state.targetIndex].name,share:share,playerVotes:playerVotes,opponentVotes:opponentVotes,note:note};
+  if(next<stages.length&&reqMet(next)){state.nextTarget=next;var note='Próxima etapa liberada: '+stages[next].name+'. Os requisitos de força popular, partidária e reputação foram alcançados.';}
+  else if(next<stages.length){state.nextTarget=state.officeIndex;var req=stages[next].req;var note='Você conquistou '+stages[state.officeIndex].name+'. Para liberar '+stages[next].name+', alcance: '+reqText(req)+'. Por enquanto, você poderá disputar novamente o cargo atual.';}
+  else{state.nextTarget=state.targetIndex;state.phase='complete';var note='Você concluiu todas as etapas da carreira.';}
+  state.electionResult={won:true,office:stages[state.targetIndex].name,share:share,playerVotes:playerVotes,opponentVotes:opponentVotes,note:note,playerName:playerName,opponentName:opponentName,playerColor:playerColor,opponentColor:opponentColor,mapScope:mapScope,uf:territorial.uf,city:territorial.city,mapResults:territorial.results||[],mapError:territorial.error||''};
   log('🏆','Vitória eleitoral','Você conquistou o cargo de '+stages[state.officeIndex].name+'.');
  }else{
   state.popular=clamp(state.popular-2.5,0,100);state.partyPower=clamp(state.partyPower-1.5,0,100);state.reputation=clamp(state.reputation-1.5,0,100);state.funds=Math.round(state.funds*.9);
   state.nextTarget=state.targetIndex;
   var note='A disputa não foi vencida. Você mantém a trajetória, reorganiza a verba restante e poderá tentar novamente após uma nova campanha de 90 dias.';
-  state.electionResult={won:false,office:stages[state.targetIndex].name,share:share,playerVotes:playerVotes,opponentVotes:opponentVotes,note:note};
+  state.electionResult={won:false,office:stages[state.targetIndex].name,share:share,playerVotes:playerVotes,opponentVotes:opponentVotes,note:note,playerName:playerName,opponentName:opponentName,playerColor:playerColor,opponentColor:opponentColor,mapScope:mapScope,uf:territorial.uf,city:territorial.city,mapResults:territorial.results||[],mapError:territorial.error||''};
   log('🗳️','Resultado eleitoral','A eleição terminou sem vitória. Sua carreira continua.');
  }
  if(state.phase!=='complete')state.phase='result';
@@ -398,7 +499,7 @@ function fileToData(file,callback){
 function startGame(){
  var name=document.getElementById('playerName').value.trim();
  if(!name){toast('Digite o nome da personagem.');return}
- state=newState(name,selectedParty,pendingPhoto);tab='overview';log('🚩','Carreira iniciada','Você se filiou ao '+partyById(selectedParty).name+'. A primeira disputa é para vereador.');
+ state=newState(name,selectedParty,pendingPhoto,document.getElementById('homeUf').value,document.getElementById('homeCity').value.trim()||'Fortaleza');tab='overview';log('🚩','Carreira iniciada','Você se filiou ao '+partyById(selectedParty).name+'. A primeira disputa é para vereador.');
  saveSilent();renderDashboard();toast('Sua jornada começou!');
 }
 function downloadSave(){
@@ -408,7 +509,7 @@ function downloadSave(){
 }
 function loadSaved(){
  try{var raw=localStorage.getItem(KEY);if(!raw)return false;var s=JSON.parse(raw);if(!s||!s.name||!s.groups||!s.phase)return false;
-   if(!s.partyId||!parties.some(function(p){return p.id===s.partyId}))s.partyId='MDB';
+   if(!s.partyId||!parties.some(function(p){return p.id===s.partyId}))s.partyId='MDB';if(!s.homeUf)s.homeUf='CE';if(!s.homeCity)s.homeCity='Fortaleza';
    if(s.round==null)s.round=Math.min(30,Math.floor((90-(s.daysLeft||90))/3)+1);if(s.actionsThisRound==null)s.actionsThisRound=(90-(s.daysLeft||90))%3;if(s.pollShare==null)s.pollShare=27;if(!s.pollHistory)s.pollHistory=[s.pollShare];
   if(!stages[s.targetIndex]||!['campaign','result','complete'].includes(s.phase))return false;state=s;return true;
  }catch(e){return false}
