@@ -452,14 +452,18 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <style>
-#winnerGeoMap{height:520px;width:100%;border-radius:14px;background:#e8eef4;border:1px solid #d5e0eb;z-index:1}
+#winnerGeoMap{height:520px;width:100%;position:relative;overflow:hidden;border-radius:14px;background:#e8eef4;border:1px solid #d5e0eb;z-index:1}
+#winnerGeoMap .winner-map-svg{display:block;width:100%;height:100%;touch-action:pan-y}
+#winnerGeoMap .winner-map-shape{stroke:#fff;stroke-width:.65;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;transition:filter .12s}
+#winnerGeoMap .winner-map-shape:hover{stroke:#172638;stroke-width:1.6;filter:brightness(.92)}
+#winnerGeoMap .winner-map-tools{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:5px}
+#winnerGeoMap .winner-map-tools button{width:32px;height:32px;border:1px solid #c7d2df;border-radius:8px;background:#fff;color:#172638;font-size:20px;font-weight:800;cursor:pointer;box-shadow:0 2px 7px #17263822}
 .winner-map-panel{background:var(--card,#fff);border:1px solid var(--line,#ddd);border-radius:18px;padding:14px;margin-bottom:14px}
 .winner-map-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
-.winner-map-title{font-weight:900;font-size:16px}.winner-map-sub,.winner-map-note{font-size:11px;opacity:.72;margin-top:4px}
+.winner-map-title{font-weight:900;font-size:16px}.winner-map-sub,.winner-map-note{font-size:11px;opacity:.78;margin-top:4px;line-height:1.5}
 .winner-map-legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .winner-map-legend-item{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:750}
 .winner-map-swatch{width:12px;height:12px;border-radius:3px;display:inline-block}
-.winner-map-popup{font:13px system-ui;color:#172638}
 @media(max-width:600px){#winnerGeoMap{height:390px}}
 </style>
 </head>
@@ -1553,48 +1557,161 @@ function renderWinnerMap(){
  const legend=ids.map(id=>'<span class="winner-map-legend-item"><i class="winner-map-swatch" style="background:'+candidateColor(id)+'"></i>'+esc(config.candidates[id])+' · '+(winners[id]||0)+' áreas</span>').join('');
  return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">Limites municipais reais. A cor indica quem está vencendo em cada município.</div></div><b>'+rows.length+' áreas</b></div><div class="winner-map-legend">'+legend+'</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
 }
-let winnerLeafletMap=null,winnerGeoLayer=null;
-async function initWinnerGeoMap(){
- const el=$('winnerGeoMap');if(!el||!window.L)return;
- if(winnerLeafletMap){winnerLeafletMap.remove();winnerLeafletMap=null}
- winnerLeafletMap=L.map(el,{zoomControl:true,scrollWheelZoom:false}).setView([-14.2,-51.9],4);
- L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{attribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a> · © <a href="https://carto.com/attribution/" target="_blank" rel="noopener noreferrer">CARTO</a>',maxZoom:18}).addTo(winnerLeafletMap);
- const status=$('winnerGeoStatus');
- const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city';
- if(!isState&&!isCity){status.textContent='Selecione um estado para visualizar o mapa dividido por municípios.';return}
- if(isCity){
-  status.textContent='O mapa da cidade pode ser exibido, mas os limites oficiais entre zonas eleitorais não estão disponíveis na malha municipal. Não vou inventar divisões. A visualização por municípios funciona com limites geográficos reais.';
-  return;
+let winnerMapTopoPromise=null,winnerMapZonesPromise=null,winnerMapRenderToken=0;
+const WINNER_MAP_TOPO_URL='https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/brasil.topo.json';
+const WINNER_MAP_ZONES_URL='https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/zonas.json';
+async function winnerMapJson(url){
+ const response=await fetch(url,{cache:'force-cache'});
+ if(!response.ok)throw new Error('Falha ao carregar a geometria (HTTP '+response.status+').');
+ return response.json();
+}
+function winnerMapTopology(){
+ if(!winnerMapTopoPromise)winnerMapTopoPromise=winnerMapJson(WINNER_MAP_TOPO_URL).then(decodeWinnerMapTopology).catch(error=>{winnerMapTopoPromise=null;throw error});
+ return winnerMapTopoPromise;
+}
+function winnerMapZones(){
+ if(!winnerMapZonesPromise)winnerMapZonesPromise=winnerMapJson(WINNER_MAP_ZONES_URL).catch(error=>{winnerMapZonesPromise=null;throw error});
+ return winnerMapZonesPromise;
+}
+function decodeWinnerMapTopology(topology){
+ const transform=topology.transform,scale=transform.scale,translate=transform.translate;
+ let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+ const arcs=topology.arcs.map(arc=>{
+  let x=0,y=0;
+  return arc.map(pair=>{
+   x+=pair[0];y+=pair[1];
+   const point=[(x*scale[0]+translate[0])/1000,-(y*scale[1]+translate[1])/1000];
+   minX=Math.min(minX,point[0]);minY=Math.min(minY,point[1]);
+   maxX=Math.max(maxX,point[0]);maxY=Math.max(maxY,point[1]);
+   return point;
+  });
+ });
+ const originX=minX,originY=minY;
+ const shifted=arcs.map(arc=>arc.map(point=>[point[0]-originX,point[1]-originY]));
+ function ringPath(ring){
+  const points=[];
+  ring.forEach((arcId,index)=>{
+   const id=arcId<0?~arcId:arcId;
+   const arc=arcId<0?shifted[id].slice().reverse():shifted[id];
+   points.push(...arc.slice(index?1:0));
+  });
+  if(!points.length)return '';
+  return 'M'+points.map(point=>point[0].toFixed(2)+' '+point[1].toFixed(2)).join('L')+'Z';
  }
- const uf=String(config.geo.uf||'').toLowerCase();
+ const features=topology.objects.municipios.geometries.map(geometry=>{
+  const polygons=geometry.type==='Polygon'?[geometry.arcs]:geometry.arcs;
+  const d=polygons.map(polygon=>polygon.map(ringPath).filter(Boolean).join('')).join('');
+  return {d,properties:geometry.properties};
+ });
+ return {features,originX,originY,width:maxX-minX,height:maxY-minY};
+}
+function winnerMapViewBox(width,height){
+ const padding=Math.max(width,height)*.018;
+ return {x:-padding,y:-padding,w:width+padding*2,h:height+padding*2};
+}
+function winnerMapShapeInfo(index,ids){
+ if(index==null||index<0)return {color:'#cbd5e1',description:'Sem resultado configurado'};
+ const values=unitTotals(index),valid=values.reduce((sum,value)=>sum+value,0);
+ const rank=sortedCandidates(values,ids),leader=valid>0?rank[0]:null;
+ if(!leader)return {color:'#cbd5e1',description:'Sem votos apurados'};
+ return {color:candidateColor(leader.id),description:'Liderando: '+config.candidates[leader.id]+' · '+percentage(leader.v,valid)};
+}
+function winnerMapSvg(pathRows,viewBox,label){
+ const vb=[viewBox.x,viewBox.y,viewBox.w,viewBox.h].join(' ');
+ const paths=pathRows.map(row=>{
+  const info=winnerMapShapeInfo(row.index,activeCandidateIds());
+  const title=esc(row.name+' — '+info.description);
+  const index=row.index==null?'':' data-map-unit="'+row.index+'" tabindex="0" role="button"';
+  return '<path class="winner-map-shape" d="'+row.d+'" fill="'+info.color+'" fill-rule="evenodd"'+index+' aria-label="'+title+'"><title>'+title+'</title></path>';
+ }).join('');
+ return '<svg class="winner-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet" role="group" aria-label="'+esc(label)+'">'+paths+'</svg>';
+}
+function attachWinnerMapInteractions(el){
+ el.querySelectorAll('[data-map-unit]').forEach(path=>{
+  const go=()=>{
+   const target=$('map-unit-'+path.dataset.mapUnit);
+   if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.animate([{outline:'3px solid #4d9ee9'},{outline:'3px solid transparent'}],{duration:1100});}
+  };
+  path.addEventListener('click',go);
+  path.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();go();}});
+ });
+ const svg=el.querySelector('svg'),initial=svg?.getAttribute('viewBox');
+ el.querySelectorAll('[data-map-zoom]').forEach(button=>button.addEventListener('click',()=>{
+  if(!svg||!initial)return;
+  const current=(svg.getAttribute('viewBox')||initial).split(/\s+/).map(Number);
+  const factor=button.dataset.mapZoom==='in'?.78:1.28;
+  const width=current[2]*factor,height=current[3]*factor;
+  svg.setAttribute('viewBox',(current[0]+(current[2]-width)/2)+' '+(current[1]+(current[3]-height)/2)+' '+width+' '+height);
+ }));
+}
+async function initWinnerGeoMap(){
+ const el=$('winnerGeoMap');if(!el)return;
+ const token=++winnerMapRenderToken,status=$('winnerGeoStatus');
+ const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city';
+ if(!isState&&!isCity){status.textContent='Escolha um estado ou município nas configurações para abrir o mapa geográfico.';return;}
  try{
-  const response=await fetch('https://cdn.jsdelivr.net/gh/henriquemalvar/br-geojson@main/dist/municipios/'+uf+'.geojson');
-  if(!response.ok)throw new Error('Não foi possível baixar os limites municipais');
-  const geo=await response.json();
-  const norm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
-  const byName=new Map(config.units.map((u,i)=>[norm(u.name),{...u,index:i,vals:unitTotals(i)}]));
-  const ids=activeCandidateIds();
-  winnerGeoLayer=L.geoJSON(geo,{style:feature=>{
-   const name=feature.properties?.nome||feature.properties?.name||feature.properties?.NM_MUN||'';
-   const item=byName.get(norm(name));
-   const rank=item?sortedCandidates(item.vals,ids):[];
-   const valid=item?item.vals.reduce((a,b)=>a+b,0):0;
-   const color=item&&valid>0&&rank[0]?candidateColor(rank[0].id):'#dce5ed';
-   return {color:'#ffffff',weight:1,opacity:1,fillColor:color,fillOpacity:.82};
-  },onEachFeature:(feature,layer)=>{
-   const name=feature.properties?.nome||feature.properties?.name||feature.properties?.NM_MUN||'Município';
-   const item=byName.get(norm(name));
-   if(!item){layer.bindPopup('<div class="winner-map-popup"><b>'+esc(name)+'</b><br>Sem correspondência nos locais configurados.</div>');return}
-   const rank=sortedCandidates(item.vals,ids),valid=item.vals.reduce((a,b)=>a+b,0),leader=valid>0?rank[0]:null;
-   const winner=leader?esc(config.candidates[leader.id]):'Sem votos apurados';
-   const share=leader?percentage(leader.v,valid):'—';
-   layer.bindPopup('<div class="winner-map-popup"><b>'+esc(name)+'</b><br>Liderando: '+winner+'<br>Percentual: '+share+'</div>');
-   layer.on('click',()=>{const target=$('map-unit-'+item.index);if(target)target.scrollIntoView({behavior:'smooth',block:'center'})});
-  }}).addTo(winnerLeafletMap);
-  const bounds=winnerGeoLayer.getBounds();if(bounds.isValid())winnerLeafletMap.fitBounds(bounds,{padding:[12,12]});
-  status.innerHTML='Clique em um município para ver quem está vencendo e o percentual.<br>Limites municipais: <a href="https://github.com/henriquemalvar/br-geojson" target="_blank" rel="noopener noreferrer">br-geojson</a>, derivados de dados do IBGE; licença declarada pelo projeto: <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener noreferrer">CC0 1.0</a>.';
- }catch(err){status.textContent='Não foi possível carregar a malha geográfica agora. Confira sua conexão e tente atualizar.'}
- setTimeout(()=>winnerLeafletMap&&winnerLeafletMap.invalidateSize(),100);
+  status.textContent='Preparando os limites geográficos…';
+  const topology=await winnerMapTopology();
+  if(token!==winnerMapRenderToken||!$('winnerGeoMap'))return;
+  if(isState){
+   const uf=String(config.geo.uf||'').toUpperCase();
+   const ids=activeCandidateIds();
+   const byName=new Map(config.units.map((unit,index)=>[normalizeCity(unit.name),index]));
+   const rows=topology.features.map(feature=>{
+    const props=feature.properties||{},name=props.n||'Município';
+    const index=String(props.uf||'').toUpperCase()===uf?(byName.get(normalizeCity(name))??null):null;
+    return {d:feature.d,index,name};
+   });
+   const viewBox=winnerMapViewBox(topology.width,topology.height);
+   el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button></div>'+winnerMapSvg(rows,viewBox,'Mapa dos 5.570 municípios do Brasil');
+   attachWinnerMapInteractions(el);
+   const colored=rows.filter(row=>row.index!=null).length;
+   status.textContent='Mapa nacional com '+rows.length.toLocaleString('pt-BR')+' municípios. '+colored+' município(s) do estado selecionado recebem as cores dos candidatos; os demais ficam neutros. Malha municipal baseada em dados do IBGE, via Open Apuração Brazil.';
+   return;
+  }
+  const zones=await winnerMapZones();
+  if(token!==winnerMapRenderToken||!$('winnerGeoMap'))return;
+  const uf=String(config.geo.uf||'').toUpperCase(),city=String(config.geo.city||'');
+  const municipality=topology.features.find(feature=>String(feature.properties?.uf||'').toUpperCase()===uf&&normalizeCity(feature.properties?.n)===normalizeCity(city));
+  if(!municipality){status.textContent='Não encontrei o código geográfico deste município na malha.';return;}
+  const source=zones.m[String(municipality.properties.id)];
+  if(!source||!Array.isArray(source.a)||!source.a.length){
+   status.textContent='O mapa de zonas deste município ainda não está disponível na base visual. Os resultados por zona continuam disponíveis na lista abaixo.';
+   return;
+  }
+  const unitByCode=new Map();
+  config.units.forEach((unit,index)=>{
+   const match=String(unit.name||'').match(/[0-9]+/);
+   if(match)unitByCode.set(Number(match[0]),index);
+  });
+  const rows=source.a.map((rings,index)=>{
+   let d='';
+   for(const ring of rings||[]){
+    let x=0,y=0,points=[];
+    for(let i=0;i<ring.length;i+=2){
+     x+=ring[i];y+=ring[i+1];
+     points.push([(x/1000)-topology.originX,(-y/1000)-topology.originY]);
+    }
+    if(points.length)d+='M'+points.map(point=>point[0].toFixed(2)+' '+point[1].toFixed(2)).join('L')+'Z';
+   }
+   const number=Number(source.z[index]);
+   return {d,index:unitByCode.has(number)?unitByCode.get(number):null,name:'Zona Eleitoral '+number};
+  }).filter(row=>row.d);
+  if(!rows.length){status.textContent='A base não possui polígonos desenhados para as zonas deste município.';return;}
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  rows.forEach(row=>{
+   const values=row.d.match(/-?[0-9]+(?:\.[0-9]+)?/g)||[];
+   for(let i=0;i<values.length;i+=2){const x=Number(values[i]),y=Number(values[i+1]);minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+  });
+  const viewBox=winnerMapViewBox(maxX-minX,maxY-minY);
+  viewBox.x+=minX;viewBox.y+=minY;
+  el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button></div>'+winnerMapSvg(rows,viewBox,'Mapa aproximado das zonas eleitorais de '+city);
+  attachWinnerMapInteractions(el);
+  status.innerHTML='Zonas aproximadas a partir dos locais de votação; <b>não são limites oficiais do TSE</b>. Dados geográficos do <a href="https://github.com/bpinheiroms/open-apuracao-brazil" target="_blank" rel="noopener noreferrer">Open Apuração Brazil</a>. Clique em uma zona para destacar o resultado correspondente.';
+ }catch(error){
+  if(token!==winnerMapRenderToken)return;
+  status.textContent='Não foi possível carregar o mapa agora. Confira a conexão e tente novamente.';
+ }
 }
 let unitsGeoKind='CAPITAL',unitsGeoLetter='TODAS',unitsGeoUF='';
 function renderUnits(){
