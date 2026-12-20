@@ -1542,7 +1542,7 @@ function renderWinnerMap(){
  return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">Limites municipais reais. A cor indica quem está vencendo em cada município.</div></div><b>'+rows.length+' áreas</b></div><div class="winner-map-legend">'+legend+'</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
 }
 let winnerLeafletMap=null,winnerGeoLayer=null;
-async function initWinnerGeoMap(){
+async async function initWinnerGeoMap(){
  const el=$('winnerGeoMap');if(!el||!window.L)return;
  if(winnerLeafletMap){winnerLeafletMap.remove();winnerLeafletMap=null}
  winnerLeafletMap=L.map(el,{zoomControl:true,scrollWheelZoom:false}).setView([-14.2,-51.9],4);
