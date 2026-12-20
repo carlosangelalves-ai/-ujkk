@@ -432,6 +432,23 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 }
 @media(prefers-reduced-motion:reduce){.btn,.editor-card{transition:none}}
 </style>
+<style>
+/* MAPA DE VITÓRIA POR MUNICÍPIO / ZONA */
+.winner-map-panel{grid-column:1/-1;border:1px solid #d8e6f5;border-radius:18px;background:linear-gradient(145deg,#f8fbff,#eef6ff);padding:15px;margin-bottom:4px}
+.winner-map-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.winner-map-title{font-size:16px;font-weight:950;color:#24496f}
+.winner-map-sub{font-size:11px;color:#71839d;margin-top:3px}
+.winner-map-legend{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.winner-map-legend-item{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #e0eaf6;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;color:#355779}
+.winner-map-swatch{width:12px;height:12px;border-radius:4px;display:inline-block}
+.winner-map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:6px}
+.winner-map-tile{border:1px solid rgba(31,65,100,.14);border-radius:9px;min-height:54px;padding:7px 6px;color:white;text-shadow:0 1px 2px rgba(0,0,0,.35);font-weight:850;font-size:10px;line-height:1.25;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:4px;cursor:pointer;box-shadow:0 2px 5px rgba(39,73,114,.08);transition:transform .12s}
+.winner-map-tile:hover{transform:translateY(-2px);outline:2px solid #fff;box-shadow:0 4px 12px rgba(39,73,114,.2)}
+.winner-map-tile small{font-size:9px;font-weight:750;opacity:.94}
+.winner-map-tile.no-votes{background:#dce6f1!important;color:#526981;text-shadow:none}
+.winner-map-note{font-size:10px;color:#71839d;margin-top:9px}
+@media(max-width:520px){.winner-map-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.winner-map-tile{min-height:48px;font-size:9px}}
+</style>
 </head>
 <body>
 <main>
@@ -1499,6 +1516,26 @@ function renderOverview(){
  if(state.runoffDecision==='no')hist+='<div class="notice" style="margin-top:10px">Segundo turno recusado. A eleição foi encerrada com o resultado do primeiro turno.</div>';
  $('roundHistory').innerHTML=hist;
 }
+function renderWinnerMap(){
+ const ids=activeCandidateIds();
+ const rows=config.units.map((u,i)=>{
+  const vals=unitTotals(i),rank=sortedCandidates(vals,ids),leader=rank[0];
+  const valid=vals.reduce((sum,v)=>sum+v,0);
+  return {u,i,leader,valid,color:leader&&valid>0?candidateColor(leader.id):''};
+ });
+ const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city';
+ const mapTitle=isState?'MAPA DE MUNICÍPIOS — '+(stateNames[config.geo.uf]||config.geo.uf):isCity?'MAPA DE ZONAS ELEITORAIS — '+(config.geo.city||'Município'):'MAPA DE VITÓRIA POR LOCAL';
+ const winners={};
+ rows.forEach(r=>{if(r.leader&&r.valid>0)winners[r.leader.id]=(winners[r.leader.id]||0)+1});
+ const legend=ids.map(id=>'<span class="winner-map-legend-item"><i class="winner-map-swatch" style="background:'+candidateColor(id)+'"></i>'+esc(config.candidates[id])+' · '+(winners[id]||0)+'</span>').join('');
+ const tiles=rows.map(r=>{
+  const name=esc(r.u.name),color=r.color||'#dce6f1',win=r.leader&&r.valid>0?esc(config.candidates[r.leader.id]):'Sem votos apurados';
+  const share=r.valid>0?percentage(r.leader.v,r.valid):'—';
+  return '<button type="button" class="winner-map-tile '+(!r.valid?'no-votes':'')+'" style="background:'+color+'" data-map-unit="'+r.i+'" title="'+name+' — '+win+'">'+name+'<small>'+win+' · '+share+'</small></button>';
+ }).join('');
+ return '<div class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+mapTitle+'</div><div class="winner-map-sub">Cada município/zona fica pintado com a cor do candidato que está vencendo naquele local.</div></div><div class="muted">'+rows.length+' áreas</div></div><div class="winner-map-legend">'+legend+'</div><div class="winner-map-grid">'+tiles+'</div><div class="winner-map-note">Mapa esquemático em blocos (não representa os limites geográficos oficiais). Clique numa área para ir ao resultado detalhado dela.</div></div>';
+}
+
 let unitsGeoKind='CAPITAL',unitsGeoLetter='TODAS',unitsGeoUF='';
 function renderUnits(){
  $('unitsHeading').textContent=(config.geo?.scope==='state'?'RESULTADOS POR MUNICÍPIO':config.geo?.scope==='city'?'RESULTADOS POR ZONA ELEITORAL':'RESULTADOS POR '+config.unitLabel.toLocaleUpperCase('pt-BR'));
@@ -1524,12 +1561,13 @@ function renderUnits(){
   const vals=unitTotals(i),processed=state.processedByUnit?.[i]||0;
   const blank=state.blankByUnit?.[i]||0,nul=state.nullByUnit?.[i]||0;
   const geoMeta=[u.locationsCount?fmt(u.locationsCount)+' locais de votação':'',u.sectionsCount?fmt(u.sectionsCount)+' seções':'',u.zonesCount&&config.unitLabel==='Municípios'?fmt(u.zonesCount)+' zonas':''].filter(Boolean).join(' · ');
-  return `<div class="unit-card"><div class="between"><b>${esc(u.name)}</b><b>${fmt(processed)} / ${fmt(electionQuotas().present[i])}</b></div>
+  return `<div class="unit-card" id="map-unit-${i}"><div class="between"><b>${esc(u.name)}</b><b>${fmt(processed)} / ${fmt(electionQuotas().present[i])}</b></div>
    <div class="muted" style="margin:3px 0 7px">${geoMeta?esc(geoMeta)+' · ':''}${percentage(processed,electionQuotas().present[i])} do comparecimento previsto apurado · Brancos: ${fmt(blank)} · Nulos: ${fmt(nul)}</div>
    ${rankingHtml(vals,ids)}
   </div>`;
  }).join('');
- $('unitResults').innerHTML=filters+cards;
+ $('unitResults').innerHTML=filters+renderWinnerMap()+cards;
+ $('unitResults').querySelectorAll('[data-map-unit]').forEach(button=>button.addEventListener('click',()=>{const target=$('map-unit-'+button.dataset.mapUnit);target?.scrollIntoView({behavior:'smooth',block:'center'});target?.animate([{outline:'3px solid #4d9ee9'},{outline:'3px solid transparent'}],{duration:1100});}));
  $('unitResults').querySelectorAll('[data-result-kind]').forEach(button=>button.addEventListener('click',()=>{unitsGeoKind=button.dataset.resultKind;unitsGeoLetter='TODAS';renderUnits();}));
  $('unitResults').querySelectorAll('[data-result-letter]').forEach(button=>button.addEventListener('click',()=>{unitsGeoLetter=button.dataset.resultLetter;renderUnits();}));
 }function renderClockAndProgress(){
