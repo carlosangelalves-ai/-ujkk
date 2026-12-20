@@ -1715,7 +1715,7 @@ function attachWinnerMapInteractions(el){
 function winnerMapBounds(rows){
  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
  rows.forEach(row=>{
-  const values=row.d.match(/-?[0-9]+(?:\\.[0-9]+)?/g)||[];
+  const values=row.d.match(/-?[0-9]+(?:\.[0-9]+)?/g)||[];
   for(let i=0;i<values.length;i+=2){
    const x=Number(values[i]),y=Number(values[i+1]);
    if(Number.isFinite(x)&&Number.isFinite(y)){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
