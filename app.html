@@ -397,7 +397,7 @@ label{color:#6c809d;font-size:11px;font-weight:900;letter-spacing:.06em}
     <div class="setting-block" style="margin-top:14px">
       <button id="toggleAdvantages" class="btn" style="width:100%">＋ PREFERÊNCIAS POR LOCAL (OPCIONAL)</button>
       <div id="advantagesPanel" class="hidden" style="margin-top:10px">
-        <p class="help">Escolha um candidato que terá uma preferência simulada em determinado local. Deixe “Sem preferência” para manter as chances iguais. Isso é apenas um recurso da simulação.</p>
+        <p class="help">Escolha qual candidato recebe uma vantagem simulada neste local e defina a intensidade: leve, moderada ou forte. A vantagem aumenta a chance de receber votos, mas NÃO determina a colocação: o candidato ainda pode terminar em qualquer posição (1º, 2º, 3º etc.). “Candidato 1” identifica o candidato na lista, não o primeiro lugar.</p>
         <div id="advantageEditor" class="editor-list"></div>
       </div>
     </div>
@@ -639,7 +639,7 @@ function renderAdvantageEditor(){
   const strength=old[i]?.strength??config.units[i]?.strength??'medium';
   return `<div class="editor-card">
    <b>${esc(name)}</b>
-   <div class="field" style="margin-top:7px"><label>CANDIDATO COM PREFERÊNCIA</label>
+   <div class="field" style="margin-top:7px"><label>CANDIDATO QUE RECEBE A VANTAGEM (NÃO É COLOCAÇÃO)</label>
     <select data-advantage="${i}">
      <option value="-1">Sem preferência</option>
      ${names.map((n,k)=>n?`<option value="${k}" ${advantage===k?'selected':''}>${esc(n)}</option>`:'').join('')}
