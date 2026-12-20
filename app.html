@@ -867,8 +867,9 @@ const partyLogoFiles={
 function candidatePartyLogo(id){const key=normalizePartyName(candidateParty(id)),file=partyLogoFiles[key];if(file)return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file);const old=String(config.candidatePartyLogos?.[id]||'').trim();return /^https?:\/\//i.test(old)?old:''}
 function normalizeCandidatePhoto(value){
  const photo=String(value||'').trim();
- if(/^https?:\\/\\//i.test(photo))return photo;
- if(/^data:image\\/(?:jpeg|png|webp);base64,/i.test(photo)&&photo.length<2500000)return photo;
+ const lower=photo.toLowerCase();
+ if(lower.startsWith('https://')||lower.startsWith('http://'))return photo;
+ if((lower.startsWith('data:image/jpeg;base64,')||lower.startsWith('data:image/png;base64,')||lower.startsWith('data:image/webp;base64,'))&&photo.length<2500000)return photo;
  return '';
 }
 function candidatePhotoSource(id){return normalizeCandidatePhoto(config.candidatePhotos?.[id]||'')}
