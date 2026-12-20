@@ -1578,7 +1578,7 @@ function renderWinnerMap(){
 }
 let winnerMapTopoPromise=null,winnerMapZonesPromise=null,winnerMapRenderToken=0;
 const WINNER_MAP_TOPO_URL='./brasil.topo.json';
-const WINNER_MAP_ZONES_URL='https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/zonas.json';
+const WINNER_MAP_ZONES_URL='./zonas.json';
 const WINNER_MAP_TOPO_FALLBACK_URL='https://cdn.jsdelivr.net/gh/bpinheiroms/open-apuracao-brazil@main/public/data/brasil.topo.json';
 async function winnerMapJson(url){
  const sources=url===WINNER_MAP_TOPO_URL?[url,WINNER_MAP_TOPO_FALLBACK_URL,'https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/brasil.topo.json']:[url];
@@ -1588,7 +1588,9 @@ async function winnerMapJson(url){
    const response=await fetch(source,{cache:'no-cache'});
    if(!response.ok)throw new Error('HTTP '+response.status);
    const data=await response.json();
-   if(!data||!Array.isArray(data.arcs)||!data.objects?.municipios?.geometries)throw new Error('Arquivo geográfico inválido');
+   if(!data)throw new Error('Arquivo geográfico inválido');
+   if(url===WINNER_MAP_TOPO_URL&&(!Array.isArray(data.arcs)||!data.objects?.municipios?.geometries))throw new Error('Malha municipal inválida');
+   if(url===WINNER_MAP_ZONES_URL&&(!data.m||typeof data.m!=='object'))throw new Error('Base de zonas eleitorais inválida');
    return data;
   }catch(error){lastError=error}
  }
