@@ -464,6 +464,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 <style>
 #winnerGeoMap{height:520px;width:100%;position:relative;overflow:hidden;border-radius:14px;background:#e8eef4;border:1px solid #d5e0eb;z-index:1}
 #winnerGeoMap .winner-map-svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
+#winnerGeoMap .winner-map-state-svg text.uf{font-size:22px!important;font-weight:900;paint-order:stroke;stroke:#ffffff;stroke-width:2.2px;stroke-linejoin:round}
 #winnerGeoMap .winner-map-svg.is-dragging{cursor:grabbing}
 #winnerGeoMap .winner-map-tools button{touch-action:manipulation}
 #winnerGeoMap .winner-map-shape{stroke:#fff;stroke-width:.65;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;transition:filter .12s}
@@ -1742,12 +1743,15 @@ function renderWinnerMap(){
   return {u,i,leader,valid,color:leader&&valid>0?candidateColor(leader.id):'#dce5ed'};
  });
  const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city',isPresidential=config.geo?.scope==='presidential';
- const title=isPresidential?'MAPA DOS MUNICÍPIOS — PRESIDÊNCIA DA REPÚBLICA':isState?'MAPA DOS MUNICÍPIOS — '+(stateNames[config.geo.uf]||config.geo.uf):isCity?'MAPA DAS ZONAS ELEITORAIS — '+(config.geo.city||'Município'):'MAPA GEOGRÁFICO DOS RESULTADOS';
+ const title=isPresidential?'MAPA DOS ESTADOS — PRESIDÊNCIA DA REPÚBLICA':isState?'MAPA DOS MUNICÍPIOS — '+(stateNames[config.geo.uf]||config.geo.uf):isCity?'MAPA DAS ZONAS ELEITORAIS — '+(config.geo.city||'Município'):'MAPA GEOGRÁFICO DOS RESULTADOS';
  const winners={};rows.forEach(r=>{if(r.leader&&r.valid>0)winners[r.leader.id]=(winners[r.leader.id]||0)+1});
- const legend=ids.map(id=>'<span class="winner-map-legend-item"><i class="winner-map-swatch" style="background:'+candidateColor(id)+'"></i>'+esc(config.candidates[id])+' · '+(winners[id]||0)+' áreas</span>').join('');
- return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">'+(isPresidential?'O Brasil aparece dividido em municípios; cada município recebe a cor do candidato que lidera no respectivo estado.':isState?'Zoom automático no estado selecionado: cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.')+'</div></div><b>'+rows.length+(isPresidential?' municípios':isState?' municípios':' áreas')+'</b></div><div class="winner-map-legend">'+legend+'</div><div class="winner-map-sub" style="margin:0 0 8px">Use o botão +/− ou a rodinha do mouse para dar zoom. Clique e arraste o mapa para navegar; ↺ restaura a visão inicial.</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
+ const unitLabel=isPresidential?'estados':isState?'municípios':isCity?'zonas':'áreas';
+ const legend=ids.map(id=>'<span class="winner-map-legend-item"><i class="winner-map-swatch" style="background:'+candidateColor(id)+'"></i>'+esc(config.candidates[id])+' · '+(winners[id]||0)+' '+unitLabel+'</span>').join('');
+ const explanation=isPresidential?'Cada estado recebe a cor do candidato que está liderando na apuração daquele estado.':isState?'Zoom automático no estado selecionado: cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.';
+ return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">'+explanation+'</div></div><b>'+rows.length+' '+unitLabel+'</b></div><div class="winner-map-legend">'+legend+'</div><div class="winner-map-sub" style="margin:0 0 8px">Use o botão +/− ou a rodinha do mouse para dar zoom. Clique e arraste o mapa para navegar; ↺ restaura a visão inicial.</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
 }
-let winnerMapTopoPromise=null,winnerMapZonesPromise=null,winnerMapRenderToken=0;
+let winnerMapTopoPromise=null,winnerMapZonesPromise=null,winnerMapStatesPromise=null,winnerMapRenderToken=0;
+const WINNER_MAP_STATES_URL='./mapa-brasil-estados.svg';
 const WINNER_MAP_TOPO_URL='./brasil.topo.json';
 const WINNER_MAP_ZONES_URL='./zonas.json';
 const WINNER_MAP_TOPO_FALLBACK_URL='https://cdn.jsdelivr.net/gh/bpinheiroms/open-apuracao-brazil@main/public/data/brasil.topo.json';
@@ -1898,6 +1902,65 @@ async function initWinnerGeoMap(){
  const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city',isPresidential=config.geo?.scope==='presidential';
  if(!isState&&!isCity&&!isPresidential){status.textContent='Escolha um tipo de eleição geográfica nas configurações para abrir o mapa.';return;}
  try{
+  if(isPresidential){
+   status.textContent='Carregando o mapa dos 26 estados e do Distrito Federal…';
+   if(!winnerMapStatesPromise){
+    winnerMapStatesPromise=fetch(WINNER_MAP_STATES_URL,{cache:'no-cache'}).then(response=>{
+     if(!response.ok)throw new Error('HTTP '+response.status);
+     return response.text();
+    }).then(source=>{
+     const doc=new DOMParser().parseFromString(source,'image/svg+xml');
+     if(doc.querySelector('parsererror')||doc.documentElement?.localName!=='svg'||doc.querySelectorAll('path[data-uf]').length!==27)throw new Error('O arquivo do mapa estadual está inválido ou incompleto.');
+     return source;
+    }).catch(error=>{winnerMapStatesPromise=null;throw error});
+   }
+   const source=await winnerMapStatesPromise;
+   if(token!==winnerMapRenderToken||!$('winnerGeoMap'))return;
+   const doc=new DOMParser().parseFromString(source,'image/svg+xml');
+   const svg=doc.documentElement;
+   const byUf=new Map();
+   config.units.forEach((unit,index)=>{
+    const uf=String(unit.uf||'').toUpperCase();
+    if(uf)byUf.set(uf,index);
+   });
+   Object.keys(stateNames).forEach(uf=>{
+    if(byUf.has(uf))return;
+    const index=config.units.findIndex(unit=>normalizeCity(unit.name)===normalizeCity(stateNames[uf]));
+    if(index>=0)byUf.set(uf,index);
+   });
+   const ids=activeCandidateIds();
+   const statePaths=[...svg.querySelectorAll('path[data-uf]')];
+   statePaths.forEach(path=>{
+    const uf=String(path.getAttribute('data-uf')||'').toUpperCase();
+    const index=byUf.has(uf)?byUf.get(uf):null;
+    const info=winnerMapShapeInfo(index,ids);
+    const stateName=path.getAttribute('data-nome')||stateNames[uf]||uf;
+    path.setAttribute('fill',info.color);
+    path.setAttribute('class','winner-map-shape');
+    path.setAttribute('stroke','#ffffff');
+    path.setAttribute('stroke-width','2.8');
+    path.setAttribute('vector-effect','non-scaling-stroke');
+    if(index!==null){
+     path.setAttribute('data-map-unit',String(index));
+     path.setAttribute('tabindex','0');
+     path.setAttribute('role','button');
+    }
+    const label=stateName+' ('+uf+') — '+info.description;
+    path.setAttribute('aria-label',label);
+    let tip=path.querySelector('title');
+    if(!tip){tip=doc.createElementNS('http://www.w3.org/2000/svg','title');path.appendChild(tip);}
+    tip.textContent=label;
+   });
+   svg.setAttribute('class','winner-map-svg winner-map-state-svg');
+   svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+   svg.setAttribute('role','group');
+   svg.setAttribute('aria-label','Mapa do Brasil dividido por estados, colorido conforme a liderança da apuração presidencial');
+   el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button><button type="button" data-map-reset aria-label="Voltar ao enquadramento inicial">↺</button></div>'+new XMLSerializer().serializeToString(svg);
+   attachWinnerMapInteractions(el);
+   const linked=statePaths.filter(path=>path.hasAttribute('data-map-unit')).length;
+   status.textContent='Mapa nacional pronto: 26 estados e o Distrito Federal. '+linked+' unidades federativas vinculadas aos resultados; a cor de cada estado acompanha o candidato que lidera nele.';
+   return;
+  }
   status.textContent='Preparando os limites geográficos…';
   const topology=await winnerMapTopology();
   if(token!==winnerMapRenderToken||!$('winnerGeoMap'))return;
