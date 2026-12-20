@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Maioria — Simulador Eleitoral</title>
+<style>
+:root{--bg:#091321;--panel:#111f31;--panel2:#17283d;--line:#263a51;--text:#f1f5f9;--muted:#94a8bd;--gold:#f2c56a;--blue:#4c8bf5;--red:#df6470;--green:#39b98a;--radius:17px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1c3855 0,#091321 55%);color:var(--text);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:1440px;margin:auto;padding:18px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px}.brand-mark{width:43px;height:43px;border-radius:13px;background:linear-gradient(145deg,#f4cd79,#bd842d);display:grid;place-items:center;color:#172437;font-size:23px;font-weight:1000;box-shadow:0 8px 24px #d49c3d33}.brand h1{font-size:19px;letter-spacing:1.8px;margin:0}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px}.top-actions{display:flex;gap:8px}.btn{border:1px solid var(--line);background:#17283d;color:var(--text);padding:10px 14px;border-radius:10px;font-weight:750;font-size:12px;transition:.15s}.btn:hover{transform:translateY(-1px);border-color:#5b7899}.btn.primary{background:linear-gradient(135deg,#e9bd65,#bd883b);color:#182638;border:0}.btn.ghost{background:transparent}.btn.danger{border-color:#6c3945;color:#ffb1b8}.hero{border:1px solid #354d66;background:linear-gradient(120deg,#172b42,#102034 70%);border-radius:22px;padding:28px;display:grid;grid-template-columns:1.2fr .8fr;gap:22px;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:420px;height:420px;border:1px solid #ffffff0d;border-radius:50%;right:-90px;top:-210px;box-shadow:0 0 0 35px #ffffff05,0 0 0 75px #ffffff04}.eyebrow{font-size:10px;font-weight:900;letter-spacing:2px;color:var(--gold)}.hero h2{font-size:clamp(27px,4vw,43px);line-height:1.05;margin:10px 0}.hero p{max-width:650px;color:#b4c4d5;font-size:13px}.hero-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;align-content:center;z-index:1}.hero-stat{padding:13px;border:1px solid #38516a;border-radius:12px;background:#09182777}.hero-stat b{display:block;font-size:20px;color:var(--gold)}.hero-stat span{font-size:9px;color:#a7bacd;letter-spacing:1px}.layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(310px,.75fr);gap:15px;margin-top:15px}.panel{background:linear-gradient(150deg,#14253a,#101d2e);border:1px solid var(--line);border-radius:var(--radius);padding:17px;min-width:0}.panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:13px}.panel h3{margin:0;font-size:15px}.panel-head small{color:var(--muted);font-size:10px;display:block;margin-top:3px}.pill{font-size:9px;letter-spacing:1px;font-weight:900;padding:6px 9px;border-radius:20px;background:#203c55;color:#bcd0e4;white-space:nowrap}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:9px;letter-spacing:1.1px;font-weight:900;color:#a9bed3}.field input,.field select{width:100%;background:#0b1828;border:1px solid #30465f;border-radius:10px;color:var(--text);padding:11px;outline:none}.field input:focus,.field select:focus{border-color:var(--gold)}.field input[type=color]{padding:4px;height:42px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.choice{border:1px solid var(--line);background:#0c1929;border-radius:11px;padding:12px;text-align:left;color:var(--text)}.choice.active{border-color:var(--gold);background:#342b1d}.choice b{display:block;font-size:12px}.choice small{display:block;color:var(--muted);font-size:9px;margin-top:4px}.candidate-preview{display:flex;align-items:center;gap:11px;background:#0b1929;border:1px solid var(--line);padding:10px;border-radius:12px;margin:10px 0}.avatar{width:49px;height:49px;border-radius:50%;display:grid;place-items:center;background:#263b52;color:white;font-size:17px;font-weight:900;overflow:hidden;flex-shrink:0}.avatar img{width:100%;height:100%;object-fit:cover}.candidate-preview b{display:block}.candidate-preview small{color:var(--muted);font-size:10px}.muted{color:var(--muted)}.tiny{font-size:10px;color:var(--muted)}.hidden{display:none!important}.gamebar{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:12px}.metric{background:#0b1929;border:1px solid var(--line);border-radius:12px;padding:10px}.metric span{display:block;color:var(--muted);font-size:9px;letter-spacing:1px}.metric b{display:block;font-size:18px;margin-top:3px}.metric.gold b{color:var(--gold)}.tabs{display:flex;gap:6px;overflow:auto;margin:0 0 12px}.tab{white-space:nowrap;border:1px solid var(--line);background:#0c1a2a;color:#a9bdd3;padding:9px 13px;border-radius:9px;font-size:10px;font-weight:850}.tab.active{background:#d5a54e;color:#172438;border-color:#d5a54e}.map-wrap{position:relative;background:#e9eff4;border-radius:13px;overflow:hidden;min-height:320px;border:1px solid #d1dce7;display:flex;align-items:center;justify-content:center;padding:8px}.map-wrap svg{width:100%;height:auto;max-height:570px;display:block;touch-action:none;cursor:grab}.map-wrap svg.dragging{cursor:grabbing}.map-wrap path[data-territory]{cursor:pointer;transition:filter .12s}.map-wrap path[data-territory]:hover{filter:brightness(1.13);stroke:#17283d;stroke-width:2.4}.map-wrap path.selected{stroke:#0a1b2c!important;stroke-width:3.2!important;filter:brightness(1.1)}.map-tools{position:absolute;right:10px;top:10px;z-index:4;display:flex;gap:5px}.map-tools button{border:1px solid #c8d3df;background:white;color:#20354b;border-radius:8px;width:30px;height:30px;font-weight:900;font-size:17px}.legend{display:flex;gap:13px;flex-wrap:wrap;margin:10px 0}.legend span{font-size:10px;font-weight:800;display:flex;align-items:center;gap:6px}.legend i{width:11px;height:11px;border-radius:3px}.territory-info{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px;background:#0b1929;border:1px solid var(--line);border-radius:10px;margin-top:10px}.territory-info b{font-size:12px}.territory-info span{font-size:10px;color:var(--muted)}.territory-list{display:flex;gap:6px;overflow:auto;padding:9px 0 3px}.territory-chip{flex:0 0 auto;border:1px solid var(--line);border-radius:9px;background:#0c1a2a;color:var(--text);padding:8px 10px;text-align:left;min-width:94px}.territory-chip b{display:block;font-size:9px}.territory-chip span{font-size:10px;font-weight:900}.action-list{display:grid;gap:8px}.action{display:grid;grid-template-columns:35px 1fr auto;gap:9px;align-items:center;background:#0b1929;border:1px solid var(--line);padding:10px;border-radius:11px}.action .ico{font-size:21px}.action b{font-size:11px;display:block}.action small{font-size:9px;color:var(--muted);display:block}.action button{font-size:9px;padding:7px 9px}.action .cost{font-size:9px;color:var(--gold);text-align:right;margin-bottom:4px}.poll{padding:12px;border:1px solid var(--line);background:#0b1929;border-radius:12px;margin:12px 0}.poll strong{font-size:28px;color:var(--gold)}.track{height:7px;border-radius:10px;background:#28394d;overflow:hidden;margin:7px 0}.track i{height:100%;display:block;border-radius:10px}.notice{border:1px solid #4b5870;background:#17263a;border-radius:11px;padding:11px;margin-top:12px}.notice b{font-size:10px}.notice p{font-size:10px;color:#b7c7d7;margin:4px 0 0}.round-actions{display:flex;gap:8px;margin-top:12px}.round-actions button{flex:1}.feed{display:grid;gap:7px;max-height:250px;overflow:auto}.feed-item{display:flex;gap:8px;padding:8px;background:#0b1929;border-radius:9px;border:1px solid var(--line)}.feed-item b{font-size:10px}.feed-item small{display:block;color:var(--muted);font-size:9px}.bar{height:7px;background:#263a50;border-radius:9px;overflow:hidden}.bar i{height:100%;display:block;border-radius:9px}.group{display:grid;grid-template-columns:100px 1fr 34px;align-items:center;gap:8px;margin:9px 0}.group span{font-size:10px;color:#b5c5d5}.group b{font-size:10px;text-align:right}.result-head{text-align:center;padding:18px}.result-head h2{font-size:28px;margin:5px}.result-head .winner{color:var(--gold);font-size:12px;font-weight:900;letter-spacing:1.5px}.result-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}.result-candidate{background:#0b1929;border:1px solid var(--line);padding:12px;border-radius:12px}.result-candidate b{display:block;font-size:13px}.result-candidate strong{font-size:22px}.progressline{height:8px;background:#263a50;border-radius:10px;overflow:hidden}.progressline i{display:block;height:100%;background:var(--gold)}.foot{text-align:center;color:#748aa0;font-size:9px;margin:20px 0 8px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#f0c66e;color:#172438;padding:10px 15px;border-radius:11px;font-weight:900;font-size:11px;box-shadow:0 12px 35px #0007;z-index:99;opacity:0;pointer-events:none;transition:.2s}.toast.show{opacity:1}.photo-label{display:inline-flex;align-items:center;gap:7px;padding:9px 11px;border:1px dashed #56718d;border-radius:10px;color:#c0d0df;font-size:10px;cursor:pointer}.photo-label input{display:none}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.hero-stats{max-width:520px}.gamebar{grid-template-columns:repeat(3,1fr)}}@media(max-width:600px){.app{padding:10px}.topbar{align-items:flex-start}.brand h1{font-size:16px}.top-actions .btn{padding:8px;font-size:10px}.hero{padding:19px}.choice-grid{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.gamebar{grid-template-columns:repeat(2,1fr)}.panel{padding:12px}.map-wrap{min-height:230px}.round-actions{flex-direction:column}.result-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar"><div class="brand"><div class="brand-mark">M</div><div><h1>MAIORIA</h1><small>SIMULADOR ELEITORAL</small></div></div><div class="top-actions"><button class="btn ghost" id="howBtn">Como jogar</button><button class="btn" id="continueBtn">Continuar</button><button class="btn danger" id="resetBtn">Novo jogo</button></div></header>
+<main id="root">
+<section class="hero"><div><span class="eyebrow">SUA CAMPANHA. SUAS ESCOLHAS. SUA ELEIÇÃO.</span><h2>Entre na disputa<br>e conquiste a maioria.</h2><p>Crie uma candidatura, organize sua campanha, viaje pelo mapa, administre recursos, enfrente eventos e acompanhe uma apuração territorial até o resultado final.</p><button class="btn primary" id="startHero">COMEÇAR UMA NOVA ELEIÇÃO →</button></div><div class="hero-stats"><div class="hero-stat"><b>3</b><span>AÇÕES POR TURNO</span></div><div class="hero-stat"><b>27</b><span>UNIDADES FEDERATIVAS</span></div><div class="hero-stat"><b>10–30</b><span>TURNOS DE CAMPANHA</span></div><div class="hero-stat"><b>100%</b><span>SIMULAÇÃO FICTÍCIA</span></div></div></section>
+<div class="layout"><section class="panel" id="mainPanel"><div class="panel-head"><div><h3>Monte sua candidatura</h3><small>Configure a eleição antes de começar a campanha.</small></div><span class="pill">NOVA PARTIDA</span></div>
+<div class="field"><label>TIPO DE ELEIÇÃO</label><div class="choice-grid" id="officeChoices"><button class="choice active" data-office="president"><b>🇧🇷 Presidência</b><small>Mapa nacional · 27 UFs</small></button><button class="choice" data-office="governor"><b>🏛️ Governo estadual</b><small>Mapa por municípios</small></button><button class="choice" data-office="mayor"><b>🏙️ Prefeitura</b><small>Mapa por zonas eleitorais</small></button></div></div>
+<div class="grid2"><div class="field"><label for="uf">ESTADO / UF</label><select id="uf"><option value="CE">Ceará</option><option value="AC">Acre</option><option value="AL">Alagoas</option><option value="AP">Amapá</option><option value="AM">Amazonas</option><option value="BA">Bahia</option><option value="DF">Distrito Federal</option><option value="ES">Espírito Santo</option><option value="GO">Goiás</option><option value="MA">Maranhão</option><option value="MT">Mato Grosso</option><option value="MS">Mato Grosso do Sul</option><option value="MG">Minas Gerais</option><option value="PA">Pará</option><option value="PB">Paraíba</option><option value="PR">Paraná</option><option value="PE">Pernambuco</option><option value="PI">Piauí</option><option value="RJ">Rio de Janeiro</option><option value="RN">Rio Grande do Norte</option><option value="RS">Rio Grande do Sul</option><option value="RO">Rondônia</option><option value="RR">Roraima</option><option value="SC">Santa Catarina</option><option value="SP">São Paulo</option><option value="SE">Sergipe</option><option value="TO">Tocantins</option></select></div><div class="field" id="cityField"><label for="city">MUNICÍPIO</label><input id="city" value="Fortaleza" list="cityOptions"><datalist id="cityOptions"><option value="Fortaleza"></option><option value="Caucaia"></option><option value="Maracanaú"></option><option value="Sobral"></option><option value="Juazeiro do Norte"></option><option value="Crato"></option></datalist></div></div>
+<div class="grid2"><div class="field"><label for="candidate">NOME DA CANDIDATURA</label><input id="candidate" maxlength="38" value="João Carlos"></div><div class="field"><label for="party">PARTIDO</label><select id="party"><option>PL</option><option>PT</option><option>MDB</option><option>PSD</option><option>UNIÃO</option><option>PP</option><option>PSB</option><option>PSOL</option><option>REPUBLICANOS</option><option>PDT</option><option>PSDB</option><option>PODE</option><option>AVANTE</option><option>PV</option><option>PCdoB</option><option>CIDADANIA</option><option>REDE</option><option>NOVO</option><option>SOLIDARIEDADE</option><option>PRD</option><option>AGIR</option><option>DC</option><option>MISSÃO</option><option>UP</option><option>PCB</option><option>PCO</option><option>PSTU</option><option>PRTB</option><option>MOBILIZA</option></select></div></div>
+<div class="grid2"><div class="field"><label for="color">COR DA CAMPANHA</label><input id="color" type="color" value="#3478df"></div><div class="field"><label for="duration">DURAÇÃO DA CAMPANHA</label><select id="duration"><option value="10">10 turnos · rápida</option><option value="20" selected>20 turnos · padrão</option><option value="30">30 turnos · longa</option></select></div></div>
+<div class="field"><label>FOTO DO CANDIDATO (OPCIONAL)</label><label class="photo-label">＋ Escolher foto <input id="photo" type="file" accept="image/*"></label></div>
+<div class="candidate-preview"><div class="avatar" id="previewAvatar">JC</div><div><b id="previewName">João Carlos</b><small id="previewParty">PL · CANDIDATURA</small></div></div>
+<button class="btn primary" id="createBtn" style="width:100%">INICIAR CAMPANHA →</button><p class="tiny">As pessoas, partidos, eventos, pesquisas e resultados dentro da partida são usados em uma simulação fictícia.</p>
+</section>
+<aside class="panel"><div class="panel-head"><div><h3>Central de informações</h3><small>O que você vai encontrar no jogo</small></div></div><div class="feed"><div class="feed-item"><span>🗺️</span><div><b>Mapa eleitoral interativo</b><small>Consulte cada estado, município ou zona conforme o cargo.</small></div></div><div class="feed-item"><span>💰</span><div><b>Recursos de campanha</b><small>Administre verba, energia, reputação e estrutura.</small></div></div><div class="feed-item"><span>📰</span><div><b>Eventos e notícias</b><small>Imprevistos e acontecimentos mudam o ritmo da disputa.</small></div></div><div class="feed-item"><span>🎙️</span><div><b>Debates</b><small>Rodadas especiais com impacto no desempenho.</small></div></div><div class="feed-item"><span>🗳️</span><div><b>Apuração territorial</b><small>Acompanhe os votos chegando e veja quem lidera.</small></div></div></div><div class="notice"><b>LEMBRETE</b><p>O jogo não faz pesquisa real, não prevê eleições e não representa apoio de pessoas ou instituições.</p></div></aside></div>
+</main><footer class="foot">MAIORIA · PROJETO INDEPENDENTE DE SIMULAÇÃO · RESULTADOS FICTÍCIOS</footer></div><div class="toast" id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const UFS={AC:'Acre',AL:'Alagoas',AP:'Amapá',AM:'Amazonas',BA:'Bahia',CE:'Ceará',DF:'Distrito Federal',ES:'Espírito Santo',GO:'Goiás',MA:'Maranhão',MT:'Mato Grosso',MS:'Mato Grosso do Sul',MG:'Minas Gerais',PA:'Pará',PB:'Paraíba',PR:'Paraná',PE:'Pernambuco',PI:'Piauí',RJ:'Rio de Janeiro',RN:'Rio Grande do Norte',RS:'Rio Grande do Sul',RO:'Rondônia',RR:'Roraima',SC:'Santa Catarina',SP:'São Paulo',SE:'Sergipe',TO:'Tocantins'};
+const PARTIES={PL:'#3478df',PT:'#d83c43',MDB:'#2388b8',PSD:'#ed8b31',UNIÃO:'#2367a8',PP:'#3262ae',PSB:'#e34c91',PSOL:'#e4bd37',REPUBLICANOS:'#273c91',PDT:'#c52c34',PSDB:'#2875b9',PODE:'#edbd39',AVANTE:'#239c80',PV:'#2e9c54',PCdoB:'#d74743',CIDADANIA:'#e1ad35',REDE:'#e45154',NOVO:'#ed7134',SOLIDARIEDADE:'#e2b735',PRD:'#4c5da7',AGIR:'#309d91',DC:'#397eae',MISSÃO:'#8b64ba',UP:'#cf3e43',PCB:'#cc3c3c',PCO:'#ce3535',PSTU:'#c82e32',PRTB:'#3c5e99',MOBILIZA:'#267c9a'};
+const ACTIONS=[
+ {id:'street',icon:'🚶',name:'Agenda de rua',desc:'Visitas, encontros e presença local.',cost:42000,energy:1,poll:1.4,rep:2,reach:1},
+ {id:'rally',icon:'📣',name:'Comício',desc:'Reúna apoiadores e amplie sua estrutura.',cost:68000,energy:2,poll:2.1,rep:1,reach:2},
+ {id:'media',icon:'📺',name:'Entrevista',desc:'Apresente suas propostas ao público.',cost:35000,energy:1,poll:1.2,rep:2,reach:1},
+ {id:'digital',icon:'📱',name:'Comunicação digital',desc:'Aumente o reconhecimento da candidatura.',cost:28000,energy:1,poll:1.1,rep:1,reach:2},
+ {id:'alliance',icon:'🤝',name:'Articulação partidária',desc:'Fortaleça alianças e a organização local.',cost:55000,energy:1,poll:.8,rep:3,reach:3},
+ {id:'proposal',icon:'📋',name:'Apresentar propostas',desc:'Debata soluções e compromissos públicos.',cost:25000,energy:1,poll:1.0,rep:3,reach:1},
+ {id:'travel',icon:'🚌',name:'Viagem de campanha',desc:'Leve a campanha a outra região do mapa.',cost:60000,energy:2,poll:1.8,rep:1,reach:3}
+];
+const GROUPS=['Juventude','Trabalhadores','Comércio','Campo','Educação','Saúde','Famílias','Empreendedores'];
+const EVENTS=[
+ ['📰','Entrevista repercute','Sua entrevista ganhou espaço e aumentou o reconhecimento.',1.2,1],
+ ['🌧️','Agenda alterada','Um imprevisto mudou a programação da equipe.',-.3,-1],
+ ['🤝','Apoio local','Uma liderança comunitária participou de sua agenda.',1.1,1],
+ ['📱','Assunto nas redes','A campanha apareceu entre os assuntos comentados.',.8,0],
+ ['🎤','Debate movimenta a disputa','O debate gerou repercussão entre os eleitores.',1.0,1],
+ ['📊','Pesquisa divulgada','Uma nova rodada de pesquisa trouxe atenção à eleição.',.3,0],
+ ['🚧','Desafio logístico','A equipe precisou reorganizar os deslocamentos.',-.5,-1],
+ ['🏛️','Agenda institucional','A candidatura teve espaço para apresentar propostas.',.7,1]
+];
+let setupOffice='president',photoData='',game=null,activeTab='campaign',mapCache=null,zoneCache=null,svgCache=null,selectedTerritory=null,apTimer=null;
+function toast(s){const e=$('#toast');e.textContent=s;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200)}
+function money(n){return 'R$ '+Math.round(n).toLocaleString('pt-BR')}
+function fmt(n){return Math.round(n).toLocaleString('pt-BR')}
+function clamp(n,a,b){return Math.max(a,Math.min(b,n))}
+function norm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'')}
+function partyColor(){return PARTIES[game.party]||game.color}
+function candidateScore(){return clamp(game.poll+game.reputation*.16+game.organisation*.13+game.energy*.05,5,96)}
+function getScope(){return game.office==='president'?'states':game.office==='governor'?'municipalities':'zones'}
+function officeName(){return {president:'Presidente da República',governor:'Governador(a)',mayor:'Prefeito(a)'}[game.office]}
+function getTarget(){return game.office==='president'?'Brasil':game.office==='governor'?UFS[game.uf]:game.city}
+function save(){try{localStorage.setItem('maioria-save',JSON.stringify(game))}catch(e){}}
+function load(){try{return JSON.parse(localStorage.getItem('maioria-save')||'null')}catch(e){return null}}
+function setOffice(o){setupOffice=o;$$('#officeChoices .choice').forEach(b=>b.classList.toggle('active',b.dataset.office===o));$('#cityField').classList.toggle('hidden',o==='president');$('#uf').disabled=o==='president'}
+function refreshPreview(){const n=$('#candidate').value.trim()||'Sua candidatura';$('#previewName').textContent=n;$('#previewParty').textContent=$('#party').value+' · CANDIDATURA';$('#previewAvatar').style.background=$('#color').value;$('#previewAvatar').innerHTML=photoData?'<img src="'+photoData+'">':n.split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()}
+function createGame(){
+ const name=$('#candidate').value.trim();if(!name){toast('Digite o nome da candidatura.');return}
+ game={office:setupOffice,uf:$('#uf').value,city:$('#city').value.trim()||'Fortaleza',name,party:$('#party').value,color:$('#color').value,photo:photoData,turns:+$('#duration').value,turn:1,actions:0,funds:setupOffice==='president'?2800000:setupOffice==='governor'?1450000:650000,energy:10,reputation:48,organisation:38,poll:setupOffice==='president'?22:setupOffice==='governor'?24:27,opponentPoll:25,opponentName:'Candidatura adversária',territoryBoost:{},events:[],lastEvent:'A campanha foi oficialmente iniciada.',phase:'campaign',results:null,round:1,runoff:false,apProgress:0,apVotes:0};
+ const total=setupOffice==='president'?27:setupOffice==='governor'?100:17;game.territoryBoost={};save();renderGame();
+}
+function mapDecode(t){
+ const tr=t.transform,arcs=t.arcs.map(a=>{let x=0,y=0;return a.map(p=>{x+=p[0];y+=p[1];return [(x*tr.scale[0]+tr.translate[0])/1000,-(y*tr.scale[1]+tr.translate[1])/1000]})});
+ const all=arcs.flat(),minX=Math.min(...all.map(p=>p[0])),minY=Math.min(...all.map(p=>p[1]));
+ function ring(r){let pts=[];r.forEach((id,i)=>{const a=id<0?arcs[~id].slice().reverse():arcs[id];pts.push(...a.slice(i?1:0))});return pts.length?'M'+pts.map(p=>(p[0]-minX).toFixed(2)+' '+(p[1]-minY).toFixed(2)).join('L')+'Z':''}
+ return {minX,minY,features:t.objects.municipios.geometries.map(g=>({p:g.properties,d:(g.type==='Polygon'?[g.arcs]:g.arcs).map(poly=>poly.map(ring).join('')).join('')}))};
+}
+async function getTopo(){if(!mapCache)mapCache=fetch('../brasil.topo.json').then(r=>{if(!r.ok)throw Error('Malha municipal não encontrada');return r.json()}).then(mapDecode);return mapCache}
+async function getZones(){if(!zoneCache)zoneCache=fetch('../zonas.json').then(r=>{if(!r.ok)throw Error('Arquivo de zonas não encontrado');return r.json()});return zoneCache}
+async function getStateSvg(){if(!svgCache)svgCache=fetch('../mapa-brasil-estados.svg').then(r=>{if(!r.ok)throw Error('Mapa nacional não encontrado');return r.text()});return svgCache}
+function territoriesFromMap(){
+ return getTopo().then(async topo=>{
+  if(game.office==='president')return Object.keys(UFS).map(code=>({code,name:UFS[code],weight:topo.features.filter(f=>f.p.uf===code).reduce((s,f)=>s+(+f.p.p||1),0)}));
+  if(game.office==='governor')return topo.features.filter(f=>f.p.uf===game.uf).map(f=>({code:f.p.id,name:f.p.n,weight:+f.p.p||10000}));
+  const m=topo.features.find(f=>f.p.uf===game.uf&&norm(f.p.n)===norm(game.city));
+  if(!m)throw Error('Município não localizado na malha geográfica. Confira o nome.');
+  const zones=await getZones(),z=zones.m[String(m.p.id)];
+  if(!z||!z.z||!z.a) return [{code:m.p.id,name:game.city,weight:+m.p.p||10000,geometry:m.d}];
+  return z.z.map((code,i)=>({code:String(code),name:'Zona '+code,weight:+z.el[i]||10000,geometry:z.a[i],zone:true,origin:topo}));
+ });
+}
+async function territoryResults(){
+ const units=await territoriesFromMap(),sum=units.reduce((s,u)=>s+u.weight,0)||units.length;
+ return units.map((u,i)=>{
+  const base=candidateScore()-game.opponentPoll;
+  const variation=Math.sin((i+2)*19.91)*8+Math.cos((i+4)*8.17)*4;
+  const local=clamp(50+(base+variation)*.9+(game.territoryBoost[u.code]||0),7,93);
+  return {...u,share:local,winner:local>=50?0:1,playerVotes:Math.round(120000*u.weight/sum*local/100),opponentVotes:Math.round(120000*u.weight/sum*(100-local)/100)};
+ });
+}
+function svgMapControls(){return '<div class="map-tools"><button data-zoom="in">+</button><button data-zoom="out">−</button><button data-reset>↺</button></div>'}
+function attachMapControls(host){
+ const svg=host.querySelector('svg');if(!svg)return;const original=svg.getAttribute('viewBox').trim().split(/\s+/).map(Number),get=()=>svg.getAttribute('viewBox').trim().split(/\s+/).map(Number),set=b=>svg.setAttribute('viewBox',b.join(' '));
+ const zoom=f=>{const b=get(),w=b[2]*f,h=b[3]*f;if(w<original[2]/18||w>original[2]*3)return;set([b[0]+(b[2]-w)/2,b[1]+(b[3]-h)/2,w,h])};
+ host.querySelector('[data-zoom="in"]').onclick=()=>zoom(.8);host.querySelector('[data-zoom="out"]').onclick=()=>zoom(1.25);host.querySelector('[data-reset]').onclick=()=>set(original);
+ svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?.88:1.12)},{passive:false});
+ let drag=false,x=0,y=0;svg.addEventListener('pointerdown',e=>{drag=true;x=e.clientX;y=e.clientY;svg.classList.add('dragging');svg.setPointerCapture(e.pointerId)});svg.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-x,dy=e.clientY-y;x=e.clientX;y=e.clientY;const b=get(),r=svg.getBoundingClientRect();b[0]-=dx/r.width*b[2];b[1]-=dy/r.height*b[3];set(b)});svg.addEventListener('pointerup',()=>{drag=false;svg.classList.remove('dragging')});svg.addEventListener('pointercancel',()=>{drag=false;svg.classList.remove('dragging')});
+}
+function zonePath(rings,origin){let d='';(rings||[]).forEach(r=>{let x=0,y=0,pts=[];for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];pts.push([x/1000-origin.minX,y/-1000-origin.minY])}if(pts.length)d+='M'+pts.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L')+'Z'});return d}
+function chooseTerritory(code,results){selectedTerritory=String(code);const r=results.find(x=>String(x.code)===selectedTerritory);if(!r)return;$('#territoryInfo').innerHTML='<div><b>'+r.name+'</b><br><span>'+ (r.winner===0?game.name:game.opponentName)+' lidera neste território</span></div><strong style="color:'+(r.winner===0?game.color:'#db6570')+'">'+r.share.toFixed(1).replace('.',',')+'%</strong>';$$('#gameMap [data-territory]').forEach(p=>p.classList.toggle('selected',p.dataset.territory===selectedTerritory));}
+async function renderCampaignMap(){
+ const host=$('#gameMap');if(!host||!game)return;host.innerHTML='<div class="muted">Carregando mapa territorial…</div>';
+ try{
+  const data=await territoryResults();if(!$('#gameMap'))return;
+  if(game.office==='president'){
+   const doc=new DOMParser().parseFromString(await getStateSvg(),'image/svg+xml'),svg=doc.documentElement;
+   [...svg.querySelectorAll('path[data-uf]')].forEach(p=>{const r=data.find(x=>x.code===p.dataset.uf);p.setAttribute('fill',r?(r.winner===0?game.color:'#db6570'):'#b7c5d2');p.setAttribute('stroke','#fff');p.setAttribute('stroke-width','2.4');p.dataset.territory=r.code;const title=doc.createElementNS('http://www.w3.org/2000/svg','title');title.textContent=r.name+' · '+r.share.toFixed(1)+'%';p.appendChild(title)});
+   svg.setAttribute('class','map-svg');svg.setAttribute('preserveAspectRatio','xMidYMid meet');host.innerHTML=svgMapControls()+new XMLSerializer().serializeToString(svg);
+  }else{
+   const topo=await getTopo();let paths=[],box;
+   if(game.office==='governor'){
+    const byName=new Map(data.map(x=>[norm(x.name),x]));
+    paths=topo.features.filter(f=>f.p.uf===game.uf).map(f=>({code:String(f.p.id),name:f.p.n,d:f.d,r:byName.get(norm(f.p.n))})).filter(x=>x.r);
+   }else if(data.length===1&&data[0].geometry){
+    paths=[{code:String(data[0].code),name:data[0].name,d:data[0].geometry,r:data[0]}];
+   }else{
+    const zdata=await getZones(),m=topo.features.find(f=>f.p.uf===game.uf&&norm(f.p.n)===norm(game.city)),z=zdata.m[String(m.p.id)],byCode=new Map(data.map(x=>[String(x.code),x]));
+    paths=z.a.map((rings,i)=>({code:String(z.z[i]),name:'Zona '+z.z[i],d:zonePath(rings,topo),r:byCode.get(String(z.z[i]))})).filter(x=>x.r&&x.d);
+   }
+   if(!paths.length)throw Error('Não foi possível montar o mapa desta região.');
+   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;paths.forEach(p=>{const n=p.d.match(/-?\d+(?:\.\d+)?/g)||[];for(let i=0;i<n.length;i+=2){minX=Math.min(minX,+n[i]);minY=Math.min(minY,+n[i+1]);maxX=Math.max(maxX,+n[i]);maxY=Math.max(maxY,+n[i+1])}});
+   const pad=Math.max(maxX-minX,maxY-minY)*.025;box=[minX-pad,minY-pad,maxX-minX+pad*2,maxY-minY+pad*2];
+   const ps=paths.map(p=>'<path data-territory="'+p.code+'" d="'+p.d+'" fill="'+(p.r.winner===0?game.color:'#db6570')+'" stroke="#fff" stroke-width="1.2" vector-effect="non-scaling-stroke"><title>'+p.name+' · '+p.r.share.toFixed(1)+'%</title></path>').join('');
+   host.innerHTML=svgMapControls()+'<svg class="map-svg" viewBox="'+box.join(' ')+'" role="img" aria-label="Mapa da eleição">'+ps+'</svg>';
+  }
+  attachMapControls(host);host.querySelectorAll('[data-territory]').forEach(p=>p.addEventListener('click',()=>chooseTerritory(p.dataset.territory,data)));
+  $('#territoryList').innerHTML=data.map(r=>'<button class="territory-chip" data-code="'+r.code+'"><b>'+r.name+'</b><span style="color:'+(r.winner===0?game.color:'#db6570')+'">'+r.share.toFixed(1).replace('.',',')+'%</span></button>').join('');
+  $$('#territoryList [data-code]').forEach(b=>b.onclick=()=>chooseTerritory(b.dataset.code,data));
+  const first=data.find(x=>String(x.code)===String(selectedTerritory))||data[0];if(first)chooseTerritory(first.code,data);
+ }catch(e){host.innerHTML='<div class="muted" style="padding:25px;text-align:center">Mapa indisponível: '+e.message+'</div>';$('#territoryList').innerHTML=''}
+}
+function actionCards(){return ACTIONS.map(a=>'<div class="action"><div class="ico">'+a.icon+'</div><div><b>'+a.name+'</b><small>'+a.desc+'</small></div><div><div class="cost">'+money(a.cost)+'</div><button class="btn" data-action="'+a.id+'">FAZER</button></div></div>').join('')}
+function renderGame(){
+ if(!game)return;activeTab='campaign';const p=partyColor(),pct=(game.turn-1)/game.turns*100;
+ $('#mainPanel').innerHTML='<div class="panel-head"><div><span class="eyebrow">ELEIÇÃO · '+officeName().toUpperCase()+'</span><h3>'+game.name+' <span class="muted">· '+game.party+'</span></h3><small>'+getTarget()+' · Turno '+game.turn+' de '+game.turns+' · '+(game.actions)+'/3 ações</small></div><span class="pill">CAMPANHA ATIVA</span></div><div class="gamebar"><div class="metric gold"><span>VERBA</span><b>'+money(game.funds)+'</b></div><div class="metric"><span>ENERGIA</span><b>'+game.energy+'/10</b></div><div class="metric"><span>REPUTAÇÃO</span><b>'+game.reputation+'</b></div><div class="metric"><span>ORGANIZAÇÃO</span><b>'+game.organisation+'</b></div><div class="metric gold"><span>PESQUISA</span><b>'+game.poll.toFixed(1).replace('.',',')+'%</b></div></div><div class="tabs"><button class="tab active" data-tab="campaign">MAPA E CAMPANHA</button><button class="tab" data-tab="numbers">PESQUISAS</button><button class="tab" data-tab="news">NOTÍCIAS</button></div><div id="tabContent"></div>';
+ $$('#mainPanel [data-tab]').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+ renderSide();switchTab('campaign');save();
+}
+function renderSide(){
+ $('#sidePanel')?.remove();const side=document.createElement('aside');side.className='panel';side.id='sidePanel';side.innerHTML='<div class="panel-head"><div><h3>Central da campanha</h3><small>Seu desempenho nesta eleição</small></div><span class="pill">TURNO '+game.turn+'</span></div><div class="poll"><span class="tiny">INTENÇÃO DE VOTO ESTIMADA</span><br><strong>'+game.poll.toFixed(1).replace('.',',')+'%</strong><div class="track"><i style="width:'+clamp(game.poll,0,100)+'%;background:'+game.color+'"></i></div><span class="tiny">Adversário principal: '+game.opponentPoll.toFixed(1).replace('.',',')+'%</span></div><div class="panel-head"><div><h3>Recursos</h3><small>Administre suas escolhas.</small></div></div><div class="group"><span>Verba</span><div class="bar"><i style="width:'+clamp(game.funds/(game.office==='president'?2800000:1450000)*100,0,100)+'%;background:var(--gold)"></i></div><b>'+Math.round(game.funds/1000)+'k</b></div><div class="group"><span>Energia</span><div class="bar"><i style="width:'+game.energy*10+'%;background:#48b6a0"></i></div><b>'+game.energy+'/10</b></div><div class="group"><span>Reputação</span><div class="bar"><i style="width:'+game.reputation+'%;background:#6c9bf0"></i></div><b>'+game.reputation+'</b></div><div class="group"><span>Estrutura</span><div class="bar"><i style="width:'+game.organisation+'%;background:#b18ae4"></i></div><b>'+game.organisation+'</b></div><div class="notice"><b>ÚLTIMO ACONTECIMENTO</b><p>'+game.lastEvent+'</p></div><div class="round-actions"><button class="btn" id="saveBtn">Salvar</button><button class="btn danger" id="quitBtn">Sair</button></div>';
+ document.querySelector('.layout').appendChild(side);$('#saveBtn').onclick=()=>{save();toast('Partida salva!')};$('#quitBtn').onclick=()=>{if(confirm('Sair da partida? O progresso salvo será mantido.')){save();location.reload()}};
+}
+function switchTab(tab){
+ activeTab=tab;$$('#mainPanel [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));const host=$('#tabContent');
+ if(tab==='campaign'){
+  host.innerHTML='<div class="panel-head"><div><h3>Mapa da disputa · '+getTarget()+'</h3><small>Selecione uma área para consultar a força eleitoral simulada.</small></div><span class="pill">MAPA AO VIVO</span></div><div class="legend"><span><i style="background:'+game.color+'"></i>'+game.name+'</span><span><i style="background:#db6570"></i>Adversário</span></div><div class="map-wrap" id="gameMap"><span class="muted">Preparando mapa…</span></div><div class="territory-info" id="territoryInfo"><b>Selecione uma área</b><span>Os dados aparecem aqui.</span></div><div id="territoryList" class="territory-list"></div><div class="panel-head" style="margin-top:17px"><div><h3>Escolha suas ações</h3><small>Você pode realizar três ações por turno.</small></div><span class="pill">'+(3-game.actions)+' AÇÕES RESTANTES</span></div><div class="action-list">'+actionCards()+'</div><div class="round-actions"><button class="btn primary" id="endTurn" '+(game.actions===0?'disabled':'')+'>ENCERRAR TURNO ('+game.actions+'/3)</button><button class="btn" id="advanceTurn">PASSAR TURNO</button></div><p class="tiny">Debates especiais acontecem a cada cinco turnos. A simulação usa variação aleatória e não é pesquisa eleitoral real.</p>';
+  renderCampaignMap();$$('[data-action]').forEach(b=>b.onclick=()=>doAction(b.dataset.action));$('#endTurn').onclick=endTurn;$('#advanceTurn').onclick=endTurn;
+ }else if(tab==='numbers'){
+  host.innerHTML='<div class="panel-head"><div><h3>Pesquisas e cenário eleitoral</h3><small>Indicadores fictícios da sua partida.</small></div><span class="pill">TURNO '+game.turn+'</span></div><div class="result-row"><div class="result-candidate"><b>'+game.name+'</b><strong style="color:'+game.color+'">'+game.poll.toFixed(1).replace('.',',')+'%</strong><div class="track"><i style="width:'+game.poll+'%;background:'+game.color+'"></i></div></div><div class="result-candidate"><b>'+game.opponentName+'</b><strong style="color:#db6570">'+game.opponentPoll.toFixed(1).replace('.',',')+'%</strong><div class="track"><i style="width:'+game.opponentPoll+'%;background:#db6570"></i></div></div></div><div class="notice"><b>LEITURA DA DISPUTA</b><p>'+ (game.poll>game.opponentPoll+5?'Sua candidatura aparece na frente na pesquisa simulada. Mantenha uma campanha consistente.':game.opponentPoll>game.poll+5?'O adversário está à frente. A campanha ainda pode mudar o cenário.':'A disputa está equilibrada dentro da simulação.')+'</p></div><div class="panel-head" style="margin-top:15px"><div><h3>Força por grupos</h3><small>Indicadores simulados de reconhecimento.</small></div></div>'+GROUPS.map((g,i)=>{const v=clamp(35+game.reputation*.3+game.organisation*.15+Math.sin(i*3+game.turn)*12,8,92);return '<div class="group"><span>'+g+'</span><div class="bar"><i style="width:'+v+'%;background:'+game.color+'"></i></div><b>'+Math.round(v)+'</b></div>'}).join('');
+ }else{
+  host.innerHTML='<div class="panel-head"><div><h3>Notícias da campanha</h3><small>Histórico de acontecimentos e decisões.</small></div></div><div class="feed">'+(game.events.length?game.events.slice().reverse().map(e=>'<div class="feed-item"><span>'+e.icon+'</span><div><b>'+e.title+'</b><small>'+e.text+'</small></div></div>').join(''):'<p class="muted">Ainda não há notícias.</p>')+'</div>';
+ }
+}
+function doAction(id){
+ const a=ACTIONS.find(x=>x.id===id);if(!a||game.actions>=3)return toast('Você já usou as três ações deste turno.');
+ if(game.funds<a.cost)return toast('Verba insuficiente para essa ação.');
+ if(game.energy<a.energy)return toast('Energia insuficiente. Encerre o turno para recuperar.');
+ game.funds-=a.cost;game.energy-=a.energy;game.reputation=clamp(game.reputation+a.rep,0,100);game.organisation=clamp(game.organisation+(a.id==='alliance'?4:1),0,100);game.poll=clamp(game.poll+a.poll*(.65+Math.random()*.7),5,75);
+ const target=selectedTerritory||'national';game.territoryBoost[target]=(game.territoryBoost[target]||0)+a.reach*(.5+Math.random());
+ game.actions++;game.lastEvent=a.name+' concluída. A candidatura ganhou presença e reconhecimento.';
+ game.events.push({icon:a.icon,title:a.name,text:'Investimento de '+money(a.cost)+'. A pesquisa simulada foi atualizada.'});
+ save();renderGame();toast('Ação realizada!');
+}
+function endTurn(){
+ if(game.phase!=='campaign')return;
+ if(game.actions===0&&game.turn<game.turns)toast('Turno passado sem ações.');
+ const event=EVENTS[Math.floor(Math.random()*EVENTS.length)],delta=event[3]+(Math.random()-.5)*.8;
+ game.poll=clamp(game.poll+delta,5,75);game.opponentPoll=clamp(game.opponentPoll+(Math.random()-.48)*1.5,5,75);
+ game.reputation=clamp(game.reputation+event[4],0,100);game.energy=clamp(game.energy+4,0,10);game.funds=Math.max(0,game.funds+ (game.office==='president'?70000:35000));
+ game.lastEvent=event[1]+': '+event[2];game.events.push({icon:event[0],title:event[1],text:event[2]});
+ game.actions=0;game.turn++;
+ if(game.turn>game.turns){game.turn=game.turns;game.phase='election';startElection();return}
+ if((game.turn-1)%5===0)showDebate();
+ save();renderGame();toast('Novo turno! '+event[1]);
+}
+function showDebate(){
+ const result=Math.random();const impact=result>.54?1.8:-.9;game.poll=clamp(game.poll+impact,5,75);game.reputation=clamp(game.reputation+(impact>0?2:-1),0,100);
+ game.lastEvent='Debate eleitoral: '+(impact>0?'sua participação foi bem avaliada na simulação.':'o resultado do debate não favoreceu sua candidatura.');
+ game.events.push({icon:'🎙️',title:'Debate eleitoral',text:game.lastEvent});
+}
+function startElection(){
+ game.phase='election';save();$('#mainPanel').innerHTML='<div class="result-head"><span class="eyebrow">DIA DA ELEIÇÃO</span><h2>Apuração em andamento</h2><p class="muted">Os boletins simulados estão chegando território por território.</p></div><div class="progressline"><i id="apBar" style="width:0%"></i></div><p id="apStatus" class="tiny" style="text-align:center">Preparando totalização…</p><div class="map-wrap" id="gameMap" style="margin-top:14px"><span class="muted">Carregando mapa da apuração…</span></div><div class="result-row" style="margin-top:12px"><div class="result-candidate"><b>'+game.name+'</b><strong id="apMine">0</strong></div><div class="result-candidate"><b>'+game.opponentName+'</b><strong id="apOther">0</strong></div></div>';
+ territoryResults().then(async data=>{
+  game.results=data;let totalMine=0,totalOther=0,done=0;const host=$('#gameMap');
+  if(game.office==='president'){const doc=new DOMParser().parseFromString(await getStateSvg(),'image/svg+xml'),svg=doc.documentElement;svg.setAttribute('class','map-svg');host.innerHTML=new XMLSerializer().serializeToString(svg)}
+  else{await renderCampaignMap()}
+  const step=()=>{if(done>=data.length){finishElection(data,totalMine,totalOther);return}
+   const r=data[done];totalMine+=r.playerVotes;totalOther+=r.opponentVotes;done++;
+   $('#apBar').style.width=(done/data.length*100)+'%';$('#apStatus').textContent='Territórios totalizados: '+done+' de '+data.length+' · '+r.name+' recebeu boletim.';
+   $('#apMine').textContent=fmt(totalMine);$('#apOther').textContent=fmt(totalOther);
+   const path=$('#gameMap [data-territory="'+CSS.escape(String(r.code))+'"]');if(path)path.setAttribute('fill',r.playerVotes>=r.opponentVotes?game.color:'#db6570');
+   apTimer=setTimeout(step,Math.max(130,650-data.length*3));
+  };step();
+ }).catch(e=>{clearTimeout(apTimer);$('#apStatus').textContent='Falha ao carregar mapa: '+e.message;toast('Confira o nome da cidade e tente novamente.')});
+}
+function finishElection(data,mine,other){
+ const share=mine/(mine+other)*100,won=mine>other,needRunoff=(game.office==='president'||game.office==='governor'||(game.office==='mayor'&&game.city.toLowerCase()==='fortaleza'))&&share<50;
+ game.results={data,mine,other,share,won,needRunoff};game.phase='result';save();
+ $('#mainPanel').innerHTML='<div class="result-head"><span class="eyebrow">RESULTADO DA ELEIÇÃO</span><div class="winner">'+(needRunoff?'SEGUNDO TURNO':won?'VITÓRIA':'RESULTADO FINAL')+'</div><h2>'+(needRunoff?'Disputa segue para o segundo turno':won?'Você venceu a eleição!':'A candidatura não venceu')+'</h2><p class="muted">'+officeName()+' · '+getTarget()+'</p></div><div class="result-row"><div class="result-candidate"><b>'+game.name+'</b><strong style="color:'+game.color+'">'+share.toFixed(2).replace('.',',')+'%</strong><small>'+fmt(mine)+' votos</small></div><div class="result-candidate"><b>'+game.opponentName+'</b><strong style="color:#db6570">'+(100-share).toFixed(2).replace('.',',')+'%</strong><small>'+fmt(other)+' votos</small></div></div><div class="panel-head" style="margin-top:15px"><div><h3>Mapa final da eleição</h3><small>Territórios coloridos pelo vencedor local.</small></div></div><div class="map-wrap" id="finalMap"></div><div class="territory-list" id="finalTerritories"></div><div class="round-actions"><button class="btn primary" id="newGame">NOVA ELEIÇÃO</button><button class="btn" id="home">MENU PRINCIPAL</button></div>';
+ renderFinalMap(data);$('#newGame').onclick=()=>location.reload();$('#home').onclick=()=>location.reload();
+}
+async function renderFinalMap(data){
+ const host=$('#finalMap');try{
+  if(game.office==='president'){const doc=new DOMParser().parseFromString(await getStateSvg(),'image/svg+xml'),svg=doc.documentElement;data.forEach(r=>{const p=svg.querySelector('[data-uf="'+r.code+'"]');if(p)p.setAttribute('fill',r.winner===0?game.color:'#db6570')});svg.setAttribute('class','map-svg');host.innerHTML=svgMapControls()+new XMLSerializer().serializeToString(svg)}
+  else{await renderCampaignMap();const source=$('#gameMap');if(source)host.innerHTML=source.innerHTML}
+  $('#finalTerritories').innerHTML=data.map(r=>'<span class="pill">'+r.name+': '+(r.winner===0?game.name:game.opponentName)+'</span>').join(' ');
+  attachMapControls(host);
+ }catch(e){host.textContent='Mapa final indisponível.'}
+}
+function showHome(){clearTimeout(apTimer);game=null;$('#sidePanel')?.remove();$('#mainPanel').innerHTML='<div class="panel-head"><div><h3>Monte sua candidatura</h3><small>Configure a eleição antes de começar a campanha.</small></div><span class="pill">NOVA PARTIDA</span></div><div class="tiny">Recarregue a página para abrir a tela inicial novamente.</div>'}
+$('#startHero').onclick=()=>$('#candidate').focus();$('#createBtn').onclick=createGame;$('#officeChoices').onclick=e=>{const b=e.target.closest('[data-office]');if(b)setOffice(b.dataset.office)};
+['candidate','party','color'].forEach(id=>$('#'+id).addEventListener('input',refreshPreview));
+$('#photo').onchange=e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{photoData=reader.result;refreshPreview()};reader.readAsDataURL(file)};
+$('#continueBtn').onclick=()=>{const s=load();if(!s)return toast('Nenhuma partida salva.');game=s;if(game.phase==='campaign')renderGame();else if(game.phase==='result')finishElection(game.results.data,game.results.mine,game.results.other);else renderGame()};
+$('#resetBtn').onclick=()=>{if(confirm('Começar uma nova partida? A campanha salva será substituída.')){localStorage.removeItem('maioria-save');location.reload()}};
+$('#howBtn').onclick=()=>alert('COMO JOGAR\\n\\n1. Escolha o cargo, estado e cidade quando necessário.\\n2. Crie sua candidatura.\\n3. A cada turno, faça até três ações.\\n4. Acompanhe o mapa, pesquisas, verba e energia.\\n5. Eventos e debates mudam o cenário.\\n6. Ao final, acompanhe a apuração territorial.\\n\\nOs resultados são fictícios e não representam pesquisas reais.');
+refreshPreview();setOffice('president');
+</script></body></html>
