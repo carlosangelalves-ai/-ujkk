@@ -654,7 +654,35 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
     <div class="setting-block" style="margin-top:14px">
       <button id="toggleAdvantages" class="btn" style="width:100%">＋ PREFERÊNCIAS POR LOCAL (OPCIONAL)</button>
       <div id="advantagesPanel" class="hidden" style="margin-top:10px">
-        <p class="help">Em eleição estadual, aparecem todos os municípios do estado; em eleição municipal, aparecem todas as zonas da cidade. Escolha pelo NOME qual dos candidatos cadastrados (1º, 2º, 3º, 4º etc.) recebe a vantagem. Leve, moderada ou forte aumenta a chance de votos, mas NÃO define a colocação final: o candidato pode terminar em qualquer posição.</p>
+        <p class="help">Você pode distribuir a vantagem de uma só vez para um candidato e depois personalizar cada município, zona ou local individualmente. A vantagem aumenta a chance de votos, mas não garante vitória.</p>
+        <div class="editor-card" style="margin:12px 0;grid-column:1/-1">
+          <h3>VANTAGEM COLETIVA</h3>
+          <div class="config-grid">
+            <div class="field">
+              <label for="bulkAdvantageCandidate">CANDIDATO</label>
+              <select id="bulkAdvantageCandidate"><option value="">Selecione um candidato</option></select>
+            </div>
+            <div class="field">
+              <label for="bulkAdvantageScope">ONDE APLICAR</label>
+              <select id="bulkAdvantageScope">
+                <option value="all">Todas as unidades</option>
+                <option value="half">Metade das unidades (sorteadas)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bulkAdvantageStrength">INTENSIDADE</label>
+              <select id="bulkAdvantageStrength">
+                <option value="light">Leve</option>
+                <option value="medium" selected>Moderada</option>
+                <option value="strong">Forte</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" id="applyBulkAdvantageBtn" class="btn primary" style="width:100%;margin-top:10px">APLICAR VANTAGEM COLETIVA</button>
+          <p id="bulkAdvantageMessage" class="help" aria-live="polite" style="margin-top:8px">Escolha o candidato e se a vantagem será aplicada em todas as unidades ou em metade delas.</p>
+        </div>
+        <h3 style="margin:14px 0 4px">AJUSTAR UNIDADE POR UNIDADE</h3>
+        <p class="help" style="margin-bottom:8px">Depois da distribuição coletiva, você pode trocar o candidato, a intensidade ou retirar a vantagem de qualquer unidade.</p>
         <div id="advantageEditor" class="editor-list"></div>
       </div>
     </div>
@@ -917,6 +945,7 @@ function renderAdvantageEditor(){
   const isPlaceholder=value=>/^Candidato\\s+\\d+$/i.test(value);
   return typed&&!isPlaceholder(typed)?typed:(saved&&!isPlaceholder(saved)?saved:'');
  });
+ updateBulkAdvantageCandidateOptions(names);
  const rows=getAdvantageUnitsForEditor();
  const previous=new Map([...$('advantageEditor').querySelectorAll('[data-advantage]')].map((select,i)=>[
   select.dataset.advantageUnit||'',
@@ -948,6 +977,49 @@ function renderAdvantageEditor(){
    '</div>'+
   '</div>';
  }).join('');
+}
+function updateBulkAdvantageCandidateOptions(names){
+ const select=$('bulkAdvantageCandidate');
+ if(!select)return;
+ const previous=select.value;
+ const options=names.map((candidate,index)=>candidate?'<option value="'+index+'">'+esc(candidate)+'</option>':'').join('');
+ select.innerHTML='<option value="">Selecione um candidato</option>'+options;
+ if(previous&&[...select.options].some(option=>option.value===previous))select.value=previous;
+ else{
+  const first=[...select.options].find(option=>option.value!=='');
+  select.value=first?first.value:'';
+ }
+}
+function applyBulkAdvantage(){
+ const selects=[...$('advantageEditor').querySelectorAll('[data-advantage]')];
+ const candidateSelect=$('bulkAdvantageCandidate');
+ const candidateId=Number(candidateSelect?.value);
+ const candidateName=candidateSelect?.selectedOptions?.[0]?.textContent||'';
+ const message=$('bulkAdvantageMessage');
+ if(!selects.length){message.textContent='Carregue primeiro a lista de unidades para distribuir as vantagens.';return}
+ if(!candidateSelect||candidateSelect.value===''||!Number.isInteger(candidateId)||candidateId<0){
+  message.textContent='Selecione um candidato antes de aplicar a vantagem coletiva.';return;
+ }
+ const strength=$('bulkAdvantageStrength').value||'medium';
+ const mode=$('bulkAdvantageScope').value;
+ const chosen=new Set();
+ if(mode==='half'){
+  const order=Array.from({length:selects.length},(_,index)=>index);
+  for(let i=order.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [order[i],order[j]]=[order[j],order[i]];
+  }
+  order.slice(0,Math.ceil(order.length/2)).forEach(index=>chosen.add(index));
+ }else{
+  selects.forEach((_,index)=>chosen.add(index));
+ }
+ selects.forEach((select,index)=>{
+  select.value=chosen.has(index)?String(candidateId):'-1';
+  const strengthSelect=$('strength'+index);
+  if(strengthSelect)strengthSelect.value=strength;
+ });
+ const amount=chosen.size;
+ message.textContent='Vantagem de '+candidateName+' aplicada em '+amount+' de '+selects.length+' unidade(s). '+(amount<selects.length?'As demais ficaram sem preferência. ':'')+'Agora você pode personalizar qualquer unidade individualmente abaixo.';
 }
 function parseDelimitedLine(line,delimiter){
  const cells=[];let value='',quoted=false;
@@ -1932,6 +2004,7 @@ function bindEvents(){
  $('geoRegion').addEventListener('change',updateGeoElectorate);
  $('geoCity').addEventListener('change',async()=>{await updateGeoElectorate();renderAdvantageEditor();});
  $('applyAdvantagesLiveBtn').addEventListener('click',applyLiveAdvantages);
+ $('applyBulkAdvantageBtn').addEventListener('click',applyBulkAdvantage);
  $('candidateCount').addEventListener('change',()=>{
   const n=Number($('candidateCount').value);
   if(Number.isInteger(n)&&n>=2&&n<=10)renderCandidateEditor();
