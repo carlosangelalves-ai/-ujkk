@@ -1577,11 +1577,11 @@ function renderWinnerMap(){
  return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">'+(isPresidential?'O Brasil aparece dividido em municípios; cada município recebe a cor do candidato que lidera no respectivo estado.':isState?'Zoom automático no estado selecionado: cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.')+'</div></div><b>'+rows.length+(isPresidential?' municípios':isState?' municípios':' áreas')+'</b></div><div class="winner-map-legend">'+legend+'</div><div class="winner-map-sub" style="margin:0 0 8px">Use o botão +/− ou a rodinha do mouse para dar zoom. Clique e arraste o mapa para navegar; ↺ restaura a visão inicial.</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
 }
 let winnerMapTopoPromise=null,winnerMapZonesPromise=null,winnerMapRenderToken=0;
-const WINNER_MAP_TOPO_URL='https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/brasil.topo.json';
+const WINNER_MAP_TOPO_URL='./brasil.topo.json';
 const WINNER_MAP_ZONES_URL='https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/zonas.json';
 const WINNER_MAP_TOPO_FALLBACK_URL='https://cdn.jsdelivr.net/gh/bpinheiroms/open-apuracao-brazil@main/public/data/brasil.topo.json';
 async function winnerMapJson(url){
- const sources=url===WINNER_MAP_TOPO_URL?[url,WINNER_MAP_TOPO_FALLBACK_URL]:[url];
+ const sources=url===WINNER_MAP_TOPO_URL?[url,WINNER_MAP_TOPO_FALLBACK_URL,'https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/brasil.topo.json']:[url];
  let lastError=null;
  for(const source of sources){
   try{
@@ -1592,7 +1592,7 @@ async function winnerMapJson(url){
    return data;
   }catch(error){lastError=error}
  }
- throw new Error('Não foi possível baixar a malha geográfica. '+(lastError?.message||'Verifique sua conexão.'));
+ throw new Error('Não foi possível carregar a malha geográfica. '+(lastError?.message||'Verifique sua conexão.'));
 }
 function winnerMapTopology(){
  if(!winnerMapTopoPromise)winnerMapTopoPromise=winnerMapJson(WINNER_MAP_TOPO_URL).then(decodeWinnerMapTopology).catch(error=>{winnerMapTopoPromise=null;throw error});
@@ -1816,7 +1816,10 @@ function renderUnits(){
   </div>`;
  }).join('');
  $('unitResults').innerHTML=filters+renderWinnerMap()+cards;
- initWinnerGeoMap();
+ initWinnerGeoMap().catch(error=>{
+  const status=$('winnerGeoStatus');
+  if(status)status.textContent='Não foi possível desenhar o mapa: '+(error?.message||'erro desconhecido')+'. Atualize a página e tente novamente.';
+ });
  $('unitResults').querySelectorAll('[data-map-unit]').forEach(button=>button.addEventListener('click',()=>{const target=$('map-unit-'+button.dataset.mapUnit);target?.scrollIntoView({behavior:'smooth',block:'center'});target?.animate([{outline:'3px solid #4d9ee9'},{outline:'3px solid transparent'}],{duration:1100});}));
  $('unitResults').querySelectorAll('[data-result-kind]').forEach(button=>button.addEventListener('click',()=>{unitsGeoKind=button.dataset.resultKind;unitsGeoLetter='TODAS';renderUnits();}));
  $('unitResults').querySelectorAll('[data-result-letter]').forEach(button=>button.addEventListener('click',()=>{unitsGeoLetter=button.dataset.resultLetter;renderUnits();}));
