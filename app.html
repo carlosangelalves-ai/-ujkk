@@ -1726,10 +1726,10 @@ function winnerMapBounds(rows){
  viewBox.x+=minX;viewBox.y+=minY;
  return viewBox;
 }
-async function initWinnerGeoMapTarget(elementId,statusId,presidentialView='default'){
+async function initWinnerGeoMapTarget(elementId,statusId,presidentialView='default',sharedToken=null){
  const el=$(elementId);if(!el)return;
  const status=$(statusId);
- const token=++winnerMapRenderToken;
+ const token=sharedToken==null?++winnerMapRenderToken:sharedToken;
  const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city',isPresidential=config.geo?.scope==='presidential';
  if(!isState&&!isCity&&!isPresidential){status.textContent='Escolha um tipo de eleição geográfica nas configurações para abrir o mapa.';return;}
  try{
@@ -1797,9 +1797,10 @@ async function initWinnerGeoMapTarget(elementId,statusId,presidentialView='defau
 }
 async function initWinnerGeoMap(){
  if(config.geo?.scope==='presidential'){
+  const token=++winnerMapRenderToken;
   await Promise.all([
-   initWinnerGeoMapTarget('winnerGeoMapStates','winnerGeoStatusStates','states'),
-   initWinnerGeoMapTarget('winnerGeoMapMunicipalities','winnerGeoStatusMunicipalities','municipalities')
+   initWinnerGeoMapTarget('winnerGeoMapStates','winnerGeoStatusStates','states',token),
+   initWinnerGeoMapTarget('winnerGeoMapMunicipalities','winnerGeoStatusMunicipalities','municipalities',token)
   ]);
   return;
  }
