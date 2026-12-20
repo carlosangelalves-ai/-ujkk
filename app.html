@@ -453,7 +453,9 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <style>
 #winnerGeoMap{height:520px;width:100%;position:relative;overflow:hidden;border-radius:14px;background:#e8eef4;border:1px solid #d5e0eb;z-index:1}
-#winnerGeoMap .winner-map-svg{display:block;width:100%;height:100%;touch-action:pan-y}
+#winnerGeoMap .winner-map-svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
+#winnerGeoMap .winner-map-svg.is-dragging{cursor:grabbing}
+#winnerGeoMap .winner-map-tools button{touch-action:manipulation}
 #winnerGeoMap .winner-map-shape{stroke:#fff;stroke-width:.65;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;transition:filter .12s}
 #winnerGeoMap .winner-map-shape:hover{stroke:#172638;stroke-width:1.6;filter:brightness(.92)}
 #winnerGeoMap .winner-map-tools{position:absolute;right:10px;top:10px;z-index:2;display:flex;gap:5px}
@@ -1572,7 +1574,7 @@ function renderWinnerMap(){
  const title=isPresidential?'MAPA NACIONAL — PRESIDÊNCIA DA REPÚBLICA':isState?'MAPA DOS MUNICÍPIOS — '+(stateNames[config.geo.uf]||config.geo.uf):isCity?'MAPA DAS ZONAS ELEITORAIS — '+(config.geo.city||'Município'):'MAPA GEOGRÁFICO DOS RESULTADOS';
  const winners={};rows.forEach(r=>{if(r.leader&&r.valid>0)winners[r.leader.id]=(winners[r.leader.id]||0)+1});
  const legend=ids.map(id=>'<span class="winner-map-legend-item"><i class="winner-map-swatch" style="background:'+candidateColor(id)+'"></i>'+esc(config.candidates[id])+' · '+(winners[id]||0)+' áreas</span>').join('');
- return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">'+(isPresidential?'Cada estado recebe a cor do candidato que está liderando nele.':isState?'Zoom automático no estado selecionado: cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.')+'</div></div><b>'+rows.length+(isPresidential?' estados':isState?' municípios':' áreas')+'</b></div><div class="winner-map-legend">'+legend+'</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
+ return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">'+(isPresidential?'Cada estado recebe a cor do candidato que está liderando nele.':isState?'Zoom automático no estado selecionado: cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.')+'</div></div><b>'+rows.length+(isPresidential?' estados':isState?' municípios':' áreas')+'</b></div><div class="winner-map-legend">'+legend+'</div><div class="winner-map-sub" style="margin:0 0 8px">Use o botão +/− ou a rodinha do mouse para dar zoom. Clique e arraste o mapa para navegar; ↺ restaura a visão inicial.</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
 }
 let winnerMapTopoPromise=null,winnerMapZonesPromise=null,winnerMapRenderToken=0;
 const WINNER_MAP_TOPO_URL='https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/brasil.topo.json';
@@ -1644,22 +1646,62 @@ function winnerMapSvg(pathRows,viewBox,label){
  return '<svg class="winner-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet" role="group" aria-label="'+esc(label)+'">'+paths+'</svg>';
 }
 function attachWinnerMapInteractions(el){
+ const svg=el.querySelector('svg'),initial=svg?.getAttribute('viewBox');
+ if(!svg||!initial)return;
+ const original=initial.trim().split(/\\s+/).map(Number);
+ let dragging=false,moved=false,lastX=0,lastY=0,suppressClick=false;
+ const getBox=()=> (svg.getAttribute('viewBox')||initial).trim().split(/\\s+/).map(Number);
+ const setBox=box=>svg.setAttribute('viewBox',box.map(value=>Number(value.toFixed(4))).join(' '));
+ const zoomAt=(factor,px=.5,py=.5)=>{
+  const box=getBox(),width=box[2]*factor,height=box[3]*factor;
+  const x=box[0]+(box[2]-width)*px,y=box[1]+(box[3]-height)*py;
+  const minW=original[2]/24,maxW=original[2]*3;
+  if(width<minW||width>maxW)return;
+  setBox([x,y,width,height]);
+ };
  el.querySelectorAll('[data-map-unit]').forEach(path=>{
   const go=()=>{
    const target=$('map-unit-'+path.dataset.mapUnit);
    if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.animate([{outline:'3px solid #4d9ee9'},{outline:'3px solid transparent'}],{duration:1100});}
   };
-  path.addEventListener('click',go);
+  path.addEventListener('click',event=>{if(suppressClick){event.preventDefault();event.stopPropagation();suppressClick=false;return;}go();});
   path.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();go();}});
  });
- const svg=el.querySelector('svg'),initial=svg?.getAttribute('viewBox');
+ svg.addEventListener('pointerdown',event=>{
+  if(event.button!==0)return;
+  dragging=true;moved=false;lastX=event.clientX;lastY=event.clientY;
+  svg.classList.add('is-dragging');
+  try{svg.setPointerCapture(event.pointerId)}catch(e){}
+ });
+ svg.addEventListener('pointermove',event=>{
+  if(!dragging)return;
+  const dx=event.clientX-lastX,dy=event.clientY-lastY;
+  if(Math.abs(dx)+Math.abs(dy)>2)moved=true;
+  lastX=event.clientX;lastY=event.clientY;
+  const box=getBox(),rect=svg.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  box[0]-=dx/rect.width*box[2];box[1]-=dy/rect.height*box[3];
+  setBox(box);
+ });
+ const stopDrag=event=>{
+  if(!dragging)return;
+  dragging=false;svg.classList.remove('is-dragging');
+  if(moved){suppressClick=true;setTimeout(()=>{suppressClick=false;},0);}
+  try{svg.releasePointerCapture(event.pointerId)}catch(e){}
+ };
+ svg.addEventListener('pointerup',stopDrag);
+ svg.addEventListener('pointercancel',stopDrag);
+ svg.addEventListener('wheel',event=>{
+  event.preventDefault();
+  const rect=svg.getBoundingClientRect();
+  const px=Math.max(0,Math.min(1,(event.clientX-rect.left)/rect.width));
+  const py=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
+  zoomAt(event.deltaY<0?.82:1.22,px,py);
+ },{passive:false});
  el.querySelectorAll('[data-map-zoom]').forEach(button=>button.addEventListener('click',()=>{
-  if(!svg||!initial)return;
-  const current=(svg.getAttribute('viewBox')||initial).split(/\s+/).map(Number);
-  const factor=button.dataset.mapZoom==='in'?.78:1.28;
-  const width=current[2]*factor,height=current[3]*factor;
-  svg.setAttribute('viewBox',(current[0]+(current[2]-width)/2)+' '+(current[1]+(current[3]-height)/2)+' '+width+' '+height);
+  zoomAt(button.dataset.mapZoom==='in'?.78:1.28);
  }));
+ el.querySelector('[data-map-reset]')?.addEventListener('click',()=>setBox(original));
 }
 async function initWinnerGeoMap(){
  const el=$('winnerGeoMap');if(!el)return;
@@ -1683,7 +1725,7 @@ async function initWinnerGeoMap(){
    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
    rows.forEach(row=>{const values=row.d.match(/-?[0-9]+(?:\.[0-9]+)?/g)||[];for(let i=0;i<values.length;i+=2){const x=Number(values[i]),y=Number(values[i+1]);minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}});
    const viewBox=winnerMapViewBox(maxX-minX,maxY-minY);viewBox.x+=minX;viewBox.y+=minY;
-   el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button></div>'+winnerMapSvg(rows,viewBox,isPresidential?'Mapa nacional por estado':'Mapa de municípios do estado selecionado');
+   el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button><button type="button" data-map-reset aria-label="Voltar ao enquadramento inicial">↺</button></div>'+winnerMapSvg(rows,viewBox,isPresidential?'Mapa nacional por estado':'Mapa de municípios do estado selecionado');
    attachWinnerMapInteractions(el);
    const colored=rows.filter(row=>row.index!=null).length;
    status.textContent=isPresidential?'Mapa do Brasil com '+rows.length.toLocaleString('pt-BR')+' municípios, agrupados pelas 27 unidades da Federação. Cada município recebe a cor do líder no respectivo estado.': 'Zoom automático no estado '+(stateNames[uf]||uf)+': '+rows.length.toLocaleString('pt-BR')+' municípios exibidos, '+colored+' vinculados aos resultados da apuração. Malha municipal baseada no IBGE, via Open Apuração Brazil.';
@@ -1725,7 +1767,7 @@ async function initWinnerGeoMap(){
   });
   const viewBox=winnerMapViewBox(maxX-minX,maxY-minY);
   viewBox.x+=minX;viewBox.y+=minY;
-  el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button></div>'+winnerMapSvg(rows,viewBox,'Mapa aproximado das zonas eleitorais de '+city);
+  el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button><button type="button" data-map-reset aria-label="Voltar ao enquadramento inicial">↺</button></div>'+winnerMapSvg(rows,viewBox,'Mapa aproximado das zonas eleitorais de '+city);
   attachWinnerMapInteractions(el);
   status.innerHTML='Zonas aproximadas a partir dos locais de votação; <b>não são limites oficiais do TSE</b>. Dados geográficos do <a href="https://github.com/bpinheiroms/open-apuracao-brazil" target="_blank" rel="noopener noreferrer">Open Apuração Brazil</a>. Clique em uma zona para destacar o resultado correspondente.';
  }catch(error){
