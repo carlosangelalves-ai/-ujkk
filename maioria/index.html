@@ -155,24 +155,43 @@ function mapDecode(t){
 async function getTopo(){if(!mapCache)mapCache=fetch('../brasil.topo.json').then(r=>{if(!r.ok)throw Error('Malha municipal não encontrada');return r.json()}).then(mapDecode);return mapCache}
 async function getZones(){if(!zoneCache)zoneCache=fetch('../zonas.json').then(r=>{if(!r.ok)throw Error('Arquivo de zonas não encontrado');return r.json()});return zoneCache}
 async function getStateSvg(){if(!svgCache)svgCache=fetch('../mapa-brasil-estados.svg').then(r=>{if(!r.ok)throw Error('Mapa nacional não encontrado');return r.text()});return svgCache}
-function territoriesFromMap(){
- return getTopo().then(async topo=>{
-  if(game.office==='president')return Object.keys(UFS).map(code=>({code,name:UFS[code],weight:topo.features.filter(f=>f.p.uf===code).reduce((s,f)=>s+(+f.p.p||1),0)}));
-  if(game.office==='governor')return topo.features.filter(f=>f.p.uf===game.uf).map(f=>({code:f.p.id,name:f.p.n,weight:+f.p.p||10000}));
-  const m=topo.features.find(f=>f.p.uf===game.uf&&norm(f.p.n)===norm(game.city));
-  if(!m)throw Error('Município não localizado na malha geográfica. Confira o nome.');
-  const zones=await getZones(),z=zones.m[String(m.p.id)];
-  if(!z||!z.z||!z.a) return [{code:m.p.id,name:game.city,weight:+m.p.p||10000,geometry:m.d}];
-  return z.z.map((code,i)=>({code:String(code),name:'Zona '+code,weight:+z.el[i]||10000,geometry:z.a[i],zone:true,origin:topo}));
- });
+function municipalityElectorate(feature,zones){
+ const record=zones&&zones.m?zones.m[String(feature.p.id)]:null;
+ const total=record&&Array.isArray(record.el)?record.el.reduce((sum,n)=>sum+(Number(n)||0),0):0;
+ return total>0?{weight:total,estimated:false}:{weight:Math.max(1,Number(feature.p.p)||1),estimated:true};
+}
+async function territoriesFromMap(){
+ const topo=await getTopo(),zones=await getZones();
+ if(game.office==='president'){
+  return Object.keys(UFS).map(code=>{
+   const features=topo.features.filter(f=>f.p.uf===code),values=features.map(f=>municipalityElectorate(f,zones));
+   return {code,name:UFS[code],weight:values.reduce((sum,x)=>sum+x.weight,0),estimated:values.some(x=>x.estimated)};
+  });
+ }
+ if(game.office==='governor'){
+  return topo.features.filter(f=>f.p.uf===game.uf).map(f=>{
+   const e=municipalityElectorate(f,zones);
+   return {code:String(f.p.id),name:f.p.n,weight:e.weight,estimated:e.estimated};
+  });
+ }
+ const m=topo.features.find(f=>f.p.uf===game.uf&&norm(f.p.n)===norm(game.city));
+ if(!m)throw Error('Município não localizado na malha geográfica. Confira o nome.');
+ const z=zones.m[String(m.p.id)];
+ if(!z||!z.z||!z.a){
+  const e=municipalityElectorate(m,zones);
+  return [{code:String(m.p.id),name:game.city,weight:e.weight,estimated:true,geometry:m.d}];
+ }
+ return z.z.map((code,i)=>({code:String(code),name:'Zona '+code,weight:Number(z.el[i])||1,estimated:false,geometry:z.a[i],zone:true,origin:topo}));
 }
 async function territoryResults(){
- const units=await territoriesFromMap(),sum=units.reduce((s,u)=>s+u.weight,0)||units.length;
+ const units=await territoriesFromMap();territoryCache=units;
+ const active=(Number(game.campaignMoves)||0)>0;
  return units.map((u,i)=>{
-  const base=candidateScore()-game.opponentPoll;
+  const base=candidateScore()-(game.opponentPoll+supportBonus('opponent'));
   const variation=Math.sin((i+2)*19.91)*8+Math.cos((i+4)*8.17)*4;
-  const local=clamp(50+(base+variation)*.9+(game.territoryBoost[u.code]||0),7,93);
-  return {...u,share:local,winner:local>=50?0:1,playerVotes:Math.round(120000*u.weight/sum*local/100),opponentVotes:Math.round(120000*u.weight/sum*(100-local)/100)};
+  const local=clamp(50+(base+variation)*.9*campaignStrength(u.code)+(game.territoryBoost[u.code]||0),7,93);
+  const margin=local-50,winner=!active||Math.abs(margin)<1.25?null:(margin>0?0:1);
+  return {...u,share:local,winner,playerVotes:Math.round(u.weight*local/100),opponentVotes:Math.round(u.weight*(100-local)/100),totalElectorate:u.weight};
  });
 }
 function svgMapControls(){return '<div class="map-tools"><button data-zoom="in">+</button><button data-zoom="out">−</button><button data-reset>↺</button></div>'}
