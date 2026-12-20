@@ -316,6 +316,59 @@ header.panel:after{right:20%;top:4px;font-size:112px;opacity:.11}
  #statusText[data-status="running"]:before{animation:none}
 }
 </style>
+
+<style>
+/* POLIMENTO FINAL — interface de jogo, hierarquia e leitura */
+:root{--brand:#326bc0;--brand2:#39a6b4;--mint:#20a884;--shadow-soft:0 12px 30px rgba(43,86,145,.09)}
+body{background:radial-gradient(ellipse at 10% 0%,rgba(117,190,255,.30),transparent 32%),radial-gradient(ellipse at 90% 18%,rgba(164,230,210,.36),transparent 30%),linear-gradient(145deg,#edf5ff,#f9fbff 48%,#eaf8f4)}
+main{gap:18px}
+.panel{box-shadow:var(--shadow-soft),0 2px 5px rgba(49,82,126,.035);border-color:#d8e6f5}
+header.panel{background:linear-gradient(118deg,#214f9b 0%,#367bc9 52%,#45aaa9 100%);min-height:158px}
+header.panel:before{content:"";position:absolute;width:320px;height:320px;border:1px solid rgba(255,255,255,.14);border-radius:50%;right:-65px;top:-115px;box-shadow:0 0 0 28px rgba(255,255,255,.035),0 0 0 58px rgba(255,255,255,.025);pointer-events:none}
+header.panel:after{content:"🗳️";right:19%;top:20px;font-size:105px;opacity:.10}
+.header-kicker{letter-spacing:.19em}
+.header-subtitle{font-size:14px;max-width:520px}
+.control-layout{gap:18px}
+.counting-panel{border-top:4px solid #28a88a}
+.save-panel{border-top:4px solid #f2bd54}
+.settings-main-panel{border-top:4px solid #69a9df}
+.section-head{gap:14px}
+.section-kicker{color:#7390b4;letter-spacing:.17em}
+h2{letter-spacing:-.015em}
+.btn{letter-spacing:.012em}
+.btn.primary{background:linear-gradient(135deg,#1aa77e,#238eb4)}
+.btn.gold{background:linear-gradient(135deg,#ffdb88,#f4b84e)}
+#startBtn{position:relative;overflow:hidden}
+#startBtn:not(:disabled):hover{filter:saturate(1.08)}
+#progressText{font-variant-numeric:tabular-nums}
+.progress{height:17px;border-radius:999px}
+.progress-fill{position:relative;overflow:hidden}
+.progress-fill:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.36) 50%,transparent 80%);background-size:220% 100%;animation:progressShimmer 2.8s linear infinite}
+@keyframes progressShimmer{to{background-position:-220% 0}}
+.tabs{position:sticky;top:8px;z-index:10;padding:7px;border:1px solid rgba(210,225,243,.9);border-radius:17px;background:rgba(247,250,255,.88);backdrop-filter:blur(12px);box-shadow:0 8px 22px rgba(49,82,126,.08)}
+.tabs .btn{box-shadow:none;border-color:transparent;background:transparent}
+.tabs .tab.active{background:linear-gradient(135deg,#315fa9,#398fba);box-shadow:0 3px 8px rgba(49,95,169,.2)}
+.results-main-panel{border-top:4px solid #8c91e5}
+.ranking-entry{border-radius:18px}
+.ranking-entry.is-leading{border-color:#a9dcca;box-shadow:0 6px 18px rgba(32,168,132,.09)}
+.turnout-stat{border-radius:16px}
+.turnout-stat b{font-variant-numeric:tabular-nums}
+.editor-card{transition:transform .15s,border-color .15s,box-shadow .15s}
+.editor-card:hover{transform:translateY(-1px);border-color:#c3d9f2;box-shadow:0 7px 16px rgba(49,82,126,.07)}
+input,select{transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus{box-shadow:0 0 0 4px rgba(63,145,221,.10)}
+.setting-block{scroll-margin-top:20px}
+#applyBtn{min-height:49px;font-size:14px;letter-spacing:.025em}
+#applyAdvantagesLiveBtn{min-height:45px}
+.geo-region-button,.geo-alphabet .geo-letter{transition:transform .13s,filter .13s}
+.geo-region-button:hover:not(:disabled),.geo-alphabet .geo-letter:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.03)}
+.notice{box-shadow:0 4px 14px rgba(49,82,126,.035)}
+.footer{font-size:12px}
+@media(max-width:900px){.summary-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.control-layout{grid-template-columns:1fr}.save-panel .grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:580px){header.panel:after{right:13%;font-size:70px;top:25px}header.panel:before{right:-170px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{top:4px}.race-pulse{align-items:flex-start}.race-pulse-number{font-size:16px}.save-panel .grid2{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.progress-fill:after{animation:none}.editor-card:hover,.geo-region-button:hover,.geo-alphabet .geo-letter:hover{transform:none}}
+</style>
+
 </head>
 <body>
 <main>
