@@ -104,12 +104,18 @@ function campaignStrength(code){
 }
 function candidateScore(){return clamp(game.poll+game.reputation*.16+game.organisation*.13+game.energy*.05+supportBonus('player'),5,96)}
 function territoryColor(r){return r.winner===0?game.color:r.winner===1?'#db6570':'#b7c5d2'}
-function territoryCost(base){
- const selected=territoryCache.find(x=>String(x.code)===String(selectedTerritory));
+function territoryCost(base,code=selectedTerritory){
+ const selected=territoryCache.find(x=>String(x.code)===String(code));
  if(!selected||!territoryCache.length)return base;
- const avg=territoryCache.reduce((sum,x)=>sum+(Number(x.weight)||0),0)/territoryCache.length||1;
- const ratio=clamp((Number(selected.weight)||avg)/avg,.35,3);
- return Math.max(100,Math.round(base*ratio/100)*100);
+ const total=territoryCache.reduce((sum,x)=>sum+(Number(x.weight)||0),0)||1;
+ const ratio=(Number(selected.weight)||0)/(total/territoryCache.length);
+ return Math.max(100,Math.round(base*clamp(ratio,.25,4)/100)*100);
+}
+function actionCost(action){return territoryCost(action.cost,selectedTerritory)}
+function actionEffect(action,code){
+ const strength=campaignStrength(code||'national');
+ const allied=Array.isArray(game.supports)?game.supports.filter(x=>x.target==='player').reduce((n,x)=>n+(Number(x.strength)||1)*.025,0):0;
+ return clamp(strength+allied,.65,1.65);
 }
 function refreshActionCards(){
  const host=$('#actionCards');if(!host)return;
@@ -205,8 +211,8 @@ function attachMapControls(host){
 function zonePath(rings,origin){let d='';(rings||[]).forEach(r=>{let x=0,y=0,pts=[];for(let i=0;i<r.length;i+=2){x+=r[i];y+=r[i+1];pts.push([x/1000-origin.minX,y/-1000-origin.minY])}if(pts.length)d+='M'+pts.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L')+'Z'});return d}
 function chooseTerritory(code,results){
  selectedTerritory=String(code);const r=results.find(x=>String(x.code)===selectedTerritory);if(!r)return;
- const mine=r.share,other=100-mine,winner=r.winner===0?game.name:game.opponentName;
- $('#territoryInfo').innerHTML='<div class="territory-detail"><b>'+r.name+'</b><span>'+winner+' lidera neste território</span><div class="territory-votes"><span>'+game.name+': <b>'+fmt(r.playerVotes)+' votos · '+mine.toFixed(1).replace('.',',')+'%</b></span><span>'+game.opponentName+': <b>'+fmt(r.opponentVotes)+' votos · '+other.toFixed(1).replace('.',',')+'%</b></span></div></div><strong style="color:'+(r.winner===0?game.color:'#db6570')+'">'+mine.toFixed(1).replace('.',',')+'%</strong>';
+ const mine=r.share,other=100-mine,winner=r.winner===0?game.name:r.winner===1?game.opponentName:'Disputa equilibrada';
+ $('#territoryInfo').innerHTML='<div class="territory-detail"><b>'+r.name+'</b><span>'+(r.winner===null?'Sem liderança definida':winner+' lidera neste território')+'</span><div class="territory-votes"><span>'+game.name+': <b>'+fmt(r.playerVotes)+' votos · '+mine.toFixed(1).replace('.',',')+'%</b></span><span>'+game.opponentName+': <b>'+fmt(r.opponentVotes)+' votos · '+other.toFixed(1).replace('.',',')+'%</b></span></div></div><strong style="color:'+territoryColor(r)+'">'+mine.toFixed(1).replace('.',',')+'%</strong>';
  $('#gameMap [data-territory]').forEach(p=>p.classList.toggle('selected',p.dataset.territory===selectedTerritory));
 }
 async function renderCampaignMap(){
@@ -231,7 +237,7 @@ async function renderCampaignMap(){
    if(!paths.length)throw Error('Não foi possível montar o mapa desta região.');
    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;paths.forEach(p=>{const n=p.d.match(/-?\d+(?:\.\d+)?/g)||[];for(let i=0;i<n.length;i+=2){minX=Math.min(minX,+n[i]);minY=Math.min(minY,+n[i+1]);maxX=Math.max(maxX,+n[i]);maxY=Math.max(maxY,+n[i+1])}});
    const pad=Math.max(maxX-minX,maxY-minY)*.025;box=[minX-pad,minY-pad,maxX-minX+pad*2,maxY-minY+pad*2];
-   const ps=paths.map(p=>'<path data-territory="'+p.code+'" d="'+p.d+'" fill="'+(p.r.winner===0?game.color:'#db6570')+'" stroke="#fff" stroke-width="1.2" vector-effect="non-scaling-stroke"><title>'+p.name+' · '+p.r.share.toFixed(1)+'%</title></path>').join('');
+   const ps=paths.map(p=>'<path data-territory="'+p.code+'" d="'+p.d+'" fill="'+territoryColor(p.r)+'" stroke="#fff" stroke-width="1.2" vector-effect="non-scaling-stroke"><title>'+p.name+' · '+p.r.share.toFixed(1)+'%</title></path>').join('');
    host.innerHTML=svgMapControls()+'<svg class="map-svg" viewBox="'+box.join(' ')+'" role="img" aria-label="Mapa da eleição">'+ps+'</svg>';
   }
   attachMapControls(host);
@@ -257,7 +263,7 @@ async function renderCampaignMap(){
   const first=data.find(x=>String(x.code)===String(selectedTerritory))||data[0];if(first)chooseTerritory(first.code,data);
  }catch(e){host.innerHTML='<div class="muted" style="padding:25px;text-align:center">Mapa indisponível: '+e.message+'</div>';$('#territoryList').innerHTML=''}
 }
-function actionCards(){return ACTIONS.map(a=>'<div class="action"><div class="ico">'+a.icon+'</div><div><b>'+a.name+'</b><small>'+a.desc+'</small></div><div><div class="cost">'+money(a.cost)+'</div><button class="btn" data-action="'+a.id+'">FAZER</button></div></div>').join('')}
+function actionCards(){return ACTIONS.map(a=>'<div class="action"><div class="ico">'+a.icon+'</div><div><b>'+a.name+'</b><small>'+a.desc+'</small></div><div><div class="cost">'+money(actionCost(a))+'</div><button class="btn" data-action="'+a.id+'">FAZER</button></div></div>').join('')}
 function renderGame(){
  if(!game)return;activeTab='campaign';const p=partyColor(),pct=(game.turn-1)/game.turns*100;
  $('#mainPanel').innerHTML='<div class="panel-head"><div><span class="eyebrow">ELEIÇÃO · '+officeName().toUpperCase()+'</span><h3>'+game.name+' <span class="muted">· '+game.party+'</span></h3><small>'+getTarget()+' · Turno '+game.turn+' de '+game.turns+' · '+(game.actions)+'/3 ações</small></div><span class="pill">CAMPANHA ATIVA</span></div><div class="gamebar"><div class="metric gold"><span>VERBA</span><b>'+money(game.funds)+'</b></div><div class="metric"><span>ENERGIA</span><b>'+game.energy+'/10</b></div><div class="metric"><span>REPUTAÇÃO</span><b>'+game.reputation+'</b></div><div class="metric"><span>ORGANIZAÇÃO</span><b>'+game.organisation+'</b></div><div class="metric gold"><span>PESQUISA</span><b>'+game.poll.toFixed(1).replace('.',',')+'%</b></div></div><div class="tabs"><button class="tab active" data-tab="campaign">MAPA E CAMPANHA</button><button class="tab" data-tab="numbers">PESQUISAS</button><button class="tab" data-tab="news">NOTÍCIAS</button></div><div id="tabContent"></div>';
@@ -271,7 +277,7 @@ function renderSide(){
 function switchTab(tab){
  activeTab=tab;$$('#mainPanel [data-tab]').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));const host=$('#tabContent');
  if(tab==='campaign'){
-  host.innerHTML='<div class="panel-head"><div><h3>Mapa da disputa · '+getTarget()+'</h3><small>Selecione uma área para consultar a força eleitoral simulada.</small></div><span class="pill">MAPA AO VIVO</span></div><div class="legend"><span><i style="background:'+game.color+'"></i>'+game.name+'</span><span><i style="background:#db6570"></i>Adversário</span></div><div class="map-wrap" id="gameMap"><span class="muted">Preparando mapa…</span></div><div class="territory-info" id="territoryInfo"><b>Selecione uma área</b><span>Os dados aparecem aqui.</span></div><div id="territoryList" class="territory-list"></div><div class="panel-head" style="margin-top:17px"><div><h3>Escolha suas ações</h3><small>Você pode realizar três ações por turno.</small></div><span class="pill">'+(3-game.actions)+' AÇÕES RESTANTES</span></div><div class="action-list">'+actionCards()+'</div><div class="round-actions"><button class="btn primary" id="endTurn" '+(game.actions===0?'disabled':'')+'>ENCERRAR TURNO ('+game.actions+'/3)</button><button class="btn" id="advanceTurn">PASSAR TURNO</button></div><p class="tiny">Debates especiais acontecem a cada cinco turnos. A simulação usa variação aleatória e não é pesquisa eleitoral real.</p>';
+  host.innerHTML='<div class="panel-head"><div><h3>Mapa da disputa · '+getTarget()+'</h3><small>Selecione uma área para consultar a força eleitoral simulada.</small></div><span class="pill">MAPA AO VIVO</span></div><div class="legend"><span><i style="background:'+game.color+'"></i>'+game.name+'</span><span><i style="background:#db6570"></i>Adversário</span><span><i style="background:#b7c5d2"></i>Em disputa</span></div><div class="map-wrap" id="gameMap"><span class="muted">Preparando mapa…</span></div><div class="territory-info" id="territoryInfo"><b>Selecione uma área</b><span>Os dados aparecem aqui.</span></div><div id="territoryList" class="territory-list"></div><div class="panel-head" style="margin-top:17px"><div><h3>Escolha suas ações</h3><small>Você pode realizar três ações por turno.</small></div><span class="pill">'+(3-game.actions)+' AÇÕES RESTANTES</span></div><div class="action-list">'+actionCards()+'</div><div class="round-actions"><button class="btn primary" id="endTurn" '+(game.actions===0?'disabled':'')+'>ENCERRAR TURNO ('+game.actions+'/3)</button><button class="btn" id="advanceTurn">PASSAR TURNO</button></div><p class="tiny">Debates especiais acontecem a cada cinco turnos. A simulação usa variação aleatória e não é pesquisa eleitoral real.</p>';
   renderCampaignMap();$$('[data-action]').forEach(b=>b.onclick=()=>doAction(b.dataset.action));$('#endTurn').onclick=endTurn;$('#advanceTurn').onclick=endTurn;
  }else if(tab==='numbers'){
   host.innerHTML='<div class="panel-head"><div><h3>Pesquisas e cenário eleitoral</h3><small>Indicadores fictícios da sua partida.</small></div><span class="pill">TURNO '+game.turn+'</span></div><div class="result-row"><div class="result-candidate"><b>'+game.name+'</b><strong style="color:'+game.color+'">'+game.poll.toFixed(1).replace('.',',')+'%</strong><div class="track"><i style="width:'+game.poll+'%;background:'+game.color+'"></i></div></div><div class="result-candidate"><b>'+game.opponentName+'</b><strong style="color:#db6570">'+game.opponentPoll.toFixed(1).replace('.',',')+'%</strong><div class="track"><i style="width:'+game.opponentPoll+'%;background:#db6570"></i></div></div></div><div class="notice"><b>LEITURA DA DISPUTA</b><p>'+ (game.poll>game.opponentPoll+5?'Sua candidatura aparece na frente na pesquisa simulada. Mantenha uma campanha consistente.':game.opponentPoll>game.poll+5?'O adversário está à frente. A campanha ainda pode mudar o cenário.':'A disputa está equilibrada dentro da simulação.')+'</p></div><div class="panel-head" style="margin-top:15px"><div><h3>Força por grupos</h3><small>Indicadores simulados de reconhecimento.</small></div></div>'+GROUPS.map((g,i)=>{const v=clamp(35+game.reputation*.3+game.organisation*.15+Math.sin(i*3+game.turn)*12,8,92);return '<div class="group"><span>'+g+'</span><div class="bar"><i style="width:'+v+'%;background:'+game.color+'"></i></div><b>'+Math.round(v)+'</b></div>'}).join('');
@@ -281,12 +287,12 @@ function switchTab(tab){
 }
 function doAction(id){
  const a=ACTIONS.find(x=>x.id===id);if(!a||game.actions>=3)return toast('Você já usou as três ações deste turno.');
- if(game.funds<a.cost)return toast('Verba insuficiente para essa ação.');
+ const cost=actionCost(a);if(game.funds<cost)return toast('Verba insuficiente para essa ação.');
  if(game.energy<a.energy)return toast('Energia insuficiente. Encerre o turno para recuperar.');
- game.funds-=a.cost;game.energy-=a.energy;game.reputation=clamp(game.reputation+a.rep,0,100);game.organisation=clamp(game.organisation+(a.id==='alliance'?4:1),0,100);game.poll=clamp(game.poll+a.poll*(.65+Math.random()*.7),5,75);
- const target=selectedTerritory||'national';game.territoryBoost[target]=(game.territoryBoost[target]||0)+a.reach*(.5+Math.random());
+ game.funds-=cost;game.energy-=a.energy;const target=selectedTerritory||'national';const effect=actionEffect(a,target);game.reputation=clamp(game.reputation+a.rep*effect,0,100);game.organisation=clamp(game.organisation+(a.id==='alliance'?4:1)*effect,0,100);game.poll=clamp(game.poll+a.poll*effect*(.65+Math.random()*.7),5,75);
+ game.territoryBoost[target]=(game.territoryBoost[target]||0)+a.reach*effect*(.5+Math.random());
  game.actions++;game.lastEvent=a.name+' concluída. A candidatura ganhou presença e reconhecimento.';
- game.events.push({icon:a.icon,title:a.name,text:'Investimento de '+money(a.cost)+'. A pesquisa simulada foi atualizada.'});
+ game.events.push({icon:a.icon,title:a.name,text:'Investimento de '+money(cost)+'. Eficácia influenciada pela força do candidato, estrutura partidária, apoios e ideologia regional.'});
  save();renderGame();toast('Ação realizada!');
 }
 function endTurn(){
