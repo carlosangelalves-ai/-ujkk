@@ -156,7 +156,7 @@ function toast(message){var el=document.getElementById('toast');el.textContent=m
 function save(){if(!state)return;try{localStorage.setItem(KEY,JSON.stringify(state));toast('Carreira salva neste navegador.')}catch(e){toast('Não foi possível salvar. A foto pode estar muito grande.')} }
 function log(icon,title,text){state.log.unshift({icon:icon,title:title,text:text,day:90-state.daysLeft});state.log=state.log.slice(0,30)}
 function newState(name,partyId,photo){
- var s={name:name,partyId:partyId,photo:photo||'',officeIndex:-1,targetIndex:0,popular:27,partyPower:19,reputation:35,funds:stages[0].budget,groups:{agro:31,social:34,women:32,conservative:30,youth:29,workers:33},daysLeft:90,actionsDone:0,totalActions:0,elections:0,wins:0,phase:'campaign',electionResult:null,log:[],lastAction:'Sua jornada começou. A primeira disputa é para vereador.',campaignBudget:stages[0].budget};
+ var s={name:name,partyId:partyId,photo:photo||'',officeIndex:-1,targetIndex:0,popular:27,partyPower:19,reputation:35,funds:stages[0].budget,groups:{agro:31,social:34,women:32,conservative:30,youth:29,workers:33},daysLeft:90,round:1,actionsThisRound:0,pollShare:27,pollHistory:[27],lastEvent:'A campanha começou. Organize suas primeiras ações.',actionsDone:0,totalActions:0,elections:0,wins:0,phase:'campaign',electionResult:null,log:[],lastAction:'Sua jornada começou. A primeira disputa é para vereador.',campaignBudget:stages[0].budget};
  var bonus=partyById(partyId).bonus;
  s.popular=clamp(s.popular+(bonus.popular||0),0,100);
  s.partyPower=clamp(s.partyPower+(bonus.party||0),0,100);
@@ -231,7 +231,9 @@ function overviewView(){
 function campaignView(){
  if(state.phase==='result')return resultPanel()+'<div class="panel">'+careerProgressHtml()+'</div>';
  if(state.phase==='complete')return completePanel();
- return '<div class="layout"><div class="panel"><div class="panel-head"><div><h3>Agenda da campanha</h3><small>Escolha uma atividade para o dia '+(91-state.daysLeft)+'</small></div><span class="pill">'+state.actionsDone+' ações realizadas</span></div><p class="sub">Cada atividade consome um dia da campanha e usa parte da verba. As mudanças nos grupos são efeitos fictícios das políticas e atividades escolhidas.</p>'+actionCards()+'<div class="callout">O orçamento atual é de <b>'+money(state.funds)+'</b>. Uma atividade gratuita de escuta pública está disponível para manter a agenda mesmo com pouca verba.</div></div><div class="panel"><div class="panel-head"><div><h3>Calendário eleitoral</h3><small>Prazo total: 90 dias</small></div></div><div class="highlight"><small>DIAS RESTANTES</small><strong style="font-size:38px;color:var(--gold)">'+state.daysLeft+'</strong><p>Dia '+(91-state.daysLeft)+' de 90</p></div><div style="margin-top:14px">'+bar('Avanço da campanha',(90-state.daysLeft)/90*100)+'</div><div class="highlight" style="margin-top:12px"><small>FORÇA ESTIMADA DA CAMPANHA</small><strong>'+Math.round(candidateScore())+'/100</strong><p>Combina apoio popular, força partidária, reputação e relação com os grupos.</p></div>'+(state.daysLeft===0?'<button class="btn primary" style="width:100%;margin-top:13px" id="electionBtn">🗳️ REALIZAR APURAÇÃO</button>':'<button class="btn" style="width:100%;margin-top:13px" id="skipDayBtn">AVANÇAR SEM AÇÃO · 1 DIA</button>')+'<p class="tiny">'+(state.daysLeft===0?'Os 90 dias terminaram. Faça a apuração para conhecer o resultado.':'Ao chegar ao dia 90, a apuração será liberada.')+'</p></div></div>';
+ var actionsLeft=3-(state.actionsThisRound||0),progress=(90-state.daysLeft)/90*100;
+ var history=(state.pollHistory||[state.pollShare||27]).map(function(v,i){return '<span title="Rodada '+(i+1)+'" style="height:'+Math.max(8,v)+'%"></span>'}).join('');
+ return '<div class="layout"><div class="panel"><div class="panel-head"><div><h3>Rodada '+(state.round||1)+' de 30</h3><small>90 dias · 3 ações por rodada · '+actionsLeft+' ação(ões) disponível(is)</small></div><span class="pill">'+state.actionsDone+' ações realizadas</span></div><p class="sub">Escolha até três atividades por rodada. Ao fechar a rodada, a campanha recebe um acontecimento surpresa. A cada cinco rodadas há um debate.</p>'+actionCards()+'<div class="callout"><b>Último acontecimento:</b> '+(state.lastEvent||'A campanha está começando.')+'<br><br>Verba disponível: <b>'+money(state.funds)+'</b>.</div></div><div class="panel"><div class="panel-head"><div><h3>Central da campanha</h3><small>Pesquisas e calendário fictícios</small></div></div><div class="highlight"><small>INTENÇÃO DE VOTO ESTIMADA</small><strong style="font-size:36px;color:var(--gold)">'+Number(state.pollShare||27).toFixed(1).replace('.',',')+'%</strong><p>Pesquisa simulada · não representa pesquisa real.</p></div><div class="poll-bars" style="height:72px;display:flex;align-items:end;gap:5px;margin:14px 0">'+history+'</div><div class="highlight"><small>DIAS RESTANTES</small><strong style="font-size:30px;color:var(--gold)">'+state.daysLeft+'</strong><p>Rodada '+(state.round||1)+' / 30 · Dia '+(91-state.daysLeft)+' de 90</p></div><div style="margin-top:14px">'+bar('Avanço da campanha',progress)+'</div><div class="highlight" style="margin-top:12px"><small>FORÇA DA CAMPANHA</small><strong>'+Math.round(candidateScore())+'/100</strong><p>Popularidade, partido, reputação e apoio dos grupos.</p></div>'+(state.daysLeft===0?'<button class="btn primary" style="width:100%;margin-top:13px" id="electionBtn">🗳️ COMEÇAR APURAÇÃO</button>':'<button class="btn" style="width:100%;margin-top:13px" id="skipDayBtn">PASSAR UMA AÇÃO · SEM ATIVIDADE</button>')+'<p class="tiny">'+(state.daysLeft===0?'Campanha encerrada. A apuração está liberada.':'A cada terceira ação a rodada termina e pode surgir um evento ou debate.')+'</p></div></div>';
 }
 function peopleView(){
  return '<div class="layout"><div class="panel"><div class="panel-head"><div><h3>Força com o povo</h3><small>Relação simulada com diferentes setores</small></div><span class="pill">MÉDIA '+Math.round(avgGroups(state.groups))+'/100</span></div>'+groupCards()+'</div><div class="panel"><h3>Como interpretar</h3><p class="sub">Cada indicador representa a relação construída pela personagem com um grupo fictício do jogo. Os números mudam conforme as decisões, projetos e atividades.</p><div class="highlight"><small>APOIO POPULAR GERAL</small><strong>'+Math.round(state.popular)+'/100</strong><p>Não é uma pesquisa real. É um atributo da simulação.</p></div><div class="callout"><b>Equilíbrio:</b> decisões diferentes podem fortalecer setores distintos. O jogo não exige que um grupo seja deixado de lado.</div></div></div>';
@@ -295,19 +297,43 @@ function updateEffects(effects){
 function advanceDay(){
  state.daysLeft=clamp(state.daysLeft-1,0,90);
  state.actionsDone++;
+ state.actionsThisRound=(state.actionsThisRound||0)+1;
+}
+function closeRound(){
+ var r=state.round||1;
+ var events=[
+  {title:'Agenda positiva nos bairros',text:'Uma atividade comunitária ganhou repercussão e trouxe novas conversas sobre suas propostas.',effects:{popular:1.4,rep:.8}},
+  {title:'Cobrança por explicações',text:'A imprensa local pediu mais detalhes sobre uma proposta. Sua equipe precisará comunicar melhor as ideias.',effects:{rep:-.7,popular:-.5}},
+  {title:'Apoio de lideranças comunitárias',text:'Representantes de associações elogiaram a abertura para ouvir a população.',effects:{party:.8,popular:1}},
+  {title:'Proposta concorrente em destaque',text:'Um adversário ocupou espaço no noticiário com uma proposta. A disputa ficou mais apertada.',effects:{popular:-1,rep:0}},
+  {title:'Boa repercussão nas redes',text:'Um resumo claro das suas propostas circulou e aumentou o interesse pela campanha.',effects:{youth:1.2,popular:.8}}
+ ];
+ var ev=events[Math.floor(Math.random()*events.length)];
+ updateEffects(ev.effects);state.lastEvent=ev.title+': '+ev.text;log('📰',ev.title,ev.text);
+ if(r%5===0){
+  var win=Math.random()<clamp(.45+(candidateScore()-50)/180,.2,.8);
+  if(win){updateEffects({popular:2.2,rep:2});state.lastEvent+=' Debate: você apresentou boas respostas e ganhou destaque.';log('🎙️','Debate da rodada '+r,'Você teve bom desempenho no debate e ganhou visibilidade.');}
+  else{updateEffects({popular:-1.3,rep:-1.2});state.lastEvent+=' Debate: uma resposta pouco clara gerou cobrança.';log('🎙️','Debate da rodada '+r,'O desempenho foi irregular e você terá de recuperar confiança.');}
+ }
+ state.pollShare=clamp(20+candidateScore()*.57+(Math.random()*4-2),4,78);
+ state.pollHistory=state.pollHistory||[];state.pollHistory.push(state.pollShare);state.pollHistory=state.pollHistory.slice(-30);
+ if(state.daysLeft>0){state.round=Math.min(30,r+1);state.actionsThisRound=0;}
 }
 function doAction(id){
  if(!state||state.phase!=='campaign'||state.daysLeft<=0)return;
  var a=actions.find(function(x){return x.id===id});if(!a)return;
  if(state.funds<a.cost){toast('Verba insuficiente para esta atividade.');return}
  state.funds-=a.cost;updateEffects(a.effects);advanceDay();state.totalActions++;
- state.lastAction=a.name;log(a.icon,a.name,'Dia '+(90-state.daysLeft)+' · Custo: '+money(a.cost)+'.');
- if(state.daysLeft===0)log('🗳️','Campanha encerrada','A apuração da eleição está liberada.');
+ state.lastAction=a.name;log(a.icon,a.name,'Rodada '+(state.round||1)+' · Custo: '+money(a.cost)+'.');
+ if(state.actionsThisRound>=3&&state.daysLeft>0)closeRound();
+ if(state.daysLeft===0)log('🗳️','Campanha encerrada','As 30 rodadas terminaram. A apuração está liberada.');
  saveSilent();renderDashboard();tab='campaign';document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active',b.dataset.tab==='campaign')});renderView();
 }
 function skipDay(){
  if(!state||state.phase!=='campaign'||state.daysLeft<=0)return;
- advanceDay();state.lastAction='Dia avançado sem atividade.';log('📅','Dia avançado','Você decidiu não realizar uma atividade neste dia.');
+ advanceDay();state.lastAction='Ação passada sem atividade.';log('📅','Ação passada','Você decidiu guardar a ação desta rodada.');
+ if(state.actionsThisRound>=3&&state.daysLeft>0)closeRound();
+ if(state.daysLeft===0)log('🗳️','Campanha encerrada','As 30 rodadas terminaram. A apuração está liberada.');
  saveSilent();renderDashboard();tab='campaign';document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('active',b.dataset.tab==='campaign')});renderView();
 }
 function saveSilent(){if(!state)return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
@@ -348,7 +374,7 @@ function continueAfterElection(){
  if(!state||!state.electionResult)return;
  if(state.phase==='complete'){tab='career';renderDashboard();return}
  state.targetIndex=state.nextTarget==null?state.targetIndex:state.nextTarget;
- state.daysLeft=90;state.actionsDone=0;state.phase='campaign';state.electionResult=null;
+ state.daysLeft=90;state.round=1;state.actionsThisRound=0;state.pollShare=27;state.pollHistory=[27];state.lastEvent='Uma nova campanha começou. Faça suas escolhas.';state.actionsDone=0;state.phase='campaign';state.electionResult=null;
  var base=stages[state.targetIndex].budget;
  state.campaignBudget=base;
  state.funds=Math.max(state.funds,base);
@@ -383,6 +409,7 @@ function downloadSave(){
 function loadSaved(){
  try{var raw=localStorage.getItem(KEY);if(!raw)return false;var s=JSON.parse(raw);if(!s||!s.name||!s.groups||!s.phase)return false;
    if(!s.partyId||!parties.some(function(p){return p.id===s.partyId}))s.partyId='MDB';
+   if(s.round==null)s.round=Math.min(30,Math.floor((90-(s.daysLeft||90))/3)+1);if(s.actionsThisRound==null)s.actionsThisRound=(90-(s.daysLeft||90))%3;if(s.pollShare==null)s.pollShare=27;if(!s.pollHistory)s.pollHistory=[s.pollShare];
   if(!stages[s.targetIndex]||!['campaign','result','complete'].includes(s.phase))return false;state=s;return true;
  }catch(e){return false}
 }
