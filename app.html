@@ -1853,7 +1853,7 @@ function winnerMapSvg(pathRows,viewBox,label,shadeByMargin=false){
   const title=esc(row.name+' — '+info.description);
   
   const index=row.index==null?'':' data-map-unit="'+row.index+'" tabindex="0" role="button"';
-  return '<path class="winner-map-shape" d="'+row.d+'" fill="'+info.color+'" fill-rule="evenodd"'+index+' aria-label="'+title+'"><title>'+title+'</title></path>';
+  return '<path class="winner-map-shape" d="'+row.d+'" fill="'+fill+'" fill-rule="evenodd"'+index+' aria-label="'+title+'"><title>'+title+'</title></path>';
  }).join('');
  return '<svg class="winner-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet" role="group" aria-label="'+esc(label)+'">'+paths+'</svg>';
 }
