@@ -727,7 +727,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 
     <div id="candidateSettings" data-setup-step="3" class="setting-block" style="margin-top:14px">
       <div class="section-head">
-        <div><h3>CANDIDATOS</h3><p class="help">Defina de 2 a 10 candidatos.</p></div>
+        <div><h3>CANDIDATOS PRINCIPAIS</h3><p class="help">Defina de 2 a 10 candidatos. Nome, partido e foto serão copiados para a urna; o número vem da legenda.</p></div>
         <div class="field count-box"><label for="candidateCount">QUANTIDADE</label><input id="candidateCount" type="number" min="2" max="10" value="4"></div>
       </div>
       <div id="candidateEditor" class="editor-list"></div>
@@ -792,7 +792,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
         <small class="help">Na simulação personalizada, escolha em qual cargo os candidatos principais devem aparecer na urna.</small>
       </div>
       <h3>CARGOS E CANDIDATOS DA URNA</h3>
-      <p class="help" style="margin-bottom:10px">Escolha um ou mais cargos e cadastre número, nome, partido e foto de cada candidato.</p>
+      <p class="help" style="margin-bottom:10px">O cargo principal recebe automaticamente os nomes, partidos, números e fotos cadastrados acima. Aqui você pode acrescentar outros cargos se quiser; os que ficarem totalmente vazios serão ignorados.</p>
     </div>
     <button id="applyBtn" data-setup-step="3" class="btn primary" style="width:100%;margin-top:16px">CONCLUIR CONFIGURAÇÃO E ENTRAR →</button>
     <p data-setup-step="3" class="help" style="margin-top:8px">A configuração será salva neste navegador para você continuar depois.</p>
@@ -1218,7 +1218,12 @@ function urnSaveConfig(){
     suplente2Photo:photo('suplente2')
    };
   });
-  if(candidates.some(c=>!c.number||c.number.length!==old.digits||!c.name||!c.party)){$('urnConfigMessage').textContent='Preencha nome e partido de cada candidato. O número é gerado automaticamente pela legenda.';return false}
+  const untouched=candidates.every((c,i)=>{
+   const defaultName='Candidato '+(i+1);
+   return (!c.name||c.name===defaultName)&&!c.party&&!c.photo&&!c.viceName&&!c.viceParty&&!c.vicePhoto&&!c.suplente1&&!c.suplente1Photo&&!c.suplente2&&!c.suplente2Photo;
+  });
+  if(untouched)continue;
+  if(candidates.some(c=>!c.number||c.number.length!==old.digits||!c.name||!c.party)){$('urnConfigMessage').textContent='Preencha nome e partido de todos os candidatos do cargo adicional escolhido, ou deixe o cargo totalmente vazio para ignorá-lo.';return false}
   if(new Set(candidates.map(c=>c.number)).size!==candidates.length){$('urnConfigMessage').textContent='Há números repetidos. Confira se duas candidaturas do mesmo cargo usam a mesma legenda.';return false}
   if(old.type==='majority'&&candidates.some(c=>(c.viceName&&!c.viceParty)||(!c.viceName&&c.viceParty))){$('urnConfigMessage').textContent='Para cadastrar o vice, preencha nome e partido. O cadastro do vice é opcional nesta simulação.';return false}
   if(candidates.some(c=>[c.photo,c.vicePhoto,c.suplente1Photo,c.suplente2Photo].some(p=>p&&!normalizeCandidatePhoto(p)))){$('urnConfigMessage').textContent='Uma foto não é válida. Envie uma imagem ou use link HTTP/HTTPS.';return false}
