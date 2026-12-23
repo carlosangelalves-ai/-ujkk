@@ -1093,6 +1093,7 @@ function urnSaveConfig(){
  }
  ballotElections=next;urnResizeTallies(true);urnRenderConfig();urnRenderMachine();urnRenderResults();
  $('urnConfigMessage').textContent=next.length?'Partidos, números automáticos e composição de vice/suplentes salvos.':'Nenhum cargo da urna foi configurado.';
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()))}catch(e){}
  return true;
 }
 function urnCurrentElection(){return ballotElections[ballotSession.currentIndex]}
@@ -1139,6 +1140,7 @@ function urnConfirmChoice(){
   ballotSession.selections.forEach((v,i)=>{const t=urnTallies[ballotElections[i].id];if(v.type==='blank')t.blank++;else if(v.type==='null')t.null=(Number(t.null)||0)+1;else t.votes[v.index]++});
  }else{ballotSession.number=''}
  urnRenderMachine();urnRenderResults();
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()))}catch(e){}
 }
 function urnRenderMachine(){
  const idle=$('urnIdle'),screen=$('urnVoteScreen'),done=$('urnVoteDone');
@@ -1162,11 +1164,12 @@ function urnRenderResults(){
   const ranked=e.candidates.map((c,i)=>({c,i,v:t.votes[i]||0})).sort((a,b)=>b.v-a.v);
   return '<article class="urn-result-card"><h4>'+esc(e.label)+' · '+fmt(total)+' votos</h4>'+ranked.map(x=>'<div class="urn-result-row">'+(x.c.photo?'<img src="'+esc(x.c.photo)+'" alt="">':'<div class="urn-result-photo-empty">FOTO</div>')+'<div><strong>'+esc(x.c.name)+'</strong><small>'+esc(x.c.party)+' · '+esc(x.c.partyNumber||'')+' · nº '+esc(x.c.number)+'</small>'+(x.c.viceName?'<div class="urn-team-result">'+(x.c.vicePhoto?'<img src="'+esc(x.c.vicePhoto)+'" alt="Foto do vice">':'<span class="urn-team-result-empty">VICE</span>')+'<div><small>VICE · '+esc(x.c.viceParty)+'</small><strong>'+esc(x.c.viceName)+'</strong></div></div>':e.office==='senador'?'<div class="urn-team-result">'+(x.c.suplente1Photo?'<img src="'+esc(x.c.suplente1Photo)+'" alt="Foto do primeiro suplente">':'<span class="urn-team-result-empty">1º</span>')+'<div><small>1º SUPLENTE</small><strong>'+esc(x.c.suplente1||'Não cadastrado')+'</strong></div></div><div class="urn-team-result">'+(x.c.suplente2Photo?'<img src="'+esc(x.c.suplente2Photo)+'" alt="Foto do segundo suplente">':'<span class="urn-team-result-empty">2º</span>')+'<div><small>2º SUPLENTE</small><strong>'+esc(x.c.suplente2||'Não cadastrado')+'</strong></div></div>':'')+'</div><div class="urn-result-votes">'+fmt(x.v)+'</div></div>').join('')+'<div class="urn-result-other"><span>Brancos</span><b>'+fmt(t.blank)+'</b></div><div class="urn-result-other"><span>Nulos</span><b>'+fmt(nullVotes)+'</b></div></article>';
  }).join('');
- $('urnVoterCount').textContent=fmt(urnTotalVotes())+' pessoas votaram';
+ const people=urnTotalVotes(),electorate=totalElectorate(),turnout=electorate?people/electorate*100:0;
+ $('urnVoterCount').textContent=fmt(people)+' pessoas votaram · '+turnout.toFixed(1).replace('.',',')+'% de comparecimento · '+fmt(Math.max(0,electorate-people))+' ainda não votaram';
 }
 function urnResetVotes(){
  if(urnTotalVotes()&&!confirm('Zerar todos os votos registrados na urna?'))return;
- urnResizeTallies(true);ballotSession={active:false,done:false,currentIndex:0,unitIndex:0,number:'',choiceType:'',selections:[]};urnRenderMachine();urnRenderResults();$('urnIdleMessage').textContent='Votos da urna zerados.';
+ urnResizeTallies(true);ballotSession={active:false,done:false,currentIndex:0,unitIndex:0,number:'',choiceType:'',selections:[]};urnRenderMachine();urnRenderResults();try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()))}catch(e){}$('urnIdleMessage').textContent='Votos da urna zerados.';
 }
 
 let previousNames=[],previousUnits=[];
