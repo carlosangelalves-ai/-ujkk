@@ -1802,6 +1802,35 @@ function updateModeSettings(){
  $('pauseBtn').classList.toggle('hidden',mode!=='time');
  $('nextBulletinBtn').classList.toggle('hidden',mode!=='bulletins');
 }
+let currentSetupStep=1;
+function setSetupStep(step,scroll=true){
+ currentSetupStep=Math.max(1,Math.min(3,Number(step)||1));
+ document.querySelectorAll('[data-setup-step]').forEach(el=>{
+  el.classList.toggle('hidden',Number(el.dataset.setupStep)!==currentSetupStep);
+ });
+ document.querySelectorAll('[data-setup-go]').forEach(button=>{
+  const n=Number(button.dataset.setupGo);
+  button.classList.toggle('active',n===currentSetupStep);
+  button.classList.toggle('done',n<currentSetupStep);
+  if(n===currentSetupStep)button.setAttribute('aria-current','step');
+  else button.removeAttribute('aria-current');
+ });
+ const back=$('easyStepBack'),next=$('easyStepNext'),help=$('easyStepHelp');
+ if(back)back.disabled=currentSetupStep===1;
+ if(next){
+  next.classList.toggle('hidden',currentSetupStep===3);
+  next.textContent=currentSetupStep===1?'Continuar: participação →':'Continuar: candidatos →';
+ }
+ if(help)help.textContent=[
+  'Comece escolhendo o tipo da eleição e o território.',
+  'Confira o eleitorado e ajuste o tempo ou a forma de apuração. Os percentuais são opcionais.',
+  'Cadastre os candidatos. Configurar cargos adicionais da urna também é opcional.'
+ ][currentSetupStep-1];
+ if(scroll){
+  const target=document.querySelector('[data-setup-step="'+currentSetupStep+'"]:not(.hidden)');
+  target?.scrollIntoView({behavior:'smooth',block:'start'});
+ }
+}
 function openSettings(){
  document.querySelector('.settings-main-panel')?.classList.add('entry-setup-mode');
  document.body.style.overflow='hidden';
@@ -1825,6 +1854,7 @@ function openSettings(){
  $('candidateEditor').innerHTML='';
  $('unitEditor').innerHTML='';
  renderCandidateEditor();renderUnitEditor();updateModeSettings();
+ setSetupStep(1,false);
  updateGeoFields().then(()=>renderAdvantageEditor()).catch(error=>{$('settingsMessage').textContent='Não foi possível carregar os locais para as vantagens: '+error.message;});
 }
 async function setSettings(){
@@ -2606,6 +2636,9 @@ function bindEvents(){
   urnRenderMachine();urnRenderResults();openSettings();
  });
  $('toggleSettings').addEventListener('click',()=>openSettings());
+ document.querySelectorAll('[data-setup-go]').forEach(button=>button.addEventListener('click',()=>setSetupStep(button.dataset.setupGo)));
+ $('easyStepBack').addEventListener('click',()=>setSetupStep(currentSetupStep-1));
+ $('easyStepNext').addEventListener('click',()=>setSetupStep(currentSetupStep+1));
  $('countMode').addEventListener('change',updateModeSettings);
  $('geoScope').addEventListener('change',async()=>{geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';await updateGeoFields();renderUnitEditor();renderAdvantageEditor();});
  $('geoState').addEventListener('change',async()=>{
