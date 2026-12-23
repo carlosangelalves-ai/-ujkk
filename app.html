@@ -1812,6 +1812,7 @@ function closeSettings(){
  document.querySelector('.settings-main-panel')?.classList.remove('entry-setup-mode');
  document.body.style.overflow='';
  $('toggleSettings').textContent='⚙ CONFIGURAR';
+ $('newElectionBtn').textContent=settingsDraftReady?'↩ CONTINUAR CONFIGURAÇÃO':'＋ CONFIGURAR NOVA ELEIÇÃO';
 }
 function setSetupStep(step,scroll=true){
  currentSetupStep=Math.max(1,Math.min(3,Number(step)||1));
@@ -1954,6 +1955,7 @@ async function setSettings(){
  $('settingsMessage').textContent='Configurações aplicadas: '+config.candidates.length+' candidatos, '+config.units.length+' '+config.unitLabel.toLocaleLowerCase('pt-BR')+' e '+fmt(totalElectorate())+' eleitores.';
  $('electorateDisplay').textContent=fmt(totalElectorate())+' ELEITORES';
  settingsDraftReady=false;
+ $('newElectionBtn').textContent='＋ CONFIGURAR NOVA ELEIÇÃO';
  $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ CONFIGURAR';
  document.querySelector('.settings-main-panel')?.classList.remove('entry-setup-mode');document.body.style.overflow='';
  currentPage='overview';lastUnitsRender=0;render();
@@ -2641,6 +2643,7 @@ function applyLoaded(data){
  if(!Array.isArray(state.nullByUnit))state.nullByUnit=config.units.map(()=>0);
  if(state.status==='running')state.status='paused';
  settingsDraftReady=false;
+ $('newElectionBtn').textContent='＋ CONFIGURAR NOVA ELEIÇÃO';
  $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ CONFIGURAR';
  document.querySelector('.settings-main-panel')?.classList.remove('entry-setup-mode');document.body.style.overflow='';
  $('saveMessage').textContent='Jogo carregado. A apuração foi recuperada e está pausada; clique em retomar ou no próximo boletim.';
@@ -2648,8 +2651,11 @@ function applyLoaded(data){
 }
 function bindEvents(){
  $('newElectionBtn').addEventListener('click',()=>{
-  if(!confirm('Começar uma nova eleição? O andamento e os votos atuais serão zerados.'))return;
+  if(settingsDraftReady){openSettings();return}
+  const hasProgress=!!timer||matrixCount()>0||urnTotalVotes()>0||state.status!=='ready';
+  if(hasProgress&&!confirm('Começar uma nova eleição? O andamento e os votos atuais serão zerados.'))return;
   stopTimer();resetElection();urnResizeTallies(true);settingsDraftReady=false;
+  $('newElectionBtn').textContent='＋ CONFIGURAR NOVA ELEIÇÃO';
   ballotSession={active:false,done:false,currentIndex:0,unitIndex:0,number:'',choiceType:'',selections:[]};
   urnRenderMachine();urnRenderResults();openSettings();
  });
