@@ -2289,7 +2289,7 @@ function bindEvents(){
  $('urnElectionEditor').addEventListener('change',e=>{if(e.target.matches('[data-candidate-photo-file]'))urnHandleEditorPhoto(e.target)});
  $('urnElectionEditor').addEventListener('input',e=>{if(e.target.matches('[data-candidate-photo-url]'))updateCandidatePhotoPreview(e.target)});
  $('urnElectionEditor').addEventListener('click',e=>{const remove=e.target.closest('[data-urn-remove]');if(!remove||urnTotalVotes()>0)return;const card=remove.closest('[data-urn-election]');ballotElections=ballotElections.filter(x=>x.id!==card.dataset.urnElection);urnRenderConfig();render()});
- $('urnStartBtn').addEventListener('click',()=>{if(urnSaveConfig())urnStartBallot()});
+ $('urnStartBtn').addEventListener('click',()=>{if(urnTotalVotes()>0)urnStartBallot();else if(urnSaveConfig())urnStartBallot()});
  $('urnNextBtn').addEventListener('click',()=>{ballotSession={active:false,done:false,currentIndex:0,unitIndex:ballotSession.unitIndex,number:'',choiceType:'',selections:[]};urnRenderMachine()});
  $('urnUnitSelect').addEventListener('change',e=>{ballotSession.unitIndex=Number(e.target.value)||0});
  $('urnNumberInput').addEventListener('input',e=>urnNextNumber(e.target.value));
