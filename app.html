@@ -535,7 +535,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 <main>
 <div class="democracy-banner">
  <div class="democracy-seal" aria-hidden="true">✳</div>
- <div class="democracy-brand"><strong>DEMOCRACIA BRASILEIRA</strong><span>CIDADANIA · PLURALIDADE · PARTICIPAÇÃO</span></div>
+ <div class="democracy-brand"><strong>DEMOCRACIA BRASILEIRA</strong><span>DO NORTE AO SUL · UM BRASIL DE MUITAS VOZES</span></div>
  <div class="democracy-edition">SIMULAÇÃO ABERTA</div>
 </div>
 <header class="panel">
@@ -962,7 +962,7 @@ let urnTallies={},urnPeopleByUnit={};
 function urnTotalVotes(){return Object.values(urnPeopleByUnit).reduce((a,b)=>a+b,0)}
 function urnPartyByCode(code){return URN_PARTIES.find(p=>p.code===String(code||''))||null}
 function urnPartyBySigla(sigla){
- const clean=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ const clean=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
  const key=clean(sigla),aliases={
   PARTIDOLIBERAL:'PL',PROGRESSISTAS:'PP',PARTIDODOSTRABALHADORES:'PT',
   PARTIDOSOCIALDEMOCRATICO:'PSD',PARTIDODASOCIALDEMOCRACIABRASILEIRA:'PSDB',
@@ -1904,8 +1904,9 @@ function setSetupStep(step,scroll=true){
  if(help)help.textContent=[
   'Comece escolhendo o tipo da eleição e o território.',
   'Confira os locais e escolha como a apuração vai acontecer. Abstenção, brancos e nulos podem ficar em zero.',
-  'Cadastre os candidatos. Configurar cargos adicionais da urna também é opcional.'
+  'Cadastre os candidatos. Partido gera o número automaticamente; os dados serão copiados para a urna. Cargos extras são opcionais.'
  ][currentSetupStep-1];
+ updatePrimaryBallotNumberPreviews();
  if(scroll){
   const target=document.querySelector('[data-setup-step="'+currentSetupStep+'"]:not(.hidden)');
   target?.scrollIntoView({behavior:'smooth',block:'start'});
