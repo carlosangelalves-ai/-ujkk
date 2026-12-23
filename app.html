@@ -595,11 +595,23 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
  <div class="setup-step-label">ETAPA 1 · PREPARAÇÃO</div>
  <h3>Monte o cenário da sua eleição</h3>
  <p>Defina a disputa principal, o território, o eleitorado, o ritmo da apuração e os candidatos. Na mesma tela, adicione os cargos da urna. Ao salvar, você entra direto na partida.</p>
- <div class="setup-flow"><span>01 · Eleição</span><i>→</i><span>02 · Candidatos e urna</span><i>→</i><span>03 · Jogar</span></div>
+ <div class="setup-flow"><span>01 · Eleição</span><i>→</i><span>02 · Participação</span><i>→</i><span>03 · Candidatos e urna</span></div>
+ <div class="easy-setup-progress" role="group" aria-label="Etapas da configuração">
+  <button type="button" class="easy-step active" data-setup-go="1" aria-current="step"><span>1</span><b>Eleição</b><small>Tipo e local</small></button>
+  <button type="button" class="easy-step" data-setup-go="2"><span>2</span><b>Participação</b><small>Tempo e votos</small></button>
+  <button type="button" class="easy-step" data-setup-go="3"><span>3</span><b>Candidatos</b><small>Urna opcional</small></button>
+ </div>
+ <div class="easy-step-guidance">
+  <span id="easyStepHelp">Comece escolhendo o tipo da eleição e o território.</span>
+  <div class="easy-step-controls">
+   <button type="button" id="easyStepBack" class="btn" disabled>← Voltar</button>
+   <button type="button" id="easyStepNext" class="btn primary">Continuar: participação →</button>
+  </div>
+ </div>
 </div>
 <p class="muted" style="margin-bottom:12px">Os ajustes ficam concentrados nesta etapa. Durante a partida, a tela principal fica livre para votação e resultados.</p>
-    <div class="setting-block" style="margin-top:14px">
-      <h3>TIPO E LOCAL DA ELEIÇÃO</h3>
+    <div class="setting-block" data-setup-step="1" style="margin-top:14px">
+      <h3>1. TIPO E LOCAL DA ELEIÇÃO</h3>
       <p class="help" style="margin-bottom:9px">Na eleição para governador, aparecem todos os municípios do estado e o eleitorado de cada um. Na eleição para prefeito, aparecem as zonas eleitorais da cidade com seus eleitorados, locais e seções. Onde há base oficial disponível, os números vêm do TSE/TRE; os demais aparecem identificados como estimativas.</p>
       <div class="config-grid">
         <div class="field">
@@ -668,7 +680,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
       </div>
     </div>
 
-    <div id="timeSettings" class="setting-block" style="margin-top:14px">
+    <div id="timeSettings" data-setup-step="2" class="setting-block style="margin-top:14px">
       <h3>Tempo da apuração</h3>
       <div class="grid2">
         <div class="field"><label for="durationHours">HORAS (MÁXIMO 10)</label><input id="durationHours" type="number" min="0" max="10" step="1" value="10"></div>
@@ -677,13 +689,13 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
       <p class="help">A contagem acontece automaticamente e termina quando o tempo acabar.</p>
     </div>
 
-    <div id="bulletinSettings" class="setting-block hidden" style="margin-top:14px">
+    <div id="bulletinSettings" data-setup-step="2" class="setting-block hidden style="margin-top:14px">
       <h3>Quantidade de boletins</h3>
       <div class="field"><label for="bulletinCount">QUANTOS BOLETINS SERÃO APURADOS?</label><input id="bulletinCount" type="number" min="1" max="500" step="1" value="20"></div>
       <p class="help">Cada clique em “Apurar próximo boletim” libera uma parte dos votos. O último boletim completa 100%.</p>
     </div>
 
-    <div id="manualUnitsBlock" class="setting-block" style="margin-top:14px">
+    <div id="manualUnitsBlock" data-setup-step="2" class="setting-block style="margin-top:14px">
       <div class="section-head">
         <div><h3>ELEITORADO / LOCAIS</h3><p class="help">Escolha quantos locais participarão e dê um nome para cada um.</p></div>
         <div class="field count-box"><label for="unitCount">QUANTIDADE</label><input id="unitCount" type="number" min="1" max="50" value="3"></div>
@@ -691,8 +703,8 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
       <div id="unitEditor" class="editor-list"></div>
     </div>
 
-    <div class="setting-block" style="margin-top:14px">
-      <h3>ABSTENÇÃO, VOTOS BRANCOS E NULOS</h3>
+    <div id="turnoutSettings" data-setup-step="2" class="setting-block" style="margin-top:14px">
+      <h3>PARTICIPAÇÃO: ABSTENÇÃO, BRANCOS E NULOS</h3>
       <div class="abstention-stack">
         <div class="field">
           <label for="abstentionPercent">ABSTENÇÃO (% DO ELEITORADO)</label>
@@ -710,7 +722,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
       <p class="help">A abstenção é calculada sobre o eleitorado apto. Brancos e nulos são calculados sobre quem compareceu. A soma de brancos e nulos não pode passar de 100%; os votos restantes são distribuídos entre os candidatos.</p>
     </div>
 
-    <div class="setting-block" style="margin-top:14px">
+    <div id="candidateSettings" data-setup-step="3" class="setting-block" style="margin-top:14px">
       <div class="section-head">
         <div><h3>CANDIDATOS</h3><p class="help">Defina de 2 a 10 candidatos.</p></div>
         <div class="field count-box"><label for="candidateCount">QUANTIDADE</label><input id="candidateCount" type="number" min="2" max="10" value="4"></div>
@@ -725,7 +737,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
       </datalist>
     </div>
 
-    <div class="setting-block" style="margin-top:14px">
+    <div id="advancedSettings" data-setup-step="3" class="setting-block" style="margin-top:14px">
       <button id="toggleAdvantages" class="btn" style="width:100%">＋ PREFERÊNCIAS POR LOCAL (OPCIONAL)</button>
       <div id="advantagesPanel" class="hidden" style="margin-top:10px">
         <p class="help">Você pode distribuir a vantagem de uma só vez para um candidato e depois personalizar cada município, zona ou local individualmente. A vantagem aumenta a chance de votos, mas não garante vitória.</p>
@@ -761,11 +773,11 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
       </div>
     </div>
 
-    <div id="entryUrnConfigSlot" class="setting-block entry-urn-setup">
+    <div id="entryUrnConfigSlot" data-setup-step="3" class="setting-block entry-urn-setup">
       <h3>CARGOS E CANDIDATOS DA URNA</h3>
       <p class="help" style="margin-bottom:10px">Escolha um ou mais cargos e cadastre número, nome, partido e foto de cada candidato.</p>
     </div>
-    <button id="applyBtn" class="btn primary" style="width:100%;margin-top:16px">SALVAR E ENTRAR NO JOGO →</button>
+    <button id="applyBtn" data-setup-step="3" class="btn primary" style="width:100%;margin-top:16px">CONCLUIR CONFIGURAÇÃO E ENTRAR →</button>
     <p class="help" style="margin-top:8px">A configuração será salva neste navegador para você continuar depois.</p>
     <p id="settingsMessage" class="help" aria-live="polite" style="margin-top:8px"></p>
     <p class="help" style="margin-top:7px">Para alterar os dados de uma eleição territorial, carregue a base oficial do TSE e selecione novamente o estado ou município. O botão de salvar jogo guarda o andamento atual e os eleitorados carregados.</p>
@@ -2857,6 +2869,29 @@ header.panel:after{content:"✳";right:8%;top:-16px;font-size:180px;color:#f4d16
 .urn-team-result small{display:block!important;font-size:8px!important;color:#849183!important}
 .urn-team-result strong{display:block!important;font-size:10px!important;color:#3a6349!important}
 @media(max-width:560px){.urn-vice-preview{grid-template-columns:56px minmax(0,1fr)}.urn-vice-preview img,.urn-vice-photo-empty{width:54px;height:62px}}
+</style>
+<style id="easy-use-styles">
+.easy-setup-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:18px}
+.easy-step{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;column-gap:9px;align-items:center;text-align:left;padding:11px;border:1px solid #dce6f1;border-radius:14px;background:#f7f9fc;color:#37516c;cursor:pointer;min-width:0}
+.easy-step>span{grid-row:1/3;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#e5edf6;color:#496782;font-weight:950}
+.easy-step b{font-size:12px;line-height:1.2}.easy-step small{font-size:10px;color:#71849b;margin-top:3px}
+.easy-step.active{border:2px solid #26835b;background:#eff9f3;box-shadow:0 3px 10px rgba(28,117,77,.08)}
+.easy-step.active>span,.easy-step.done>span{background:#218052;color:#fff}
+.easy-step.done{border-color:#a7d3ba;background:#f4fbf6}
+.easy-step-guidance{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;margin-top:10px;background:#f2f7fb;border:1px solid #dce8f4;border-radius:13px;color:#45617f;font-size:12px;font-weight:750}
+.easy-step-controls{display:flex;gap:7px;align-items:center}.easy-step-controls .btn{min-height:38px;padding:8px 12px}
+.easy-step-controls button:disabled{opacity:.42;cursor:not-allowed}
+#applyBtn{min-height:52px;font-size:15px;font-weight:950;box-shadow:0 5px 0 #155d3e}
+#applyBtn:active{transform:translateY(2px);box-shadow:0 3px 0 #155d3e}
+#settingsPanel [data-setup-step]{scroll-margin-top:16px}
+@media(max-width:560px){
+ .easy-setup-progress{gap:5px}
+ .easy-step{grid-template-columns:27px minmax(0,1fr);padding:8px 6px;column-gap:6px}
+ .easy-step>span{width:26px;height:26px;font-size:11px}
+ .easy-step b{font-size:10px}.easy-step small{font-size:9px}
+ .easy-step-guidance{align-items:stretch}
+ .easy-step-controls{width:100%}.easy-step-controls .btn{flex:1}
+}
 </style>
 </body>
 </html>
