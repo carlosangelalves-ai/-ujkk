@@ -484,7 +484,16 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 </style>
 
 <style id="welcome-screen-styles">
-#welcomeScreen{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 15% 15%,rgba(112,180,255,.35),transparent 32%),radial-gradient(circle at 85% 80%,rgba(85,210,170,.25),transparent 35%),linear-gradient(135deg,#102d55 0%,#245da1 52%,#167d83 100%);font-family:ui-rounded,"Segoe UI",system-ui,sans-serif}
+#welcomeScreen{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 12% 12%,rgba(255,219,105,.24),transparent 30%),radial-gradient(circle at 88% 78%,rgba(73,194,145,.26),transparent 34%),linear-gradient(135deg,#0c3b2d 0%,#17664a 46%,#174b70 100%);font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;isolation:isolate;pointer-events:auto;touch-action:manipulation}
+#welcomeScreen *{pointer-events:auto}
+#welcomeScreen button{position:relative;z-index:5;cursor:pointer;touch-action:manipulation}
+.welcome-card{overflow:hidden}
+.welcome-card:before{content:"";display:block;height:116px;margin:-48px -48px 24px;background:linear-gradient(155deg,transparent 0 39%,#f2cf54 39% 61%,transparent 61%),linear-gradient(0deg,#16804f 0 100%);clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%);opacity:.95}
+.welcome-emblem{margin-top:-83px;position:relative;z-index:2;border:4px solid white;background:linear-gradient(135deg,#fff4c8,#d8f0df);color:#176447}
+.welcome-title{color:#174d3b}
+.welcome-eyebrow{color:#9a7420}
+.welcome-actions .btn{pointer-events:auto;position:relative;z-index:10;cursor:pointer;touch-action:manipulation}
+.welcome-actions .btn:disabled{cursor:not-allowed;opacity:.55}
 #welcomeScreen[hidden]{display:none}
 #welcomeScreen:before{content:"";position:absolute;inset:0;opacity:.12;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:24px 24px;pointer-events:none}
 .welcome-card{position:relative;width:min(680px,100%);padding:clamp(25px,5vw,48px);border:1px solid rgba(255,255,255,.35);border-radius:30px;background:rgba(255,255,255,.96);box-shadow:0 28px 80px rgba(4,20,45,.34);text-align:center;color:#1c3558;animation:welcomeIn .5s cubic-bezier(.2,.8,.2,1) both}
@@ -2666,20 +2675,37 @@ initialize();
 (()=>{
  const screen=document.getElementById('welcomeScreen');
  if(!screen)return;
- const close=()=>{screen.hidden=true;document.body.style.overflow='';};
- document.body.style.overflow='hidden';
- document.getElementById('welcomeStart')?.addEventListener('click',()=>{
+ const start=document.getElementById('welcomeStart');
+ const resume=document.getElementById('welcomeContinue');
+ const close=()=>{screen.hidden=true;document.body.style.overflow='';screen.setAttribute('aria-hidden','true');};
+ const enterSetup=()=>{
   close();
   const settings=document.getElementById('settingsPanel');
-  if(settings&&settings.classList.contains('hidden'))document.getElementById('toggleSettings')?.click();
-  document.getElementById('settingsPanel')?.scrollIntoView({behavior:'smooth',block:'start'});
- });
+  const toggle=document.getElementById('toggleSettings');
+  if(settings&&settings.classList.contains('hidden')&&toggle)toggle.click();
+  document.querySelector('.settings-main-panel')?.scrollIntoView({behavior:'smooth',block:'start'});
+ };
  const saved=document.getElementById('continueSavedBtn');
- const resume=document.getElementById('welcomeContinue');
- if(saved&&saved.disabled){resume.disabled=true;resume.title='Nenhum jogo salvo encontrado neste navegador';}
- resume?.addEventListener('click',()=>{
-  if(saved&&!saved.disabled){close();saved.click();}
+ document.body.style.overflow='hidden';
+ if(saved&&resume){
+  const hasSave=!!(localStorage.getItem('eleicao_simulador_save_v3')||localStorage.getItem('electionSimulatorSave')||localStorage.getItem('simuladorEleitoralSave'));
+  resume.disabled=!hasSave&&!localStorage.getItem('SAVE_KEY');
+  if(resume.disabled)resume.title='Configure uma eleição primeiro; depois você poderá continuar o jogo salvo.';
+ }
+ start?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();enterSetup();});
+ resume?.addEventListener('click',e=>{
+  e.preventDefault();e.stopPropagation();
+  if(resume.disabled)return;
+  close();
+  if(saved)saved.click();
  });
+ screen.addEventListener('click',e=>{
+  const button=e.target.closest('#welcomeStart,#welcomeContinue');
+  if(!button)return;
+  e.preventDefault();
+  if(button.id==='welcomeStart')enterSetup();
+  else if(!button.disabled){close();saved?.click();}
+ },true);
 })();
 </script>
 <style>
