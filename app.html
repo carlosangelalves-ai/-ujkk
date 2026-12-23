@@ -873,6 +873,113 @@ let state={
  matrix:[],processedByUnit:[],blankByUnit:[],nullByUnit:[],finalists:[],firstResult:null,runoffDecision:null
 };
 let timer=null,lastTick=0,currentPage='overview',lastUnitsRender=0;
+const URN_OFFICES={
+ presidente:{label:'PRESIDENTE',digits:2},
+ governador:{label:'GOVERNADOR',digits:2},
+ senador:{label:'SENADOR',digits:3},
+ deputadoFederal:{label:'DEPUTADO FEDERAL',digits:4},
+ deputadoEstadual:{label:'DEPUTADO ESTADUAL',digits:5}
+};
+let ballotElections=[];
+let ballotSession={active:false,done:false,currentIndex:0,unitIndex:0,number:'',choiceType:'',selections:[]};
+let urnTallies={},urnPeopleByUnit={};
+function urnTotalVotes(){return Object.values(urnPeopleByUnit).reduce((a,b)=>a+b,0)}
+function urnResizeTallies(reset=false){
+ const next={};
+ ballotElections.forEach(e=>{const old=urnTallies[e.id];next[e.id]=!reset&&old?old:{votes:e.candidates.map(()=>0),blank:0,null:0}});
+ urnTallies=next;
+ if(reset)urnPeopleByUnit={};
+}
+function urnAddElection(){
+ const office=$('urnOfficeSelect').value;
+ if(ballotElections.some(e=>e.office===office)){ $('urnConfigMessage').textContent='Esse cargo já foi adicionado.';return; }
+ const meta=URN_OFFICES[office],n=Number($('urnCandidateCount').value)||4;
+ const base={presidente:10,governador:10,senador:100,deputadoFederal:1000,deputadoEstadual:10000}[office];
+ ballotElections.push({id:'cargo_'+office,office,label:meta.label,digits:meta.digits,candidates:Array.from({length:n},(_,i)=>({number:String(base+i+1).padStart(meta.digits,'0'),name:'Candidato '+(i+1),party:'',photo:''}))});
+ urnResizeTallies(false);urnRenderConfig();$('urnConfigMessage').textContent=meta.label+' adicionado. Personalize os candidatos e salve.';
+}
+function urnRenderConfig(){
+ const root=$('urnElectionEditor');if(!root)return;
+ root.innerHTML=ballotElections.map(e=>'<article class="urn-election-card" data-urn-election="'+esc(e.id)+'"><div class="urn-election-card-head"><h3>'+esc(e.label)+'</h3><button type="button" class="btn" data-urn-remove>REMOVER</button></div><div class="urn-candidate-editor-list">'+e.candidates.map((c,i)=>'<div class="urn-candidate-editor"><b>Candidato '+(i+1)+'</b><div class="field"><label>NÚMERO</label><input data-urn-number="'+i+'" inputmode="numeric" maxlength="'+e.digits+'" value="'+esc(c.number)+'"></div><div class="field"><label>NOME</label><input data-urn-name="'+i+'" maxlength="80" value="'+esc(c.name)+'"></div><div class="field"><label>PARTIDO</label><input data-urn-party="'+i+'" maxlength="30" value="'+esc(c.party)+'"></div><div class="field"><label>FOTO (LINK HTTPS)</label><input data-urn-photo="'+i+'" value="'+esc(c.photo||'')+'" placeholder="https://..."></div></div>').join('')+'</div></article>').join('');
+ $('urnConfigMessage').textContent=ballotElections.length?ballotElections.length+' cargo(s) configurado(s).':'Adicione os cargos que farão parte desta votação.';
+ const sel=$('urnUnitSelect');if(sel){const old=sel.value;sel.innerHTML=config.units.map((u,i)=>'<option value="'+i+'">'+esc(u.name)+'</option>').join('');if(old!==''&&Number(old)<config.units.length)sel.value=old;}
+}
+function urnSaveConfig(){
+ if(urnTotalVotes()>0){$('urnConfigMessage').textContent='Zere os votos antes de alterar os candidatos.';return false;}
+ const cards=[...$('urnElectionEditor').querySelectorAll('[data-urn-election]')];
+ const next=[];
+ for(const card of cards){
+  const old=ballotElections.find(e=>e.id===card.dataset.urnElection);if(!old)continue;
+  const candidates=old.candidates.map((c,i)=>({number:card.querySelector('[data-urn-number="'+i+'"]').value.replace(/\D/g,'').slice(0,old.digits),name:card.querySelector('[data-urn-name="'+i+'"]').value.trim(),party:card.querySelector('[data-urn-party="'+i+'"]').value.trim(),photo:card.querySelector('[data-urn-photo="'+i+'"]').value.trim()}));
+  if(candidates.some(c=>c.number.length!==old.digits||!c.name)){ $('urnConfigMessage').textContent='Preencha número com '+old.digits+' dígitos e nome de todos os candidatos.';return false;}
+  if(new Set(candidates.map(c=>c.number)).size!==candidates.length){$('urnConfigMessage').textContent='Não repita números dentro do mesmo cargo.';return false;}
+  if(candidates.some(c=>c.photo&&!/^https:\/\//i.test(c.photo))){$('urnConfigMessage').textContent='Use links HTTPS válidos para as fotos.';return false;}
+  next.push({...old,candidates});
+ }
+ ballotElections=next;urnResizeTallies(true);urnRenderConfig();urnRenderMachine();urnRenderResults();$('urnConfigMessage').textContent='Cargos e candidatos salvos.';return true;
+}
+function urnCurrentElection(){return ballotElections[ballotSession.currentIndex]}
+function urnStartBallot(){
+ if(!ballotElections.length){$('urnIdleMessage').textContent='Adicione pelo menos um cargo e salve os candidatos primeiro.';return;}
+ if(ballotSession.active){return;}
+ const unit=Number($('urnUnitSelect').value)||0;
+ if(urnPeopleByUnit[unit]>=Number(config.units[unit]?.electorate||0)){$('urnIdleMessage').textContent='O limite de eleitores deste local foi atingido.';return;}
+ ballotSession={active:true,done:false,currentIndex:0,unitIndex:unit,number:'',choiceType:'',selections:[]};urnRenderMachine();
+}
+function urnNextNumber(value){
+ if(!ballotSession.active)return;
+ const e=urnCurrentElection();if(!e)return;
+ ballotSession.number=String(value||'').replace(/\D/g,'').slice(0,e.digits);ballotSession.choiceType='';
+ $('urnNumberInput').value=ballotSession.number;
+ const c=e.candidates.find(x=>x.number===ballotSession.number);
+ const preview=$('urnCandidatePreview'),msg=$('urnVoteMessage'),confirmBtn=$('urnConfirmBtn');
+ if(c&&ballotSession.number.length===e.digits){
+  preview.innerHTML='<div class="urn-candidate-card">'+(c.photo?'<img src="'+esc(c.photo)+'" alt="Foto de '+esc(c.name)+'" onerror="this.style.display=\'none\'">':'<div class="urn-candidate-photo-empty">SEM FOTO</div>')+'<div class="urn-candidate-data"><small>CANDIDATO</small><strong>'+esc(c.name)+'</strong><span>'+esc(c.party||'Partido não informado')+'</span><small>NÚMERO '+esc(c.number)+'</small></div></div>';
+  msg.textContent='CONFIRA A FOTO, O NOME E O PARTIDO. SE ESTIVER CERTO, CONFIRME.';confirmBtn.disabled=false;
+ }else{
+  preview.innerHTML='<div class="urn-candidate-empty">'+(ballotSession.number.length===e.digits?'NÚMERO NÃO ENCONTRADO. CORRIJA OU DIGITE NOVAMENTE.':'Digite '+e.digits+' números para localizar o candidato.')+'</div>';
+  msg.textContent='CONFIRA SEU VOTO ANTES DE CONFIRMAR.';confirmBtn.disabled=true;
+ }
+}
+function urnCorrect(){if(!ballotSession.active)return;ballotSession.number='';ballotSession.choiceType='';$('urnNumberInput').value='';urnNextNumber('');$('urnNumberInput').focus()}
+function urnChooseBlank(){if(!ballotSession.active)return;ballotSession.number='';ballotSession.choiceType='blank';$('urnNumberInput').value='';$('urnCandidatePreview').innerHTML='<div class="urn-candidate-empty"><b>VOTO EM BRANCO</b></div>';$('urnVoteMessage').textContent='VOCÊ ESCOLHEU VOTAR EM BRANCO.';$('urnConfirmBtn').disabled=false}
+function urnConfirmChoice(){
+ if(!ballotSession.active)return;
+ const e=urnCurrentElection();if(!e)return;
+ let choice=ballotSession.choiceType==='blank'?{type:'blank'}:null;
+ if(!choice){const i=e.candidates.findIndex(c=>c.number===ballotSession.number);if(i<0){$('urnVoteMessage').textContent='NÚMERO INVÁLIDO. CORRIJA O VOTO.';return;}choice={type:'candidate',index:i};}
+ ballotSession.selections.push(choice);ballotSession.currentIndex++;ballotSession.number='';ballotSession.choiceType='';
+ if(ballotSession.currentIndex>=ballotElections.length){
+  ballotSession.active=false;ballotSession.done=true;const unit=ballotSession.unitIndex;urnPeopleByUnit[unit]=(urnPeopleByUnit[unit]||0)+1;
+  ballotSession.selections.forEach((v,i)=>{const t=urnTallies[ballotElections[i].id];if(v.type==='blank')t.blank++;else t.votes[v.index]++;});
+ }else{ballotSession.number='';}
+ urnRenderMachine();urnRenderResults();
+}
+function urnRenderMachine(){
+ const idle=$('urnIdle'),screen=$('urnVoteScreen'),done=$('urnVoteDone');
+ if(!idle||!screen||!done)return;
+ idle.classList.toggle('hidden',ballotSession.active||ballotSession.done);screen.classList.toggle('hidden',!ballotSession.active);done.classList.toggle('hidden',!ballotSession.done);
+ if(ballotSession.done){$('urnIdleMessage').textContent='Votação concluída. Inicie a próxima pessoa quando estiver pronto.';return;}
+ if(!ballotSession.active)return;
+ const e=urnCurrentElection();if(!e)return;
+ $('urnSteps').innerHTML=ballotElections.map((x,i)=>'<span class="urn-step '+(i<ballotSession.currentIndex?'done':i===ballotSession.currentIndex?'active':'')+'">'+(i+1)+'. '+esc(x.label)+'</span>').join('');
+ $('urnOfficeHeading').textContent='SEU VOTO PARA '+e.label;
+ $('urnNumberInput').maxLength=e.digits;$('urnNumberInput').value=ballotSession.number||'';
+ $('urnCandidatePreview').innerHTML='<div class="urn-candidate-empty">Digite o número do candidato no teclado ao lado.</div>';
+ $('urnVoteMessage').textContent='CONFIRA SEU VOTO ANTES DE CONFIRMAR.';$('urnConfirmBtn').disabled=true;
+}
+function urnRenderResults(){
+ const root=$('urnResults');if(!root)return;
+ root.innerHTML=ballotElections.map(e=>{const t=urnTallies[e.id]||{votes:e.candidates.map(()=>0),blank:0};const total=t.votes.reduce((a,b)=>a+b,0)+t.blank;
+ return '<article class="urn-result-card"><h4>'+esc(e.label)+' · '+fmt(total)+' votos</h4>'+e.candidates.map((c,i)=>'<div class="urn-result-row">'+(c.photo?'<img src="'+esc(c.photo)+'" alt="">':'<div class="urn-result-photo-empty">FOTO</div>')+'<div><strong>'+esc(c.name)+'</strong><small>'+esc(c.party||'Sem partido informado')+' · nº '+esc(c.number)+'</small></div><div class="urn-result-votes">'+fmt(t.votes[i]||0)+'</div></div>').join('')+'<div class="urn-result-other"><span>Brancos</span><b>'+fmt(t.blank)+'</b></div></article>';
+ }).join('');
+ $('urnVoterCount').textContent=fmt(urnTotalVotes())+' pessoas votaram';
+}
+function urnResetVotes(){
+ if(urnTotalVotes()&&!confirm('Zerar todos os votos registrados na urna?'))return;
+ urnResizeTallies(true);ballotSession={active:false,done:false,currentIndex:0,unitIndex:0,number:'',choiceType:'',selections:[]};urnRenderMachine();urnRenderResults();$('urnIdleMessage').textContent='Votos da urna zerados.';
+}
+
 let previousNames=[],previousUnits=[];
 
 function totalElectorate(){return config.units.reduce((s,u)=>s+u.electorate,0)}
@@ -2181,7 +2288,7 @@ function render(){
  $('page-units').classList.toggle('hidden',currentPage!=='units');
 }
 function snapshot(){
- return {version:1,savedAt:new Date().toISOString(),config,state:{...state,status:state.status==='running'?'paused':state.status,matrix:state.matrix.map(r=>r.slice()),finalists:state.finalists.slice(),firstResult:state.firstResult?.slice()??null,directRunoff:!!state.directRunoff},ballotElections};
+ return {version:1,savedAt:new Date().toISOString(),config,state:{...state,status:state.status==='running'?'paused':state.status,matrix:state.matrix.map(r=>r.slice()),finalists:state.finalists.slice(),firstResult:state.firstResult?.slice()??null,directRunoff:!!state.directRunoff},ballotElections,urnTallies,urnPeopleByUnit};
 }
 function saveGame(){
  const data=snapshot(),json=JSON.stringify(data,null,2);
@@ -2219,6 +2326,7 @@ function applyLoaded(data){
  config.nullPercent=Number(config.nullPercent)||0;
  state=JSON.parse(JSON.stringify(data.state));
  ballotElections=Array.isArray(data.ballotElections)?JSON.parse(JSON.stringify(data.ballotElections)):[];
+ urnTallies=data.urnTallies&&typeof data.urnTallies==='object'?JSON.parse(JSON.stringify(data.urnTallies)):{};urnPeopleByUnit=data.urnPeopleByUnit&&typeof data.urnPeopleByUnit==='object'?JSON.parse(JSON.stringify(data.urnPeopleByUnit)):{};
  ballotElections.forEach(e=>{e.digits=URN_OFFICES[e.office].digits;e.label=URN_OFFICES[e.office].label;e.candidates.forEach(c=>{c.photo=normalizeCandidatePhoto(c.photo||'')})});
  urnResizeTallies(false);ballotSession={active:false,done:false,currentIndex:0,unitIndex:0,number:'',choiceType:'',selections:[]};
  if(!Array.isArray(state.processedByUnit))state.processedByUnit=config.units.map((u,i)=>state.matrix.reduce((sum,row)=>sum+(row[i]||0),0));
