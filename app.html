@@ -2688,9 +2688,8 @@ initialize();
  const saved=document.getElementById('continueSavedBtn');
  document.body.style.overflow='hidden';
  if(saved&&resume){
-  const hasSave=!!(localStorage.getItem('eleicao_simulador_save_v3')||localStorage.getItem('electionSimulatorSave')||localStorage.getItem('simuladorEleitoralSave'));
-  resume.disabled=!hasSave&&!localStorage.getItem('SAVE_KEY');
-  if(resume.disabled)resume.title='Configure uma eleição primeiro; depois você poderá continuar o jogo salvo.';
+  resume.disabled=!!saved.disabled;
+  if(resume.disabled)resume.title='Nenhum jogo salvo encontrado neste navegador.';
  }
  start?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();enterSetup();});
  resume?.addEventListener('click',e=>{
