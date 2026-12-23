@@ -573,11 +573,13 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 
 <section class="panel save-panel">
   <div class="section-head"><div><div class="section-kicker">SEU JOGO</div><h2>Salvar e continuar</h2></div><span class="save-icon">💾</span></div>
-  <div class="grid2">
-    <button id="saveBtn" class="btn gold">↓ SALVAR JOGO</button>
-    <button id="loadBtn" class="btn">↑ CARREGAR ARQUIVO</button>
-  </div>
-  <button id="continueSavedBtn" class="btn" style="width:100%;margin-top:8px">↻ CONTINUAR ÚLTIMO JOGO SALVO</button>
+  <button id="saveBtn" class="btn gold" style="width:100%">↓ SALVAR JOGO</button>
+  <button id="continueSavedBtn" class="btn" style="width:100%;margin-top:8px">↻ CONTINUAR JOGO SALVO</button>
+  <details class="simple-more-options">
+    <summary>Mais opções</summary>
+    <button id="loadBtn" class="btn" style="width:100%;margin-top:8px">↑ CARREGAR ARQUIVO</button>
+  </details>
+  <button id="toggleUrnPanel" type="button" class="btn" style="width:100%;margin-top:9px">🗳 ABRIR URNA ELETRÔNICA</button>
   <button id="newElectionBtn" class="btn" style="width:100%;margin-top:8px">＋ CONFIGURAR NOVA ELEIÇÃO</button>
   <input type="file" id="loadFile" accept=".json,application/json" class="hidden">
   <div id="saveMessage" class="help" aria-live="polite" style="margin-top:8px">Salvar jogo guarda as configurações e o andamento. Também baixa um arquivo de segurança.</div>
@@ -659,11 +661,11 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
       <div id="geoDataPreview" class="help" aria-live="polite" style="margin-top:10px"></div>
 
     <div class="config-grid">
-      <div class="field">
+      <div id="customElectionNameField" class="field">
         <label for="electionName">NOME DA ELEIÇÃO / SIMULAÇÃO</label>
         <input id="electionName" maxlength="80" value="SIMULADOR DE ELEIÇÃO" placeholder="Ex.: Eleição municipal de Fortaleza">
       </div>
-      <div class="field">
+      <div id="customUnitLabelField" class="field">
         <label for="unitLabel">COMO CHAMAR OS LOCAIS?</label>
         <input id="unitLabel" maxlength="30" value="Locais" placeholder="Ex.: Bairros, turmas, zonas, seções">
       </div>
@@ -707,7 +709,8 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
     </div>
 
     <div id="turnoutSettings" data-setup-step="2" class="setting-block" style="margin-top:14px">
-      <h3>PARTICIPAÇÃO: ABSTENÇÃO, BRANCOS E NULOS</h3>
+      <details class="simple-optional-settings">
+       <summary>Personalizar abstenção, votos brancos e nulos (opcional)</summary>
       <div class="abstention-stack">
         <div class="field">
           <label for="abstentionPercent">ABSTENÇÃO (% DO ELEITORADO)</label>
@@ -723,6 +726,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
         </div>
       </div>
       <p class="help">A abstenção é calculada sobre o eleitorado apto. Brancos e nulos são calculados sobre quem compareceu. A soma de brancos e nulos não pode passar de 100%; os votos restantes são distribuídos entre os candidatos.</p>
+      </details>
     </div>
 
     <div id="candidateSettings" data-setup-step="3" class="setting-block" style="margin-top:14px">
@@ -819,7 +823,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
   </div>
 </section>
 
-<section id="urnPanel" class="panel urn-panel">
+<section id="urnPanel" class="panel urn-panel hidden">
 <div class="section-head"><div><div class="section-kicker">VOTAÇÃO INDIVIDUAL · SIMULAÇÃO</div><h2>Urna eletrônica</h2></div><span class="urn-live-label">● MODO SIMULADO</span></div>
 <p class="muted">Cada pessoa vota nos cargos configurados. A urna apresenta a foto do(a) candidato(a), o partido, o número e, nas eleições majoritárias, a foto e o nome do(a) vice antes da confirmação.</p>
 <div class="urn-config-top"><div class="field"><label for="urnOfficeSelect">ADICIONAR CARGO MANUALMENTE</label><select id="urnOfficeSelect"><option value="presidente">Presidente</option><option value="governador">Governador</option><option value="senador">Senador</option><option value="deputadoFederal">Deputado federal</option><option value="deputadoEstadual">Deputado estadual</option><option value="prefeito">Prefeito</option><option value="vereador">Vereador</option></select></div>
@@ -1852,6 +1856,8 @@ async function updateGeoFields(){
  $('geoElectorateField').classList.toggle('hidden',scope==='custom');
  $('manualUnitsBlock').classList.toggle('hidden',scope!=='custom');
  $('geoDataPreview').classList.toggle('hidden',scope==='custom');
+ $('customElectionNameField')?.classList.toggle('hidden',scope!=='custom');
+ $('customUnitLabelField')?.classList.toggle('hidden',scope!=='custom');
  if(scope==='presidential'){
   $('geoCityField').classList.add('hidden');
   $('geoDataPreview').classList.add('hidden');
@@ -2754,6 +2760,12 @@ function bindEvents(){
  });
  $('toggleSettings').addEventListener('click',()=>openSettings());
  $('closeSetupBtn').addEventListener('click',closeSettings);
+ $('toggleUrnPanel').addEventListener('click',()=>{
+  const panel=$('urnPanel'),opening=panel.classList.contains('hidden');
+  panel.classList.toggle('hidden',!opening);
+  $('toggleUrnPanel').textContent=opening?'✕ FECHAR URNA ELETRÔNICA':'🗳 ABRIR URNA ELETRÔNICA';
+  if(opening)panel.scrollIntoView({behavior:'smooth',block:'start'});
+ });
  document.querySelectorAll('[data-setup-go]').forEach(button=>button.addEventListener('click',()=>setSetupStep(button.dataset.setupGo)));
  $('easyStepBack').addEventListener('click',()=>setSetupStep(currentSetupStep-1));
  $('easyStepNext').addEventListener('click',()=>setSetupStep(currentSetupStep+1));
@@ -2861,7 +2873,14 @@ function moveUrnSetupIntoEntry(){
  const message=$('urnConfigMessage'),editor=$('urnElectionEditor');
  const actions=panel.querySelector('.urn-config-actions');
  const save=$('urnSaveConfig'),reset=$('urnResetVotes');
- [top,message,editor,save].forEach(node=>{if(node)slot.appendChild(node)});
+ const optional=document.createElement('details');
+ optional.className='simple-extra-offices';
+ optional.id='extraUrnOffices';
+ const summary=document.createElement('summary');
+ summary.textContent='Adicionar outros cargos à urna (opcional)';
+ optional.appendChild(summary);
+ [top,message,editor,save].forEach(node=>{if(node)optional.appendChild(node)});
+ slot.appendChild(optional);
  const resultsRow=panel.querySelector('.urn-results-head .row');
  if(reset&&resultsRow)resultsRow.appendChild(reset);
  if(actions)actions.remove();
@@ -3051,6 +3070,19 @@ header.panel:after{content:"✳";right:8%;top:-16px;font-size:180px;color:#f4d16
 .settings-main-panel.entry-setup-mode #closeSetupBtn{display:inline-flex!important;min-height:40px;align-items:center}
 .settings-main-panel.entry-setup-mode .section-head .row{justify-content:flex-end}
 @media(max-width:560px){.settings-main-panel.entry-setup-mode>.section-head{align-items:flex-start;gap:8px}.settings-main-panel.entry-setup-mode #closeSetupBtn{font-size:10px;padding:8px}}
+</style>
+<style id="simple-interface-styles">
+.simple-more-options,.simple-extra-offices,.simple-optional-settings{margin-top:10px;padding:10px 12px;border:1px solid #dce7dc;border-radius:12px;background:#f7faf6}
+.simple-more-options>summary,.simple-extra-offices>summary,.simple-optional-settings>summary{cursor:pointer;list-style:none;font-size:12px;font-weight:850;color:#315b45}
+.simple-more-options>summary::-webkit-details-marker,.simple-extra-offices>summary::-webkit-details-marker,.simple-optional-settings>summary::-webkit-details-marker{display:none}
+.simple-more-options>summary:after,.simple-extra-offices>summary:after,.simple-optional-settings>summary:after{content:"＋";float:right;color:#22784a;font-weight:950}
+.simple-more-options[open]>summary:after,.simple-extra-offices[open]>summary:after,.simple-optional-settings[open]>summary:after{content:"−"}
+.simple-extra-offices>*:not(summary),.simple-optional-settings>*:not(summary){margin-top:12px}
+.simple-extra-offices .urn-election-card{margin-top:10px}
+.urn-panel{scroll-margin-top:14px}
+#toggleUrnPanel{border-color:#c9decf!important;background:#eff7ef!important;color:#1d6840!important}
+.save-tip{font-size:10px}
+@media(min-width:800px){.save-panel{justify-content:flex-start}.save-panel .save-tip{margin-top:12px}}
 </style>
 <style id="brazil-culture-theme">
 :root{color-scheme:light;--bg:#f1f6f0;--card:#ffffff;--panel:#f8fbf7;--text:#173c2d;--muted:#5d7567;--line:#d8e5d8;--green:#147a48;--gold:#e3b943}
