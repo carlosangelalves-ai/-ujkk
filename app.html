@@ -578,7 +578,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
     <button id="loadBtn" class="btn">↑ CARREGAR ARQUIVO</button>
   </div>
   <button id="continueSavedBtn" class="btn" style="width:100%;margin-top:8px">↻ CONTINUAR ÚLTIMO JOGO SALVO</button>
-  <button id="newElectionBtn" class="btn" style="width:100%;margin-top:8px">＋ NOVA ELEIÇÃO / CONFIGURAR</button>
+  <button id="newElectionBtn" class="btn" style="width:100%;margin-top:8px">＋ CONFIGURAR NOVA ELEIÇÃO</button>
   <input type="file" id="loadFile" accept=".json,application/json" class="hidden">
   <div id="saveMessage" class="help" aria-live="polite" style="margin-top:8px">Salvar jogo guarda as configurações e o andamento. Também baixa um arquivo de segurança.</div>
   <div class="save-tip">Dica: salve antes de fechar o navegador para guardar o andamento.</div>
@@ -597,11 +597,11 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
     <div class="setup-intro">
  <div class="setup-step-label">ETAPA 1 · PREPARAÇÃO</div>
  <h3>Monte o cenário da sua eleição</h3>
- <p>Defina a disputa principal, o território, o eleitorado, o ritmo da apuração e os candidatos. Na mesma tela, adicione os cargos da urna. Ao salvar, você entra direto na partida.</p>
+ <p>São só 3 etapas: escolha a eleição, confira a participação e a apuração e cadastre os candidatos. Preferências por local e cargos extras da urna são opcionais. Você pode voltar sem perder o que preencheu.</p>
  <div class="setup-flow"><span>01 · Eleição</span><i>→</i><span>02 · Participação</span><i>→</i><span>03 · Candidatos e urna</span></div>
  <div class="easy-setup-progress" role="group" aria-label="Etapas da configuração">
   <button type="button" class="easy-step active" data-setup-go="1" aria-current="step"><span>1</span><b>Eleição</b><small>Tipo e local</small></button>
-  <button type="button" class="easy-step" data-setup-go="2"><span>2</span><b>Participação</b><small>Tempo e votos</small></button>
+  <button type="button" class="easy-step" data-setup-go="2"><span>2</span><b>Apuração</b><small>Locais e participação</small></button>
   <button type="button" class="easy-step" data-setup-go="3"><span>3</span><b>Candidatos</b><small>Urna opcional</small></button>
  </div>
  <div class="easy-step-guidance">
@@ -686,7 +686,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
     <div id="timeSettings" data-setup-step="2" class="setting-block" style="margin-top:14px">
       <h3>Tempo da apuração</h3>
       <div class="grid2">
-        <div class="field"><label for="durationHours">HORAS (MÁXIMO 10)</label><input id="durationHours" type="number" min="0" max="10" step="1" value="10"></div>
+        <div class="field"><label for="durationHours">HORAS (MÁXIMO 10)</label><input id="durationHours" type="number" min="0" max="10" step="1" value="1"></div>
         <div class="field"><label for="durationMinutes">MINUTOS</label><input id="durationMinutes" type="number" min="0" max="59" step="1" value="0"></div>
       </div>
       <p class="help">A contagem acontece automaticamente e termina quando o tempo acabar.</p>
@@ -898,7 +898,7 @@ let config={
  unitLabel:'Locais',
  format:'two',
  mode:'time',
- durationMinutes:600,
+ durationMinutes:60,
  bulletinCount:20,
  abstentionPercent:0,blankPercent:0,nullPercent:0,
  candidates:['Candidato 1','Candidato 2','Candidato 3','Candidato 4'],
@@ -1837,7 +1837,7 @@ function setSetupStep(step,scroll=true){
  }
  if(help)help.textContent=[
   'Comece escolhendo o tipo da eleição e o território.',
-  'Confira o eleitorado e ajuste o tempo ou a forma de apuração. Os percentuais são opcionais.',
+  'Confira os locais e escolha como a apuração vai acontecer. Abstenção, brancos e nulos podem ficar em zero.',
   'Cadastre os candidatos. Configurar cargos adicionais da urna também é opcional.'
  ][currentSetupStep-1];
  if(scroll){
