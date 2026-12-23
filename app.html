@@ -793,9 +793,11 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 <section id="urnPanel" class="panel urn-panel">
 <div class="section-head"><div><div class="section-kicker">VOTAÇÃO INDIVIDUAL · SIMULAÇÃO</div><h2>Urna eletrônica</h2></div><span class="urn-live-label">● MODO SIMULADO</span></div>
 <p class="muted">Cada pessoa vota nos cargos configurados. A urna apresenta a foto do(a) candidato(a), o partido, o número e, nas eleições majoritárias, a foto e o nome do(a) vice antes da confirmação.</p>
-<div class="urn-config-top"><div class="field"><label for="urnOfficeSelect">ADICIONAR CARGO</label><select id="urnOfficeSelect"><option value="presidente">Presidente</option><option value="governador">Governador</option><option value="senador">Senador</option><option value="deputadoFederal">Deputado federal</option><option value="deputadoEstadual">Deputado estadual</option><option value="prefeito">Prefeito</option><option value="vereador">Vereador</option></select></div>
-<div class="field"><label for="urnCandidateCount">CANDIDATOS POR CARGO</label><select id="urnCandidateCount"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div><button type="button" class="btn primary" id="urnAddOffice">＋ ADICIONAR ELEIÇÃO</button></div>
-<div id="urnConfigMessage" class="help" aria-live="polite">Adicione um ou mais cargos e preencha número, nome, partido e foto dos candidatos.</div><div id="urnElectionEditor" class="urn-election-list"></div>
+<div class="urn-config-top"><div class="field"><label for="urnOfficeSelect">ADICIONAR CARGO MANUALMENTE</label><select id="urnOfficeSelect"><option value="presidente">Presidente</option><option value="governador">Governador</option><option value="senador">Senador</option><option value="deputadoFederal">Deputado federal</option><option value="deputadoEstadual">Deputado estadual</option><option value="prefeito">Prefeito</option><option value="vereador">Vereador</option></select></div>
+<div class="field"><label for="urnCandidateCount">CANDIDATOS POR CARGO</label><select id="urnCandidateCount"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div><button type="button" class="btn primary" id="urnAddOffice">＋ ADICIONAR CARGO</button></div>
+<div class="urn-suggest-row"><div class="field"><label for="urnSenateSeats">VAGAS PARA O SENADO</label><select id="urnSenateSeats"><option value="1">1 senador(a)</option><option value="2" selected>2 senadores(as)</option></select></div><button type="button" class="btn gold" id="urnSuggestOffices">✦ MONTAR CARGOS DA ELEIÇÃO</button></div>
+<p class="help">Sugestões automáticas conforme o tipo de eleição: municipal inclui prefeito e vereador; geral inclui presidente (quando aplicável), governador, senador e deputados. Tudo é opcional: você pode remover qualquer cargo ou adicionar outros manualmente.</p>
+<div id="urnConfigMessage" class="help" aria-live="polite">Monte os cargos sugeridos ou adicione somente os que desejar. Você pode remover qualquer cargo antes de iniciar a votação.</div><div id="urnElectionEditor" class="urn-election-list"></div>
 <div class="urn-config-actions"><button type="button" class="btn gold" id="urnSaveConfig">SALVAR CARGOS E CANDIDATOS</button><button type="button" class="btn danger" id="urnResetVotes">ZERAR VOTOS DA URNA</button></div><div class="urn-divider"></div>
 <div class="urn-machine"><div class="urn-machine-head"><div><div class="section-kicker">CABINE DE VOTAÇÃO</div><h3>JUSTIÇA ELEITORAL · URNA DE SIMULAÇÃO</h3></div><div class="urn-screen-led"><i></i> SISTEMA PRONTO</div></div>
 <div id="urnIdle"><p>Escolha o local de votação e inicie a sessão da próxima pessoa.</p><div class="urn-start-row"><div class="field"><label for="urnUnitSelect">LOCAL DE VOTAÇÃO</label><select id="urnUnitSelect"></select></div><button type="button" id="urnStartBtn" class="btn primary">INICIAR VOTAÇÃO →</button></div><div id="urnIdleMessage" class="help" aria-live="polite"></div></div>
@@ -983,14 +985,36 @@ function urnResizeTallies(reset=false){
  urnTallies=next;
  if(reset)urnPeopleByUnit={};
 }
+function urnAddOfficeCode(office,n=Number($('urnCandidateCount')?.value)||4){
+ if(ballotElections.some(e=>e.office===office))return false;
+ const meta=URN_OFFICES[office];if(!meta)return false;
+ const e={id:'cargo_'+office,office,label:meta.label,digits:meta.digits,type:meta.type,seats:office==='senador'?Number($('urnSenateSeats')?.value)||2:1,candidates:[]};
+ e.candidates=Array.from({length:n},(_,i)=>({number:'',name:'Candidato '+(i+1),party:'',partyNumber:'',photo:'',viceName:'',viceParty:'',vicePhoto:'',suplente1:'',suplente1Photo:'',suplente2:'',suplente2Photo:''}));
+ ballotElections.push(e);return true;
+}
 function urnAddElection(){
  const office=$('urnOfficeSelect').value;
- if(ballotElections.some(e=>e.office===office)){$('urnConfigMessage').textContent='Esse cargo já foi adicionado.';return}
- const meta=URN_OFFICES[office],n=Number($('urnCandidateCount').value)||4;
- const e={id:'cargo_'+office,office,label:meta.label,digits:meta.digits,type:meta.type,candidates:[]};
- e.candidates=Array.from({length:n},(_,i)=>({number:'',name:'Candidato '+(i+1),party:'',partyNumber:'',photo:'',viceName:'',viceParty:'',vicePhoto:'',suplente1:'',suplente1Photo:'',suplente2:'',suplente2Photo:''}));
- ballotElections.push(e);urnResizeTallies(false);urnRenderConfig();
- $('urnConfigMessage').textContent=meta.label+' adicionado. Escolha o partido para gerar o número automaticamente.';
+ if(!urnAddOfficeCode(office)){ $('urnConfigMessage').textContent='Esse cargo já foi adicionado.';return; }
+ urnResizeTallies(false);urnRenderConfig();
+ $('urnConfigMessage').textContent=URN_OFFICES[office].label+' adicionado. Escolha os partidos para gerar os números automaticamente.';
+}
+function urnSuggestedOffices(){
+ const scope=$('geoScope')?.value||'custom';
+ if(scope==='city')return ['prefeito','vereador'];
+ if(scope==='presidential')return ['presidente','governador','senador','deputadoFederal','deputadoEstadual'];
+ if(scope==='state')return ['governador','senador','deputadoFederal','deputadoEstadual'];
+ return [];
+}
+function urnSuggestOffices(){
+ if(urnTotalVotes()>0){$('urnConfigMessage').textContent='Zere os votos da urna antes de alterar os cargos.';return;}
+ const wanted=urnSuggestedOffices();
+ if(!wanted.length){$('urnConfigMessage').textContent='Na simulação personalizada, escolha manualmente os cargos que desejar.';return;}
+ const added=[];
+ wanted.forEach(office=>{if(urnAddOfficeCode(office))added.push(URN_OFFICES[office].label)});
+ const senate=ballotElections.find(e=>e.office==='senador');
+ if(senate)senate.seats=Number($('urnSenateSeats')?.value)||2;
+ urnResizeTallies(false);urnRenderConfig();urnRenderMachine();urnRenderResults();
+ $('urnConfigMessage').textContent=added.length?'Cargos sugeridos adicionados: '+added.join(', ')+'. Você pode remover os que não quiser.':'Os cargos sugeridos já estão na lista. Você pode remover qualquer um.';
 }
 function urnPhotoFields(i,kind,value,title){
  const photo=normalizeCandidatePhoto(value||'');
@@ -1105,7 +1129,10 @@ function urnSaveConfig(){
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()))}catch(e){}
  return true;
 }
-function urnCurrentElection(){return ballotElections[ballotSession.currentIndex]}
+function urnBallotSteps(){
+ return ballotElections.flatMap(e=>Array.from({length:e.office==='senador'?Math.max(1,Math.min(2,Number(e.seats)||1)):1},(_,seatIndex)=>({election:e,seatIndex})));
+}
+function urnCurrentElection(){return urnBallotSteps()[ballotSession.currentIndex]?.election}
 function urnStartBallot(){
  if(!ballotElections.length){$('urnIdleMessage').textContent='Adicione os cargos e cadastre as candidaturas antes de iniciar.';return}
  if(ballotSession.active)return;
@@ -1143,10 +1170,16 @@ function urnConfirmChoice(){
  const e=urnCurrentElection();if(!e)return;
  let choice=ballotSession.choiceType==='blank'?{type:'blank'}:null;
  if(!choice){const i=e.candidates.findIndex(c=>c.number===ballotSession.number);if(i<0){if(ballotSession.number.length!==e.digits){$('urnVoteMessage').textContent='Digite o número completo ou escolha voto em branco.';return}choice={type:'null'};}else choice={type:'candidate',index:i}}
- ballotSession.selections.push(choice);ballotSession.currentIndex++;ballotSession.number='';ballotSession.choiceType='';
- if(ballotSession.currentIndex>=ballotElections.length){
+ ballotSession.selections.push({electionId:e.id,...choice});
+ ballotSession.currentIndex++;ballotSession.number='';ballotSession.choiceType='';
+ const steps=urnBallotSteps();
+ if(ballotSession.currentIndex>=steps.length){
   ballotSession.active=false;ballotSession.done=true;const unit=ballotSession.unitIndex;urnPeopleByUnit[unit]=(urnPeopleByUnit[unit]||0)+1;
-  ballotSession.selections.forEach((v,i)=>{const t=urnTallies[ballotElections[i].id];if(v.type==='blank')t.blank++;else if(v.type==='null')t.null=(Number(t.null)||0)+1;else t.votes[v.index]++});
+  ballotSession.selections.forEach((v,i)=>{
+   const electionId=v.electionId||ballotElections[i]?.id;
+   const t=urnTallies[electionId];if(!t)return;
+   if(v.type==='blank')t.blank++;else if(v.type==='null')t.null=(Number(t.null)||0)+1;else t.votes[v.index]++;
+  });
  }else{ballotSession.number=''}
  urnRenderMachine();urnRenderResults();
  try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()))}catch(e){}
@@ -1158,8 +1191,10 @@ function urnRenderMachine(){
  if(ballotSession.done){$('urnIdleMessage').textContent='Votação concluída. Inicie a próxima pessoa quando estiver pronto.';return}
  if(!ballotSession.active)return;
  const e=urnCurrentElection();if(!e)return;
- $('urnSteps').innerHTML=ballotElections.map((x,i)=>'<span class="urn-step '+(i<ballotSession.currentIndex?'done':i===ballotSession.currentIndex?'active':'')+'">'+(i+1)+'. '+esc(x.label)+'</span>').join('');
- $('urnOfficeHeading').textContent='SEU VOTO PARA '+e.label;
+ const steps=urnBallotSteps();
+ $('urnSteps').innerHTML=steps.map((step,i)=>'<span class="urn-step '+(i<ballotSession.currentIndex?'done':i===ballotSession.currentIndex?'active':'')+'">'+(i+1)+'. '+esc(step.election.label)+(step.election.office==='senador'?' · '+(step.seatIndex+1)+'ª vaga':'')+'</span>').join('');
+ const currentStep=steps[ballotSession.currentIndex];
+ $('urnOfficeHeading').textContent='SEU VOTO PARA '+e.label+(e.office==='senador'?' · '+(currentStep.seatIndex+1)+'ª VAGA':'');
  $('urnNumberInput').maxLength=e.digits;$('urnNumberInput').value=ballotSession.number||'';
  $('urnCandidatePreview').innerHTML='<div class="urn-candidate-empty">Digite o número do candidato no teclado ao lado.</div>';
  $('urnVoteMessage').textContent='CONFIRA FOTO, NOME E PARTIDO ANTES DE CONFIRMAR.';$('urnConfirmBtn').disabled=true;
@@ -2600,6 +2635,11 @@ function bindEvents(){
  $('applyBtn').addEventListener('click',setSettings);
 
  $('urnAddOffice').addEventListener('click',urnAddElection);
+ $('urnSuggestOffices').addEventListener('click',urnSuggestOffices);
+ $('urnSenateSeats').addEventListener('change',()=>{
+  const senate=ballotElections.find(e=>e.office==='senador');
+  if(senate&&urnTotalVotes()===0){senate.seats=Number($('urnSenateSeats').value)||1;urnRenderMachine();}
+ });
  $('urnSaveConfig').addEventListener('click',urnSaveConfig);
  $('urnResetVotes').addEventListener('click',urnResetVotes);
  $('urnElectionEditor').addEventListener('change',e=>{if(e.target.matches('[data-urn-photo-file]'))urnHandleEditorPhoto(e.target);if(e.target.matches('[data-urn-party]'))urnUpdateAutomaticNumbers(e.target.closest('[data-urn-election]'));});
