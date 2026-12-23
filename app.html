@@ -654,10 +654,10 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
         </div>
       </div>
       <p id="geoDataNote" class="help" aria-live="polite" style="margin-top:8px">Selecione o tipo de eleição para configurar o estado ou município.</p>
-      <div class="notice" style="margin-top:10px">
-        <b>Dados geográficos preenchidos automaticamente</b>
-        <p class="help" style="margin-top:5px">A lista completa de municípios vem do IBGE. O total estadual usa a referência de eleitorado do TSE 2026 e é distribuído entre municípios conforme a população do IBGE. No Ceará, a base oficial de 2026 informa 109 zonas, eleitorado, locais e seções por zona; Fortaleza usa a atualização do TRE-CE de 17/12/2026. Os dados estimados ficam identificados.</p>
-      </div>
+      <details class="simple-optional-settings geo-method-details">
+       <summary>Como são calculados os locais?</summary>
+       <p class="help">A lista de municípios vem do IBGE. O eleitorado estadual usa referência do TSE e é distribuído entre municípios pela população do IBGE. Os dados estimados aparecem identificados.</p>
+      </details>
       <div id="geoDataPreview" class="help" aria-live="polite" style="margin-top:10px"></div>
 
     <div class="config-grid easy-custom-fields">
@@ -1492,19 +1492,23 @@ function renderCandidateEditor(){
    </div><div class="field"><label for="candidateParty${i}">PARTIDO / SIGLA</label>
     <input id="candidateParty${i}" data-candidate-party="${i}" list="popularParties" maxlength="35" value="${esc(party)}" placeholder="Ex.: PL, PT, PSD">
     <small class="candidate-number-preview" data-candidate-ballot-number>O número da urna será gerado pela legenda.</small>
-   </div><div class="field"><label for="candidateColor${i}">COR DE FUNDO DO CANDIDATO</label>
-    <input id="candidateColor${i}" data-candidate-color="${i}" type="color" value="${color}" aria-label="Escolher cor de fundo do candidato ${i+1}" style="height:39px;padding:4px;cursor:pointer">
    </div>
    <div class="candidate-photo-settings">
     <div class="candidate-photo-preview" data-candidate-photo-preview>${photo?`<img src="${esc(photo)}" alt="Prévia da foto" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="candidate-photo-placeholder" style="display:none">FOTO INDISPONÍVEL</div>`:'<div class="candidate-photo-placeholder">SEM FOTO</div>'}</div>
     <div class="candidate-photo-fields">
-     <label for="candidatePhotoFile${i}">FOTO DO CANDIDATO</label>
+     <label for="candidatePhotoFile${i}">FOTO DO CANDIDATO (OPCIONAL)</label>
      <input id="candidatePhotoFile${i}" data-candidate-photo-file="${i}" type="file" accept="image/*">
-     <input id="candidatePhotoUrl${i}" data-candidate-photo-url="${i}" type="text" maxlength="2500000" value="${esc(photo)}" placeholder="Ou cole o link direto da imagem (https://...)">
-     <div class="candidate-photo-actions">
-      <button type="button" class="candidate-photo-remove" data-remove-candidate-photo="${i}">REMOVER FOTO</button>
-      <span class="help" data-candidate-photo-message>Escolha uma foto do computador ou cole um link direto.</span>
-     </div>
+     <details class="candidate-extra-options">
+      <summary>Personalizar aparência (opcional)</summary>
+      <div class="field"><label for="candidateColor${i}">COR DO CANDIDATO</label>
+       <input id="candidateColor${i}" data-candidate-color="${i}" type="color" value="${color}" aria-label="Escolher cor de fundo do candidato ${i+1}" style="height:39px;padding:4px;cursor:pointer">
+      </div>
+      <input id="candidatePhotoUrl${i}" data-candidate-photo-url="${i}" type="text" maxlength="2500000" value="${esc(photo)}" placeholder="Ou cole o link direto da imagem (https://...)">
+      <div class="candidate-photo-actions">
+       <button type="button" class="candidate-photo-remove" data-remove-candidate-photo="${i}">REMOVER FOTO</button>
+       <span class="help" data-candidate-photo-message>Escolha uma foto do computador ou cole um link direto.</span>
+      </div>
+     </details>
     </div>
    </div>
   </div>`;
@@ -3091,6 +3095,15 @@ header.panel:after{content:"✳";right:8%;top:-16px;font-size:180px;color:#f4d16
 #toggleUrnPanel{border-color:#c9decf!important;background:#eff7ef!important;color:#1d6840!important}
 .save-tip{font-size:10px}
 @media(min-width:800px){.save-panel{justify-content:flex-start}.save-panel .save-tip{margin-top:12px}}
+</style>
+<style id="clean-candidate-options">
+.candidate-extra-options{margin-top:7px;padding:7px 9px;border:1px solid #dce7dc;border-radius:10px;background:#f8fbf7}
+.candidate-extra-options>summary{font-size:11px;font-weight:800;color:#42634d;cursor:pointer;list-style:none}
+.candidate-extra-options>summary::-webkit-details-marker{display:none}
+.candidate-extra-options>summary:after{content:"＋";float:right}
+.candidate-extra-options[open]>summary:after{content:"−"}
+.candidate-extra-options>*:not(summary){margin-top:8px}
+.geo-method-details{margin-top:9px!important}
 </style>
 <style id="simple-layout-tweaks">
 .easy-custom-fields{margin-top:12px}
