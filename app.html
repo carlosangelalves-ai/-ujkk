@@ -2675,9 +2675,12 @@ initialize();
 (()=>{
  const screen=document.getElementById('welcomeScreen');
  if(!screen)return;
- const start=document.getElementById('welcomeStart');
- const resume=document.getElementById('welcomeContinue');
- const close=()=>{screen.hidden=true;document.body.style.overflow='';screen.setAttribute('aria-hidden','true');};
+ const close=()=>{
+  screen.hidden=true;
+  screen.style.display='none';
+  screen.setAttribute('aria-hidden','true');
+  document.body.style.overflow='';
+ };
  const enterSetup=()=>{
   close();
   const settings=document.getElementById('settingsPanel');
@@ -2685,25 +2688,33 @@ initialize();
   if(settings&&settings.classList.contains('hidden')&&toggle)toggle.click();
   document.querySelector('.settings-main-panel')?.scrollIntoView({behavior:'smooth',block:'start'});
  };
+ const activate=(event)=>{
+  const button=event.target.closest&&event.target.closest('#welcomeStart,#welcomeContinue');
+  if(!button)return;
+  event.preventDefault();
+  event.stopPropagation();
+  if(button.id==='welcomeStart'){enterSetup();return;}
+  const saved=document.getElementById('continueSavedBtn');
+  if(button.disabled||!saved||saved.disabled)return;
+  close();
+  saved.click();
+ };
+ const resume=document.getElementById('welcomeContinue');
  const saved=document.getElementById('continueSavedBtn');
- document.body.style.overflow='hidden';
- if(saved&&resume){
+ if(resume&&saved){
   resume.disabled=!!saved.disabled;
   if(resume.disabled)resume.title='Nenhum jogo salvo encontrado neste navegador.';
  }
- start?.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();enterSetup();});
- resume?.addEventListener('click',e=>{
-  e.preventDefault();e.stopPropagation();
-  if(resume.disabled)return;
-  close();
-  if(saved)saved.click();
- });
- screen.addEventListener('click',e=>{
-  const button=e.target.closest('#welcomeStart,#welcomeContinue');
-  if(!button)return;
-  e.preventDefault();
-  if(button.id==='welcomeStart')enterSetup();
-  else if(!button.disabled){close();saved?.click();}
+ document.body.style.overflow='hidden';
+ screen.style.pointerEvents='auto';
+ screen.style.zIndex='2147483000';
+ screen.addEventListener('pointerup',activate,true);
+ screen.addEventListener('click',activate,true);
+ screen.addEventListener('keydown',event=>{
+  if(event.key==='Enter'||event.key===' '){
+   const button=event.target.closest&&event.target.closest('#welcomeStart,#welcomeContinue');
+   if(button){event.preventDefault();activate(event);}
+  }
  },true);
 })();
 </script>
