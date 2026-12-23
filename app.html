@@ -777,6 +777,20 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
     </div>
 
     <div id="entryUrnConfigSlot" data-setup-step="3" class="setting-block entry-urn-setup">
+      <div id="urnPrimaryOfficeField" class="field hidden" style="margin-bottom:12px">
+        <label for="urnPrimaryOfficeSelect">CARGO PRINCIPAL DOS CANDIDATOS ACIMA</label>
+        <select id="urnPrimaryOfficeSelect">
+          <option value="">Não vincular automaticamente</option>
+          <option value="presidente">Presidente</option>
+          <option value="governador">Governador</option>
+          <option value="senador">Senador</option>
+          <option value="deputadoFederal">Deputado federal</option>
+          <option value="deputadoEstadual">Deputado estadual</option>
+          <option value="prefeito">Prefeito</option>
+          <option value="vereador">Vereador</option>
+        </select>
+        <small class="help">Na simulação personalizada, escolha em qual cargo os candidatos principais devem aparecer na urna.</small>
+      </div>
       <h3>CARGOS E CANDIDATOS DA URNA</h3>
       <p class="help" style="margin-bottom:10px">Escolha um ou mais cargos e cadastre número, nome, partido e foto de cada candidato.</p>
     </div>
@@ -974,17 +988,23 @@ function urnPartyBySigla(sigla){
  return URN_PARTIES.find(p=>clean(p.sigla)===normalized)||null;
 }
 function mainBallotOffice(scope=$('geoScope')?.value||'custom'){
- return scope==='city'?'prefeito':scope==='state'?'governador':scope==='presidential'?'presidente':'';
+ if(scope==='city')return 'prefeito';
+ if(scope==='state')return 'governador';
+ if(scope==='presidential')return 'presidente';
+ return $('urnPrimaryOfficeSelect')?.value||'';
 }
 function updatePrimaryBallotNumberPreviews(){
  const office=mainBallotOffice(),meta=office?URN_OFFICES[office]:null;
- $('candidateEditor')?.querySelectorAll('[data-candidate-name]').forEach((nameField,i)=>{
-  const card=nameField.closest('.candidate-editor-card'),partyField=card?.querySelector('[data-candidate-party]');
-  const preview=card?.querySelector('[data-candidate-ballot-number]');
+ const names=[...($('candidateEditor')?.querySelectorAll('[data-candidate-name]')||[])];
+ const parties=names.map((_,i)=>urnPartyBySigla($('candidateEditor').querySelector('[data-candidate-party="'+i+'"]')?.value||''));
+ const codes=parties.map(p=>p?.code||'');
+ const election=meta?{office,type:meta.type}:null;
+ names.forEach((nameField,i)=>{
+  const card=nameField.closest('.candidate-editor-card'),preview=card?.querySelector('[data-candidate-ballot-number]');
   if(!preview)return;
-  const party=urnPartyBySigla(partyField?.value||'');
-  preview.textContent=party&&meta
-   ?'Número na urna: '+(meta.type==='majority'?party.code:'gerado pela legenda '+party.code)
+  const party=parties[i],number=party&&election?urnCandidateNumber(election,party.code,i,codes):'';
+  preview.textContent=number
+   ?'Número na urna: '+number
    :office?'Selecione uma sigla de partido reconhecida para gerar o número.'
    :'Na eleição personalizada, escolha o cargo da urna para definir a numeração.';
  });
@@ -1820,6 +1840,7 @@ async function updateGeoElectorate(){
 }
 async function updateGeoFields(){
  const scope=$('geoScope').value,uf=$('geoState').value;
+ $('urnPrimaryOfficeField')?.classList.toggle('hidden',scope!=='custom');
  $('geoStateField').classList.toggle('hidden',scope==='custom'||scope==='presidential');
  $('geoRegionField').classList.toggle('hidden',true);
  $('geoCityField').classList.toggle('hidden',scope!=='city');
@@ -2732,7 +2753,8 @@ function bindEvents(){
  $('easyStepBack').addEventListener('click',()=>setSetupStep(currentSetupStep-1));
  $('easyStepNext').addEventListener('click',()=>setSetupStep(currentSetupStep+1));
  $('countMode').addEventListener('change',()=>{updateModeSettings();setSetupStep(currentSetupStep,false)});
- $('geoScope').addEventListener('change',async()=>{geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';await updateGeoFields();renderUnitEditor();renderAdvantageEditor();setSetupStep(currentSetupStep,false);});
+ $('geoScope').addEventListener('change',async()=>{geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';await updateGeoFields();renderUnitEditor();renderAdvantageEditor();updatePrimaryBallotNumberPreviews();setSetupStep(currentSetupStep,false);});
+ $('urnPrimaryOfficeSelect').addEventListener('change',updatePrimaryBallotNumberPreviews);
  $('geoState').addEventListener('change',async()=>{
   geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';
   if($('geoScope').value==='city')await loadMunicipalities($('geoState').value);
