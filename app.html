@@ -588,7 +588,10 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 <section class="panel settings-main-panel">
   <div class="section-head">
     <h2>Prepare sua eleição</h2>
-    <button id="toggleSettings" class="btn">⚙ CONFIGURAR</button>
+    <div class="row">
+      <button id="toggleSettings" class="btn">⚙ CONFIGURAR</button>
+      <button id="closeSetupBtn" type="button" class="btn">← VOLTAR AO SIMULADOR</button>
+    </div>
   </div>
   <div id="settingsPanel" class="hidden">
     <div class="setup-intro">
@@ -1803,6 +1806,13 @@ function updateModeSettings(){
  $('nextBulletinBtn').classList.toggle('hidden',mode!=='bulletins');
 }
 let currentSetupStep=1;
+let settingsDraftReady=false;
+function closeSettings(){
+ $('settingsPanel').classList.add('hidden');
+ document.querySelector('.settings-main-panel')?.classList.remove('entry-setup-mode');
+ document.body.style.overflow='';
+ $('toggleSettings').textContent='⚙ CONFIGURAR';
+}
 function setSetupStep(step,scroll=true){
  currentSetupStep=Math.max(1,Math.min(3,Number(step)||1));
  document.querySelectorAll('[data-setup-step]').forEach(el=>{
@@ -1836,6 +1846,7 @@ function openSettings(){
  document.body.style.overflow='hidden';
  $('settingsPanel').classList.remove('hidden');
  $('toggleSettings').textContent='CONFIGURAÇÃO ABERTA';
+ if(settingsDraftReady){setSetupStep(currentSetupStep,false);return;}
  $('electionName').value=config.title;
  $('unitLabel').value=config.unitLabel;
  $('electionFormat').value=config.format;
@@ -1855,6 +1866,7 @@ function openSettings(){
  $('unitEditor').innerHTML='';
  renderCandidateEditor();renderUnitEditor();updateModeSettings();
  setSetupStep(1,false);
+ settingsDraftReady=true;
  updateGeoFields().then(()=>renderAdvantageEditor()).catch(error=>{$('settingsMessage').textContent='Não foi possível carregar os locais para as vantagens: '+error.message;});
 }
 async function setSettings(){
@@ -1937,6 +1949,7 @@ async function setSettings(){
  $('mainTitle').textContent=config.title.toLocaleUpperCase('pt-BR');
  $('settingsMessage').textContent='Configurações aplicadas: '+config.candidates.length+' candidatos, '+config.units.length+' '+config.unitLabel.toLocaleLowerCase('pt-BR')+' e '+fmt(totalElectorate())+' eleitores.';
  $('electorateDisplay').textContent=fmt(totalElectorate())+' ELEITORES';
+ settingsDraftReady=false;
  $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ CONFIGURAR';
  document.querySelector('.settings-main-panel')?.classList.remove('entry-setup-mode');document.body.style.overflow='';
  currentPage='overview';lastUnitsRender=0;render();
@@ -2623,6 +2636,7 @@ function applyLoaded(data){
  if(!Array.isArray(state.blankByUnit))state.blankByUnit=config.units.map(()=>0);
  if(!Array.isArray(state.nullByUnit))state.nullByUnit=config.units.map(()=>0);
  if(state.status==='running')state.status='paused';
+ settingsDraftReady=false;
  $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ CONFIGURAR';
  document.querySelector('.settings-main-panel')?.classList.remove('entry-setup-mode');document.body.style.overflow='';
  $('saveMessage').textContent='Jogo carregado. A apuração foi recuperada e está pausada; clique em retomar ou no próximo boletim.';
@@ -2631,11 +2645,12 @@ function applyLoaded(data){
 function bindEvents(){
  $('newElectionBtn').addEventListener('click',()=>{
   if(!confirm('Começar uma nova eleição? O andamento e os votos atuais serão zerados.'))return;
-  stopTimer();resetElection();urnResizeTallies(true);
+  stopTimer();resetElection();urnResizeTallies(true);settingsDraftReady=false;
   ballotSession={active:false,done:false,currentIndex:0,unitIndex:0,number:'',choiceType:'',selections:[]};
   urnRenderMachine();urnRenderResults();openSettings();
  });
  $('toggleSettings').addEventListener('click',()=>openSettings());
+ $('closeSetupBtn').addEventListener('click',closeSettings);
  document.querySelectorAll('[data-setup-go]').forEach(button=>button.addEventListener('click',()=>setSetupStep(button.dataset.setupGo)));
  $('easyStepBack').addEventListener('click',()=>setSetupStep(currentSetupStep-1));
  $('easyStepNext').addEventListener('click',()=>setSetupStep(currentSetupStep+1));
@@ -2925,6 +2940,12 @@ header.panel:after{content:"✳";right:8%;top:-16px;font-size:180px;color:#f4d16
  .easy-step-guidance{align-items:stretch}
  .easy-step-controls{width:100%}.easy-step-controls .btn{flex:1}
 }
+</style>
+<style id="easy-use-close-styles">
+.settings-main-panel:not(.entry-setup-mode) #closeSetupBtn{display:none!important}
+.settings-main-panel.entry-setup-mode #closeSetupBtn{display:inline-flex!important;min-height:40px;align-items:center}
+.settings-main-panel.entry-setup-mode .section-head .row{justify-content:flex-end}
+@media(max-width:560px){.settings-main-panel.entry-setup-mode>.section-head{align-items:flex-start;gap:8px}.settings-main-panel.entry-setup-mode #closeSetupBtn{font-size:10px;padding:8px}}
 </style>
 </body>
 </html>
