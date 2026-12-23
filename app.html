@@ -476,6 +476,11 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 .winner-map-title{font-weight:900;font-size:16px}.winner-map-sub,.winner-map-note{font-size:11px;opacity:.78;margin-top:4px;line-height:1.5}
 .winner-map-legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .winner-map-legend-item{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:750}
+.presidential-map-actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.presidential-map-actions .btn{min-width:140px}
+.presidential-map-actions .tab.active{background:linear-gradient(135deg,#315fa9,#398fba);border-color:#3478b4;color:white;box-shadow:0 3px 0 #28578b}
+.winner-map-panel [data-pres-map-open]{margin-top:10px}
+@media(max-width:520px){.presidential-map-actions .btn{flex:1;min-width:0}}
 .winner-map-swatch{width:12px;height:12px;border-radius:3px;display:inline-block}
 @media(max-width:600px){#winnerGeoMap{height:390px}}
 </style>
@@ -1048,7 +1053,15 @@ function renderAdvantageEditor(){
   select.dataset.advantageUnit||'',
   {advantage:Number(select.value),strength:$('strength'+i)?.value||'medium'}
  ]));
- const savedByName=new Map((config.units||[]).map(unit=>[unit.name,{advantage:Number(unit.advantage??-1),strength:unit.strength||'medium'}]));
+ const savedByName=new Map();
+ if(config.geo?.scope==='presidential'){
+  Object.keys(stateNames).forEach(uf=>{
+   const municipality=(config.units||[]).find(unit=>String(unit.uf||'').toUpperCase()===uf);
+   if(municipality)savedByName.set(stateNames[uf],{advantage:Number(municipality.advantage??-1),strength:municipality.strength||'medium'});
+  });
+ }else{
+  (config.units||[]).forEach(unit=>savedByName.set(unit.name,{advantage:Number(unit.advantage??-1),strength:unit.strength||'medium'}));
+ }
  if(!rows.length){
   const scope=$('geoScope')?.value||'custom';
   $('advantageEditor').innerHTML='<p class="help">'+(scope==='state'?'Carregando a lista completa de municípios do estado…':scope==='city'?'Carregando as zonas eleitorais da cidade…':'Cadastre os locais para configurar as vantagens.')+'</p>';
@@ -1357,11 +1370,16 @@ function applyLiveAdvantages(){
  let applied=0;
  selects.forEach((select,i)=>{
   const unitName=select.dataset.advantageUnit||'';
+  const advantage=Number(select.value),strength=$('strength'+i)?.value||'medium';
+  if(config.geo?.scope==='presidential'){
+   const uf=Object.keys(stateNames).find(code=>stateNames[code]===unitName);
+   if(!uf)return;
+   config.units.forEach(item=>{if(String(item.uf||'').toUpperCase()===uf){item.advantage=advantage;item.strength=strength;}});
+   applied++;return;
+  }
   const unit=config.units.find(item=>item.name===unitName);
   if(!unit)return;
-  unit.advantage=Number(select.value);
-  unit.strength=$('strength'+i)?.value||'medium';
-  applied++;
+  unit.advantage=advantage;unit.strength=strength;applied++;
  });
  $('settingsMessage').textContent=applied
   ?'Vantagens atualizadas em '+applied+' local(is), sem reiniciar. Os votos já apurados foram mantidos; a nova preferência vale para os próximos votos.'
@@ -1427,9 +1445,17 @@ async function setSettings(){
  let capacities=[...$('unitEditor').querySelectorAll('[data-unit-voters]')].map(x=>Number(x.value));
  let geoUnits=null;
  if(geoScope==='presidential'){
-  geoUnits=Object.keys(stateNames).map(uf=>({name:stateNames[uf],uf,electorate:stateElectorates2026[uf]||0,advantage:-1,strength:'medium',estimate:false,source:'TSE 2026'})).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
-  unitLabel='Estados';unitNames=geoUnits.map(unit=>unit.name);capacities=geoUnits.map(unit=>unit.electorate);
-  title='PRESIDÊNCIA DA REPÚBLICA';
+  try{
+   const stateRows=await Promise.all(Object.keys(stateNames).map(async uf=>{
+    const stateData=approximateStateGeoCache[uf]||await ensureApproxStateData(uf);
+    return stateData.cityList.map(city=>({...city,uf}));
+   }));
+   const allCities=stateRows.flat();
+   if(allCities.length<5000)throw new Error('A lista nacional veio incompleta ('+allCities.length+' municípios). Atualize a página e tente novamente.');
+   geoUnits=allCities.map(city=>({name:city.name,uf:city.uf,code:String(city.code),electorate:city.electorate,locationsCount:city.locationsCount||0,sectionsCount:city.sectionsCount||0,zonesCount:city.zonesCount||0,advantage:-1,strength:'medium',estimate:true,source:'Eleitorado estadual TSE 2026 distribuído por população municipal IBGE'}));
+   unitLabel='Municípios';unitNames=geoUnits.map(unit=>unit.name);capacities=geoUnits.map(unit=>unit.electorate);
+   title='PRESIDÊNCIA DA REPÚBLICA';
+  }catch(error){$('settingsMessage').textContent='Não consegui preparar os municípios do Brasil para a apuração presidencial: '+error.message;return;}
  }else if(geoScope==='state'){
   const stateData=approximateStateGeoCache[geoUF]||await ensureApproxStateData(geoUF);
   const rows=stateData.cityList;
@@ -1454,15 +1480,18 @@ async function setSettings(){
  if(candidateNames.length<2||candidateNames.length>10||candidateNames.some(x=>!x)){ $('settingsMessage').textContent='Preencha de 2 a 10 candidatos.';return}
  if(new Set(candidateNames.map(x=>x.toLocaleLowerCase('pt-BR'))).size!==candidateNames.length){$('settingsMessage').textContent='Os nomes dos candidatos precisam ser diferentes.';return}
  if(!unitNames.length||unitNames.some(x=>!x)){ $('settingsMessage').textContent='Preencha o nome de todos os locais.';return}
- if(unitNames.length>(geoScope==='custom'?50:1000)||capacities.some(x=>!Number.isSafeInteger(x)||x<0||x>100000000)||capacities.reduce((a,b)=>a+b,0)<1){$('settingsMessage').textContent='Informe eleitorados inteiros válidos e pelo menos 1 eleitor no total.';return}
+ if(unitNames.length>(geoScope==='custom'?50:(geoScope==='presidential'?6000:1000))||capacities.some(x=>!Number.isSafeInteger(x)||x<0||x>100000000)||capacities.reduce((a,b)=>a+b,0)<1){$('settingsMessage').textContent='Informe eleitorados inteiros válidos e pelo menos 1 eleitor no total.';return}
  if(mode==='time'&&(!Number.isInteger(hours)||!Number.isInteger(minutes)||hours<0||hours>10||minutes<0||minutes>59||hours*60+minutes<1||hours*60+minutes>600)){ $('settingsMessage').textContent='Defina um tempo entre 00:01 e 10:00 horas.';return}
  if(mode==='bulletins'&&(!Number.isInteger(bulletinCount)||bulletinCount<1||bulletinCount>500)){ $('settingsMessage').textContent='Escolha de 1 a 500 boletins.';return}
  if(!Number.isFinite(abstentionPercent)||abstentionPercent<0||abstentionPercent>99.9||!Number.isFinite(blankPercent)||blankPercent<0||blankPercent>100||!Number.isFinite(nullPercent)||nullPercent<0||nullPercent>100||blankPercent+nullPercent>100){$('settingsMessage').textContent='Confira as porcentagens: abstenção entre 0 e 99,9%, e brancos + nulos até 100% dos que compareceram.';return}
  if(Math.round(capacities.reduce((a,b)=>a+b,0)*(1-abstentionPercent/100))<1){$('settingsMessage').textContent='A abstenção está alta demais: pelo menos um eleitor precisa comparecer.';return}
  const advantageByUnit=new Map([...$('advantageEditor').querySelectorAll('[data-advantage]')].map((select,i)=>[select.dataset.advantageUnit||'',{advantage:Number(select.value),strength:$('strength'+i)?.value||'medium'}]));
- const advantages=unitNames.map((name,i)=>advantageByUnit.get(name)||({advantage:-1,strength:'medium'}));
+ const advantages=geoScope==='presidential'
+  ?geoUnits.map(unit=>advantageByUnit.get(stateNames[unit.uf])||({advantage:-1,strength:'medium'}))
+  :unitNames.map(name=>advantageByUnit.get(name)||({advantage:-1,strength:'medium'}));
  if(geoScope!=='custom'&&geoUnits?.length)geoUnits=geoUnits.map((u,i)=>({...u,advantage:advantages[i]?.advantage??u.advantage??-1,strength:advantages[i]?.strength??u.strength??'medium'}));
  unitsGeoUF=geoScope==='state'?geoUF:'';unitsGeoKind='CAPITAL';unitsGeoLetter='TODAS';
+ if(geoScope==='presidential'){presidentialResultsUF=geoUF||'CE';presidentialResultsLetter='TODAS';presidentialMapOpen=false;presidentialMapView='states';winnerMapViewBoxMemory=null;}
  config={
   title,unitLabel,format,mode,
   durationMinutes:mode==='time'?hours*60+minutes:600,
@@ -1736,21 +1765,60 @@ function renderOverview(){
  }
  $('roundHistory').innerHTML=hist;
 }
+function presidentialStateVoteTotals(uf,ids=activeCandidateIds()){
+ const values=ids.map(id=>config.units.reduce((sum,unit,index)=>sum+(String(unit.uf||'').toUpperCase()===uf?(state.matrix[id]?.[index]||0):0),0));
+ const valid=values.reduce((sum,value)=>sum+value,0);
+ return {values,valid,rank:sortedCandidates(values,ids)};
+}
+function presidentialStateShapeInfo(uf,ids=activeCandidateIds()){
+ const result=presidentialStateVoteTotals(uf,ids),leader=result.valid>0?result.rank[0]:null;
+ if(!leader)return {color:'#cbd5e1',description:'Sem votos apurados'};
+ return {color:candidateColor(leader.id),description:'Liderando: '+config.candidates[leader.id]+' · '+percentage(leader.v,result.valid)};
+}
+function renderPresidentialWinnerMap(){
+ const ids=activeCandidateIds(),municipalMode=presidentialMapView==='municipalities';
+ const winners={};
+ if(municipalMode){
+  config.units.forEach((unit,index)=>{
+   if(!unit.code||!unit.uf)return;
+   const values=unitTotals(index),valid=values.reduce((sum,value)=>sum+value,0);
+   const leader=valid>0?sortedCandidates(values,ids)[0]:null;
+   if(leader)winners[leader.id]=(winners[leader.id]||0)+1;
+  });
+ }else{
+  Object.keys(stateNames).forEach(uf=>{
+   const info=presidentialStateVoteTotals(uf,ids),leader=info.valid>0?info.rank[0]:null;
+   if(leader)winners[leader.id]=(winners[leader.id]||0)+1;
+  });
+ }
+ const unitLabel=municipalMode?'municípios':'estados';
+ const legend=ids.map(id=>'<span class="winner-map-legend-item"><i class="winner-map-swatch" style="background:'+candidateColor(id)+'"></i>'+esc(config.candidates[id])+' · '+(winners[id]||0)+' '+unitLabel+'</span>').join('');
+ const controls=presidentialMapOpen
+  ?'<div class="presidential-map-actions"><button type="button" class="btn '+(!municipalMode?'tab active':'')+'" data-pres-map-view="states" aria-pressed="'+(!municipalMode)+'">🇧🇷 VER ESTADOS</button><button type="button" class="btn '+(municipalMode?'tab active':'')+'" data-pres-map-view="municipalities" aria-pressed="'+municipalMode+'">📍 VER MUNICÍPIOS</button><button type="button" class="btn" data-pres-map-close>FECHAR MAPA</button></div>'
+  :'<button type="button" class="btn primary" data-pres-map-open>🗺️ ABRIR MAPA DA PRESIDÊNCIA</button>';
+ const mapContent=presidentialMapOpen
+  ?'<div class="winner-map-legend">'+legend+'</div><div class="winner-map-sub" style="margin:0 0 8px">'+(municipalMode?'A cor identifica o candidato que lidera em cada município. A vantagem apertada aparece em tom claro; uma vantagem grande aparece em tom mais escuro.':'Cada estado recebe a cor do candidato que lidera na soma dos votos de seus municípios. A intensidade não muda nesta visualização.')+'</div><div id="winnerGeoMap" role="img" aria-label="Mapa eleitoral nacional da Presidência"></div><div id="winnerGeoStatus" class="winner-map-note">Preparando a visualização escolhida…</div>'
+  :'';
+ return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ MAPA ELEITORAL — PRESIDÊNCIA</div><div class="winner-map-sub">Abra o mapa somente quando quiser consultar a distribuição da disputa pelo Brasil. A apuração continua normalmente enquanto o mapa estiver fechado.</div></div><b>BRASIL</b></div>'+controls+mapContent+'</section>';
+}
 function renderWinnerMap(){
+ if(config.geo?.scope==='presidential')return renderPresidentialWinnerMap();
  const ids=activeCandidateIds();
  const rows=config.units.map((u,i)=>{
   const vals=unitTotals(i),rank=sortedCandidates(vals,ids),leader=rank[0],valid=vals.reduce((sum,v)=>sum+v,0);
   return {u,i,leader,valid,color:leader&&valid>0?candidateColor(leader.id):'#dce5ed'};
  });
- const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city',isPresidential=config.geo?.scope==='presidential';
- const title=isPresidential?'MAPA DOS ESTADOS — PRESIDÊNCIA DA REPÚBLICA':isState?'MAPA DOS MUNICÍPIOS — '+(stateNames[config.geo.uf]||config.geo.uf):isCity?'MAPA DAS ZONAS ELEITORAIS — '+(config.geo.city||'Município'):'MAPA GEOGRÁFICO DOS RESULTADOS';
+ const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city';
+ const title=isState?'MAPA DOS MUNICÍPIOS — '+(stateNames[config.geo.uf]||config.geo.uf):isCity?'MAPA DAS ZONAS ELEITORAIS — '+(config.geo.city||'Município'):'MAPA GEOGRÁFICO DOS RESULTADOS';
  const winners={};rows.forEach(r=>{if(r.leader&&r.valid>0)winners[r.leader.id]=(winners[r.leader.id]||0)+1});
- const unitLabel=isPresidential?'estados':isState?'municípios':isCity?'zonas':'áreas';
+ const unitLabel=isState?'municípios':isCity?'zonas':'áreas';
  const legend=ids.map(id=>'<span class="winner-map-legend-item"><i class="winner-map-swatch" style="background:'+candidateColor(id)+'"></i>'+esc(config.candidates[id])+' · '+(winners[id]||0)+' '+unitLabel+'</span>').join('');
- const explanation=isPresidential?'Cada estado recebe a cor do candidato que está liderando na apuração daquele estado.':isState?'Zoom automático no estado selecionado: cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.';
+ const explanation=isState?'Zoom automático no estado selecionado: cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.';
  return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">'+explanation+'</div></div><b>'+rows.length+' '+unitLabel+'</b></div><div class="winner-map-legend">'+legend+'</div><div class="winner-map-sub" style="margin:0 0 8px">Use o botão +/− ou a rodinha do mouse para dar zoom. Clique e arraste o mapa para navegar; ↺ restaura a visão inicial.</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
 }
 let winnerMapTopoPromise=null,winnerMapZonesPromise=null,winnerMapStatesPromise=null,winnerMapRenderToken=0;
+let presidentialMapOpen=false,presidentialMapView='states',presidentialResultsUF='CE',presidentialResultsLetter='TODAS';
+let winnerMapViewBoxMemory=null;
 const WINNER_MAP_STATES_URL='./mapa-brasil-estados.svg';
 const WINNER_MAP_TOPO_URL='./brasil.topo.json';
 const WINNER_MAP_ZONES_URL='./zonas.json';
@@ -1821,20 +1889,39 @@ function winnerMapViewBox(width,height){
  const padding=Math.max(width,height)*.018;
  return {x:-padding,y:-padding,w:width+padding*2,h:height+padding*2};
 }
-function winnerMapShapeInfo(index,ids){
+function blendWinnerMapColor(color,target,amount){
+ let hex=String(color||'#64748b').replace('#','');
+ if(hex.length===3)hex=hex.split('').map(char=>char+char).join('');
+ if(!/^[0-9a-f]{6}$/i.test(hex))return color||'#64748b';
+ const base=[0,2,4].map(index=>parseInt(hex.slice(index,index+2),16));
+ const other=target==='white'?255:0;
+ return '#'+base.map(value=>Math.round(value+(other-value)*Math.max(0,Math.min(1,amount))).toString(16).padStart(2,'0')).join('');
+}
+function winnerMapMarginColor(color,marginPoints){
+ if(marginPoints<3)return blendWinnerMapColor(color,'white',.64);
+ if(marginPoints<8)return blendWinnerMapColor(color,'white',.46);
+ if(marginPoints<15)return blendWinnerMapColor(color,'white',.25);
+ if(marginPoints<25)return blendWinnerMapColor(color,'black',.10);
+ return blendWinnerMapColor(color,'black',.22);
+}
+function winnerMapShapeInfo(index,ids,municipalIntensity=false){
  if(index==null||index<0)return {color:'#cbd5e1',description:'Sem resultado configurado'};
  const values=unitTotals(index),valid=values.reduce((sum,value)=>sum+value,0);
  const rank=sortedCandidates(values,ids),leader=valid>0?rank[0]:null;
  if(!leader)return {color:'#cbd5e1',description:'Sem votos apurados'};
- return {color:candidateColor(leader.id),description:'Liderando: '+config.candidates[leader.id]+' · '+percentage(leader.v,valid)};
+ const marginPoints=valid?((leader.v-(rank[1]?.v||0))/valid)*100:0;
+ const baseColor=candidateColor(leader.id);
+ const color=municipalIntensity?winnerMapMarginColor(baseColor,marginPoints):baseColor;
+ return {color,description:'Liderando: '+config.candidates[leader.id]+' · '+percentage(leader.v,valid)+' · vantagem de '+marginPoints.toFixed(2).replace('.',',')+' p.p.'};
 }
-function winnerMapSvg(pathRows,viewBox,label){
+function winnerMapSvg(pathRows,viewBox,label,municipalIntensity=false){
  const vb=[viewBox.x,viewBox.y,viewBox.w,viewBox.h].join(' ');
  const paths=pathRows.map(row=>{
-  const info=winnerMapShapeInfo(row.index,activeCandidateIds());
+  const info=winnerMapShapeInfo(row.index,activeCandidateIds(),municipalIntensity);
   const title=esc(row.name+' — '+info.description);
   const index=row.index==null?'':' data-map-unit="'+row.index+'" tabindex="0" role="button"';
-  return '<path class="winner-map-shape" d="'+row.d+'" fill="'+info.color+'" fill-rule="evenodd"'+index+' aria-label="'+title+'"><title>'+title+'</title></path>';
+  const uf=row.uf?' data-map-uf="'+esc(row.uf)+'"':'';
+  return '<path class="winner-map-shape" d="'+row.d+'" fill="'+info.color+'" fill-rule="evenodd"'+index+uf+' aria-label="'+title+'"><title>'+title+'</title></path>';
  }).join('');
  return '<svg class="winner-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet" role="group" aria-label="'+esc(label)+'">'+paths+'</svg>';
 }
@@ -1842,9 +1929,16 @@ function attachWinnerMapInteractions(el){
  const svg=el.querySelector('svg'),initial=svg?.getAttribute('viewBox');
  if(!svg||!initial)return;
  const original=initial.trim().split(/\\s+/).map(Number);
+ if(Array.isArray(winnerMapViewBoxMemory)&&winnerMapViewBoxMemory.length===4&&winnerMapViewBoxMemory.every(Number.isFinite)){
+  svg.setAttribute('viewBox',winnerMapViewBoxMemory.join(' '));
+ }
  let dragging=false,moved=false,lastX=0,lastY=0,suppressClick=false;
  const getBox=()=> (svg.getAttribute('viewBox')||initial).trim().split(/\\s+/).map(Number);
- const setBox=box=>svg.setAttribute('viewBox',box.map(value=>Number(value.toFixed(4))).join(' '));
+ const setBox=box=>{
+  const normalized=box.map(value=>Number(value.toFixed(4)));
+  svg.setAttribute('viewBox',normalized.join(' '));
+  winnerMapViewBoxMemory=normalized;
+ };
  const zoomAt=(factor,px=.5,py=.5)=>{
   const box=getBox(),width=box[2]*factor,height=box[3]*factor;
   const x=box[0]+(box[2]-width)*px,y=box[1]+(box[3]-height)*py;
@@ -1854,8 +1948,18 @@ function attachWinnerMapInteractions(el){
  };
  el.querySelectorAll('[data-map-unit]').forEach(path=>{
   const go=()=>{
-   const target=$('map-unit-'+path.dataset.mapUnit);
-   if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.animate([{outline:'3px solid #4d9ee9'},{outline:'3px solid transparent'}],{duration:1100});}
+   const unitIndex=Number(path.dataset.mapUnit),mapUf=String(path.dataset.mapUf||'').toUpperCase();
+   if(config.geo?.scope==='presidential'&&mapUf&&mapUf!==presidentialResultsUF){
+    presidentialResultsUF=mapUf;presidentialResultsLetter='TODAS';
+    if(currentPage==='units')renderUnits();
+    setTimeout(()=>{
+     const target=$('map-unit-'+unitIndex);
+     if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.animate([{outline:'3px solid #4d9ee9'},{outline:'3px solid transparent'}],{duration:1100});}
+    },80);
+   }else{
+    const target=$('map-unit-'+unitIndex);
+    if(target){target.scrollIntoView({behavior:'smooth',block:'center'});target.animate([{outline:'3px solid #4d9ee9'},{outline:'3px solid transparent'}],{duration:1100});}
+   }
   };
   path.addEventListener('click',event=>{if(suppressClick){event.preventDefault();event.stopPropagation();suppressClick=false;return;}go();});
   path.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();go();}});
@@ -1902,7 +2006,7 @@ async function initWinnerGeoMap(){
  const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city',isPresidential=config.geo?.scope==='presidential';
  if(!isState&&!isCity&&!isPresidential){status.textContent='Escolha um tipo de eleição geográfica nas configurações para abrir o mapa.';return;}
  try{
-  if(isPresidential){
+  if(isPresidential&&presidentialMapView==='states'){
    status.textContent='Carregando o mapa dos 26 estados e do Distrito Federal…';
    if(!winnerMapStatesPromise){
     winnerMapStatesPromise=fetch(WINNER_MAP_STATES_URL,{cache:'no-cache'}).then(response=>{
@@ -1916,35 +2020,16 @@ async function initWinnerGeoMap(){
    }
    const source=await winnerMapStatesPromise;
    if(token!==winnerMapRenderToken||!$('winnerGeoMap'))return;
-   const doc=new DOMParser().parseFromString(source,'image/svg+xml');
-   const svg=doc.documentElement;
-   const byUf=new Map();
-   config.units.forEach((unit,index)=>{
-    const uf=String(unit.uf||'').toUpperCase();
-    if(uf)byUf.set(uf,index);
-   });
-   Object.keys(stateNames).forEach(uf=>{
-    if(byUf.has(uf))return;
-    const index=config.units.findIndex(unit=>normalizeCity(unit.name)===normalizeCity(stateNames[uf]));
-    if(index>=0)byUf.set(uf,index);
-   });
-   const ids=activeCandidateIds();
-   const statePaths=[...svg.querySelectorAll('path[data-uf]')];
+   const doc=new DOMParser().parseFromString(source,'image/svg+xml'),svg=doc.documentElement;
+   const ids=activeCandidateIds(),statePaths=[...svg.querySelectorAll('path[data-uf]')];
    statePaths.forEach(path=>{
     const uf=String(path.getAttribute('data-uf')||'').toUpperCase();
-    const index=byUf.has(uf)?byUf.get(uf):null;
-    const info=winnerMapShapeInfo(index,ids);
+    const info=presidentialStateShapeInfo(uf,ids);
     const stateName=path.getAttribute('data-nome')||stateNames[uf]||uf;
-    path.setAttribute('fill',info.color);
-    path.setAttribute('class','winner-map-shape');
-    path.setAttribute('stroke','#ffffff');
-    path.setAttribute('stroke-width','2.8');
+    path.setAttribute('fill',info.color);path.setAttribute('class','winner-map-shape');
+    path.setAttribute('stroke','#ffffff');path.setAttribute('stroke-width','2.8');
     path.setAttribute('vector-effect','non-scaling-stroke');
-    if(index!==null){
-     path.setAttribute('data-map-unit',String(index));
-     path.setAttribute('tabindex','0');
-     path.setAttribute('role','button');
-    }
+    path.setAttribute('data-pres-state',uf);path.setAttribute('tabindex','0');path.setAttribute('role','button');
     const label=stateName+' ('+uf+') — '+info.description;
     path.setAttribute('aria-label',label);
     let tip=path.querySelector('title');
@@ -1952,35 +2037,66 @@ async function initWinnerGeoMap(){
     tip.textContent=label;
    });
    svg.setAttribute('class','winner-map-svg winner-map-state-svg');
-   svg.setAttribute('preserveAspectRatio','xMidYMid meet');
-   svg.setAttribute('role','group');
-   svg.setAttribute('aria-label','Mapa do Brasil dividido por estados, colorido conforme a liderança da apuração presidencial');
+   svg.setAttribute('preserveAspectRatio','xMidYMid meet');svg.setAttribute('role','group');
+   svg.setAttribute('aria-label','Mapa do Brasil dividido por estados, colorido conforme a liderança dos votos municipais na apuração presidencial');
    el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button><button type="button" data-map-reset aria-label="Voltar ao enquadramento inicial">↺</button></div>'+new XMLSerializer().serializeToString(svg);
    attachWinnerMapInteractions(el);
-   const linked=statePaths.filter(path=>path.hasAttribute('data-map-unit')).length;
-   status.textContent='Mapa nacional pronto: 26 estados e o Distrito Federal. '+linked+' unidades federativas vinculadas aos resultados; a cor de cada estado acompanha o candidato que lidera nele.';
+   el.querySelectorAll('[data-pres-state]').forEach(path=>path.addEventListener('click',()=>{
+    presidentialResultsUF=String(path.dataset.presState||'CE').toUpperCase();presidentialResultsLetter='TODAS';
+    if(currentPage==='units')renderUnits();
+   }));
+   status.textContent='Mapa estadual da Presidência: 26 estados e Distrito Federal. Cada estado soma os votos de todos os seus municípios. Clique em um estado para abrir seus resultados municipais.';
    return;
   }
   status.textContent='Preparando os limites geográficos…';
   const topology=await winnerMapTopology();
   if(token!==winnerMapRenderToken||!$('winnerGeoMap'))return;
-  if(isState||isPresidential){
+  if(isPresidential&&presidentialMapView==='municipalities'){
+   const municipalityCount=config.units.filter(unit=>unit.code&&unit.uf).length;
+   if(municipalityCount<5000){
+    status.textContent='Esta eleição foi salva no formato antigo, com votos agrupados por estado. Para colorir cada município conforme sua própria disputa, reinicie a apuração, aplique novamente as configurações de Presidência e inicie uma nova simulação municipal.';
+    return;
+   }
+   const byCode=new Map(),byName=new Map();
+   config.units.forEach((unit,index)=>{
+    const uf=String(unit.uf||'').toUpperCase();
+    if(unit.code)byCode.set(String(unit.code),index);
+    byName.set(uf+'|'+normalizeCity(unit.name),index);
+   });
+   const rows=topology.features.map(feature=>{
+    const props=feature.properties||{},name=props.n||'Município',uf=String(props.uf||'').toUpperCase();
+    const index=byCode.get(String(props.id))??byName.get(uf+'|'+normalizeCity(name))??null;
+    return {d:feature.d,index,uf,name:name+' — '+uf};
+   }).filter(row=>row.d);
+   if(!rows.length){status.textContent='Não encontrei os municípios para montar o mapa nacional.';return;}
+   let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+   rows.forEach(row=>{
+    const values=row.d.match(/-?[0-9]+(?:\.[0-9]+)?/g)||[];
+    for(let i=0;i<values.length;i+=2){const x=Number(values[i]),y=Number(values[i+1]);minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+   });
+   const viewBox=winnerMapViewBox(maxX-minX,maxY-minY);viewBox.x+=minX;viewBox.y+=minY;
+   el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button><button type="button" data-map-reset aria-label="Voltar ao enquadramento inicial">↺</button></div>'+winnerMapSvg(rows,viewBox,'Mapa nacional dos municípios na disputa presidencial',true);
+   attachWinnerMapInteractions(el);
+   const linked=rows.filter(row=>row.index!==null).length;
+   status.textContent='Mapa municipal nacional: '+rows.length.toLocaleString('pt-BR')+' municípios desenhados; '+linked.toLocaleString('pt-BR')+' vinculados à apuração. Vitória apertada aparece clara e vantagem grande aparece escura. Clique em uma cidade para abrir seu resultado.';
+   return;
+  }
+  if(isState){
    const uf=String(config.geo.uf||'').toUpperCase();
    const byName=new Map(config.units.map((unit,index)=>[normalizeCity(unit.name),index]));
-   const byUf=new Map(config.units.map((unit,index)=>[String(unit.uf||'').toUpperCase(),index]));
-   const rows=topology.features.filter(feature=>isPresidential||String(feature.properties?.uf||'').toUpperCase()===uf).map(feature=>{
-    const props=feature.properties||{},name=props.n||'Município',stateCode=String(props.uf||'').toUpperCase();
-    const index=isPresidential?(byUf.get(stateCode)??null):(byName.get(normalizeCity(name))??null);
+   const rows=topology.features.filter(feature=>String(feature.properties?.uf||'').toUpperCase()===uf).map(feature=>{
+    const props=feature.properties||{},name=props.n||'Município';
+    const index=byName.get(normalizeCity(name))??null;
     return {d:feature.d,index,name};
    });
    if(!rows.length){status.textContent='Não encontrei os municípios para montar este mapa.';return;}
    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
    rows.forEach(row=>{const values=row.d.match(/-?[0-9]+(?:\.[0-9]+)?/g)||[];for(let i=0;i<values.length;i+=2){const x=Number(values[i]),y=Number(values[i+1]);minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}});
    const viewBox=winnerMapViewBox(maxX-minX,maxY-minY);viewBox.x+=minX;viewBox.y+=minY;
-   el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button><button type="button" data-map-reset aria-label="Voltar ao enquadramento inicial">↺</button></div>'+winnerMapSvg(rows,viewBox,isPresidential?'Mapa nacional por estado':'Mapa de municípios do estado selecionado');
+   el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button><button type="button" data-map-reset aria-label="Voltar ao enquadramento inicial">↺</button></div>'+winnerMapSvg(rows,viewBox,'Mapa de municípios do estado selecionado');
    attachWinnerMapInteractions(el);
    const colored=rows.filter(row=>row.index!=null).length;
-   status.textContent=isPresidential?'Mapa municipal do Brasil: '+rows.length.toLocaleString('pt-BR')+' municípios desenhados. Cada município recebe a cor do candidato que lidera no respectivo estado.': 'Zoom automático no estado '+(stateNames[uf]||uf)+': '+rows.length.toLocaleString('pt-BR')+' municípios exibidos, '+colored+' vinculados aos resultados da apuração. Malha municipal baseada no IBGE, via Open Apuração Brazil.';
+   status.textContent='Zoom automático no estado '+(stateNames[uf]||uf)+': '+rows.length.toLocaleString('pt-BR')+' municípios exibidos, '+colored+' vinculados aos resultados da apuração. Malha municipal baseada no IBGE, via Open Apuração Brazil.';
    return;
   }
   const zones=await winnerMapZones();
@@ -2017,8 +2133,7 @@ async function initWinnerGeoMap(){
    const values=row.d.match(/-?[0-9]+(?:\.[0-9]+)?/g)||[];
    for(let i=0;i<values.length;i+=2){const x=Number(values[i]),y=Number(values[i+1]);minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
   });
-  const viewBox=winnerMapViewBox(maxX-minX,maxY-minY);
-  viewBox.x+=minX;viewBox.y+=minY;
+  const viewBox=winnerMapViewBox(maxX-minX,maxY-minY);viewBox.x+=minX;viewBox.y+=minY;
   el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button><button type="button" data-map-reset aria-label="Voltar ao enquadramento inicial">↺</button></div>'+winnerMapSvg(rows,viewBox,'Mapa aproximado das zonas eleitorais de '+city);
   attachWinnerMapInteractions(el);
   status.innerHTML='Zonas aproximadas a partir dos locais de votação; <b>não são limites oficiais do TSE</b>. Dados geográficos do <a href="https://github.com/bpinheiroms/open-apuracao-brazil" target="_blank" rel="noopener noreferrer">Open Apuração Brazil</a>. Clique em uma zona para destacar o resultado correspondente.';
@@ -2028,45 +2143,67 @@ async function initWinnerGeoMap(){
   status.textContent='Erro ao montar o mapa: '+(error?.message||String(error))+' Confira a conexão e atualize a página.';
  }
 }
+
 let unitsGeoKind='CAPITAL',unitsGeoLetter='TODAS',unitsGeoUF='';
 function renderUnits(){
- $('unitsHeading').textContent=(config.geo?.scope==='state'?'RESULTADOS POR MUNICÍPIO':config.geo?.scope==='city'?'RESULTADOS POR ZONA ELEITORAL':'RESULTADOS POR '+config.unitLabel.toLocaleUpperCase('pt-BR'));
+ const presidential=config.geo?.scope==='presidential';
+ $('unitsHeading').textContent=presidential?'RESULTADOS POR MUNICÍPIO — PRESIDÊNCIA':(config.geo?.scope==='state'?'RESULTADOS POR MUNICÍPIO':config.geo?.scope==='city'?'RESULTADOS POR ZONA ELEITORAL':'RESULTADOS POR '+config.unitLabel.toLocaleUpperCase('pt-BR'));
  const ids=activeCandidateIds();
  let indexed=config.units.map((u,i)=>({u,i}));
  let filters='';
- if(config.geo?.scope==='state'){
+ if(presidential){
+  if(!stateNames[presidentialResultsUF])presidentialResultsUF=config.geo?.uf||'CE';
+  const uf=presidentialResultsUF;
+  const stateRows=indexed.filter(item=>String(item.u.uf||'').toUpperCase()===uf).sort((a,b)=>a.u.name.localeCompare(b.u.name,'pt-BR'));
+  const initial=name=>(String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').charAt(0).toUpperCase()||'#');
+  const available=new Set(stateRows.map(item=>initial(item.u.name)));
+  if(presidentialResultsLetter!=='TODAS'&&!available.has(presidentialResultsLetter))presidentialResultsLetter='TODAS';
+  indexed=presidentialResultsLetter==='TODAS'?stateRows:stateRows.filter(item=>initial(item.u.name)===presidentialResultsLetter);
+  const stateOptions=Object.keys(stateNames).sort((a,b)=>stateNames[a].localeCompare(stateNames[b],'pt-BR')).map(code=>'<option value="'+code+'" '+(code===uf?'selected':'')+'>'+esc(stateNames[code])+' ('+code+')</option>').join('');
+  const alphabet='<div class="geo-alphabet" aria-label="Filtrar municípios por letra inicial">'+['TODAS',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter=>'<button type="button" class="btn geo-letter '+(presidentialResultsLetter===letter?'active':'')+'" data-pres-result-letter="'+letter+'" '+(letter!=='TODAS'&&!available.has(letter)?'disabled':'')+'>'+(letter==='TODAS'?'TODAS':letter)+'</button>').join('')+'</div>';
+  filters='<div class="setting-block result-geo-filter" style="margin-bottom:14px"><div class="field"><label for="presidentialResultsState">ESTADO PARA CONSULTAR OS RESULTADOS MUNICIPAIS</label><select id="presidentialResultsState">'+stateOptions+'</select></div><b class="result-alpha-title">FILTRAR MUNICÍPIOS</b>'+alphabet+'<p class="help" style="margin-top:9px">Exibindo '+fmt(indexed.length)+' de '+fmt(stateRows.length)+' municípios de '+esc(stateNames[uf])+' ('+uf+'). A classificação nacional soma todos os municípios do Brasil.</p></div>';
+ }else if(config.geo?.scope==='state'){
   const uf=config.geo.uf,capitalName=stateCapitals[uf]||'';
   if(unitsGeoUF!==uf){unitsGeoUF=uf;unitsGeoKind='CAPITAL';unitsGeoLetter='TODAS';}
   const initial=name=>(String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').charAt(0).toUpperCase()||'#');
   const sortedAll=[...indexed].sort((a,b)=>a.u.name.localeCompare(b.u.name,'pt-BR'));
   const capitalRows=sortedAll.filter(x=>normalizeCity(x.u.name)===normalizeCity(capitalName));
   const interiorRows=sortedAll.filter(x=>normalizeCity(x.u.name)!==normalizeCity(capitalName));
-  const selectedRows=unitsGeoKind==='INTERIOR'?interiorRows:capitalRows;
   const available=new Set(interiorRows.map(x=>initial(x.u.name)));
   if(unitsGeoKind==='INTERIOR'&&unitsGeoLetter!=='TODAS'&&!available.has(unitsGeoLetter))unitsGeoLetter='TODAS';
   indexed=unitsGeoKind==='INTERIOR'?(unitsGeoLetter==='TODAS'?interiorRows:interiorRows.filter(x=>initial(x.u.name)===unitsGeoLetter)):capitalRows;
-  const categoryButtons=[['CAPITAL','CAPITAL — '+capitalRows.length+' município(s)'],['INTERIOR','INTERIOR — '+interiorRows.length+' município(s)']].map(([value,label])=>`<button type="button" class="btn geo-region-button ${unitsGeoKind===value?'active':''}" data-result-kind="${value}" aria-pressed="${unitsGeoKind===value}">${label}</button>`).join('');
-  const alphabet=unitsGeoKind==='INTERIOR'?'<div class="geo-alphabet" aria-label="Filtrar municípios do interior por ordem alfabética">'+['TODAS',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter=>`<button type="button" class="btn geo-letter ${unitsGeoLetter===letter?'active':''}" data-result-letter="${letter}" ${letter!=='TODAS'&&!available.has(letter)?'disabled':''}>${letter==='TODAS'?'TODAS':letter}</button>`).join('')+'</div>':'';
-  filters=`<div class="setting-block result-geo-filter" style="margin-bottom:14px"><b>ESCOLHA A REGIÃO</b><div class="geo-region-buttons">${categoryButtons}</div>${unitsGeoKind==='INTERIOR'?'<b class="result-alpha-title">ESCOLHA A INICIAL DO MUNICÍPIO</b>':''}${alphabet}<p class="help" style="margin-top:9px">Exibindo ${fmt(indexed.length)} município(s). A apuração geral continua somando capital e interior.</p></div>`;
+  const categoryButtons=[['CAPITAL','CAPITAL — '+capitalRows.length+' município(s)'],['INTERIOR','INTERIOR — '+interiorRows.length+' município(s)']].map(([value,label])=>'<button type="button" class="btn geo-region-button '+(unitsGeoKind===value?'active':'')+'" data-result-kind="'+value+'" aria-pressed="'+(unitsGeoKind===value)+'">'+label+'</button>').join('');
+  const alphabet=unitsGeoKind==='INTERIOR'?'<div class="geo-alphabet" aria-label="Filtrar municípios do interior por ordem alfabética">'+['TODAS',...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].map(letter=>'<button type="button" class="btn geo-letter '+(unitsGeoLetter===letter?'active':'')+'" data-result-letter="'+letter+'" '+(letter!=='TODAS'&&!available.has(letter)?'disabled':'')+'>'+(letter==='TODAS'?'TODAS':letter)+'</button>').join('')+'</div>':'';
+  filters='<div class="setting-block result-geo-filter" style="margin-bottom:14px"><b>ESCOLHA A REGIÃO</b><div class="geo-region-buttons">'+categoryButtons+'</div>'+(unitsGeoKind==='INTERIOR'?'<b class="result-alpha-title">ESCOLHA A INICIAL DO MUNICÍPIO</b>':'')+alphabet+'<p class="help" style="margin-top:9px">Exibindo '+fmt(indexed.length)+' município(s). A apuração geral continua somando capital e interior.</p></div>';
  }
  const cards=indexed.map(({u,i})=>{
   const vals=unitTotals(i),processed=state.processedByUnit?.[i]||0;
   const blank=state.blankByUnit?.[i]||0,nul=state.nullByUnit?.[i]||0;
-  const geoMeta=[u.locationsCount?fmt(u.locationsCount)+' locais de votação':'',u.sectionsCount?fmt(u.sectionsCount)+' seções':'',u.zonesCount&&config.unitLabel==='Municípios'?fmt(u.zonesCount)+' zonas':''].filter(Boolean).join(' · ');
-  return `<div class="unit-card" id="map-unit-${i}"><div class="between"><b>${esc(u.name)}</b><b>${fmt(processed)} / ${fmt(electionQuotas().present[i])}</b></div>
-   <div class="muted" style="margin:3px 0 7px">${geoMeta?esc(geoMeta)+' · ':''}${percentage(processed,electionQuotas().present[i])} do comparecimento previsto apurado · Brancos: ${fmt(blank)} · Nulos: ${fmt(nul)}</div>
-   ${rankingHtml(vals,ids)}
-  </div>`;
+  const geoMeta=[u.uf?u.uf:'',u.locationsCount?fmt(u.locationsCount)+' locais de votação':'',u.sectionsCount?fmt(u.sectionsCount)+' seções':'',u.zonesCount&&config.unitLabel==='Municípios'?fmt(u.zonesCount)+' zonas':''].filter(Boolean).join(' · ');
+  return '<div class="unit-card" id="map-unit-'+i+'"><div class="between"><b>'+esc(u.name)+(presidential?' — '+esc(u.uf||''):'')+'</b><b>'+fmt(processed)+' / '+fmt(electionQuotas().present[i])+'</b></div>'+
+   '<div class="muted" style="margin:3px 0 7px">'+(geoMeta?esc(geoMeta)+' · ':'')+percentage(processed,electionQuotas().present[i])+' do comparecimento previsto apurado · Brancos: '+fmt(blank)+' · Nulos: '+fmt(nul)+'</div>'+
+   rankingHtml(vals,ids)+
+  '</div>';
  }).join('');
  $('unitResults').innerHTML=filters+renderWinnerMap()+cards;
  initWinnerGeoMap().catch(error=>{
   const status=$('winnerGeoStatus');
   if(status)status.textContent='Não foi possível desenhar o mapa: '+(error?.message||'erro desconhecido')+'. Atualize a página e tente novamente.';
  });
- $('unitResults').querySelectorAll('[data-map-unit]').forEach(button=>button.addEventListener('click',()=>{const target=$('map-unit-'+button.dataset.mapUnit);target?.scrollIntoView({behavior:'smooth',block:'center'});target?.animate([{outline:'3px solid #4d9ee9'},{outline:'3px solid transparent'}],{duration:1100});}));
+ $('unitResults').querySelectorAll('[data-pres-map-open]').forEach(button=>button.addEventListener('click',()=>{presidentialMapOpen=true;presidentialMapView='states';winnerMapViewBoxMemory=null;renderUnits();}));
+ $('unitResults').querySelectorAll('[data-pres-map-close]').forEach(button=>button.addEventListener('click',()=>{presidentialMapOpen=false;winnerMapViewBoxMemory=null;renderUnits();}));
+ $('unitResults').querySelectorAll('[data-pres-map-view]').forEach(button=>button.addEventListener('click',()=>{presidentialMapView=button.dataset.presMapView;winnerMapViewBoxMemory=null;renderUnits();}));
+ $('presidentialResultsState')?.addEventListener('change',event=>{presidentialResultsUF=event.target.value;presidentialResultsLetter='TODAS';renderUnits();});
+ $('unitResults').querySelectorAll('[data-pres-result-letter]').forEach(button=>button.addEventListener('click',()=>{presidentialResultsLetter=button.dataset.presResultLetter;renderUnits();}));
+ $('unitResults').querySelectorAll('[data-map-unit]').forEach(button=>button.addEventListener('click',()=>{
+  const target=$('map-unit-'+button.dataset.mapUnit);
+  target?.scrollIntoView({behavior:'smooth',block:'center'});
+  target?.animate([{outline:'3px solid #4d9ee9'},{outline:'3px solid transparent'}],{duration:1100});
+ }));
  $('unitResults').querySelectorAll('[data-result-kind]').forEach(button=>button.addEventListener('click',()=>{unitsGeoKind=button.dataset.resultKind;unitsGeoLetter='TODAS';renderUnits();}));
  $('unitResults').querySelectorAll('[data-result-letter]').forEach(button=>button.addEventListener('click',()=>{unitsGeoLetter=button.dataset.resultLetter;renderUnits();}));
-}function renderClockAndProgress(){
+}
+function renderClockAndProgress(){
  const p=progressInfo(),done=state.status==='finished'||state.status==='waiting';
  $('mainTitle').textContent=config.title.toLocaleUpperCase('pt-BR');
  $('roundBadge').textContent=state.stage==='first'?'1º TURNO':'2º TURNO';
@@ -2123,7 +2260,7 @@ function saveGame(){
 function validateLoaded(data){
  if(!data||data.version!==1||!data.config||!data.state)throw new Error('Arquivo não reconhecido.');
  const c=data.config,s=data.state;
- if(!Array.isArray(c.candidates)||c.candidates.length<2||c.candidates.length>10||!Array.isArray(c.units)||!c.units.length||c.units.length>1000)throw new Error('Configurações do arquivo inválidas.');
+ if(!Array.isArray(c.candidates)||c.candidates.length<2||c.candidates.length>10||!Array.isArray(c.units)||!c.units.length||c.units.length>6000)throw new Error('Configurações do arquivo inválidas.');
  const sum=c.units.reduce((a,u)=>a+Number(u.electorate||0),0);
  if(!Number.isSafeInteger(sum)||sum<1)throw new Error('Eleitorado salvo inválido.');
  const abst=Number(c.abstentionPercent??0),blank=Number(c.blankPercent??0),nul=Number(c.nullPercent??0);
@@ -2134,6 +2271,7 @@ function validateLoaded(data){
 function applyLoaded(data){
  validateLoaded(data);stopTimer();
  config=JSON.parse(JSON.stringify(data.config));
+ if(config.geo?.scope==='presidential'){presidentialResultsUF=config.geo.uf||'CE';presidentialResultsLetter='TODAS';presidentialMapOpen=false;presidentialMapView='states';winnerMapViewBoxMemory=null;}
  if(!Array.isArray(config.candidateColors)||config.candidateColors.length!==config.candidates.length){
   config.candidateColors=config.candidates.map((_,i)=>colors[i%colors.length]);
  }
