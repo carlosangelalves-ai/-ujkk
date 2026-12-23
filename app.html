@@ -1917,7 +1917,7 @@ function attachWinnerMapInteractions(el){
 }
 async function initWinnerGeoMap(){
  const el=$('winnerGeoMap');if(!el)return;
- el.querySelectorAll('[data-map-mode]').forEach(button=>button.addEventListener('click',()=>{presidentialMapMode=button.dataset.mapMode;renderUnits();}));
+ el.closest('.winner-map-panel')?.querySelectorAll('[data-map-mode]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.mapMode===presidentialMapMode)return;presidentialMapMode=button.dataset.mapMode;renderUnits();}));
  const token=++winnerMapRenderToken,status=$('winnerGeoStatus');
  const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city',isPresidential=config.geo?.scope==='presidential';
  if(!isState&&!isCity&&!isPresidential){status.textContent='Escolha um tipo de eleição geográfica nas configurações para abrir o mapa.';return;}
