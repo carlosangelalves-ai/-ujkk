@@ -1062,6 +1062,8 @@ function urnRenderConfig(){
    '<div class="urn-candidate-editor-list">'+candidates+'</div></article>';
  }).join('');
  [...root.querySelectorAll('[data-urn-election]')].forEach(urnUpdateAutomaticNumbers);
+ const senate=ballotElections.find(e=>e.office==='senador');
+ if($('urnSenateSeats')&&senate)$('urnSenateSeats').value=String(senate.seats||1);
  $('urnConfigMessage').textContent=ballotElections.length?ballotElections.length+' cargo(s). Selecione os partidos e veja os números aparecerem automaticamente.':'Adicione os cargos desta eleição.';
  const sel=$('urnUnitSelect');if(sel){const old=sel.value;sel.innerHTML=config.units.map((u,i)=>'<option value="'+i+'">'+esc(u.name)+'</option>').join('');if(old!==''&&Number(old)<config.units.length)sel.value=old}
 }
@@ -1170,6 +1172,11 @@ function urnConfirmChoice(){
  const e=urnCurrentElection();if(!e)return;
  let choice=ballotSession.choiceType==='blank'?{type:'blank'}:null;
  if(!choice){const i=e.candidates.findIndex(c=>c.number===ballotSession.number);if(i<0){if(ballotSession.number.length!==e.digits){$('urnVoteMessage').textContent='Digite o número completo ou escolha voto em branco.';return}choice={type:'null'};}else choice={type:'candidate',index:i}}
+ const currentStep=urnBallotSteps()[ballotSession.currentIndex];
+ if(e.office==='senador'&&Number(e.seats)===2&&currentStep?.seatIndex===1&&choice.type==='candidate'&&ballotSession.selections.some(v=>v.electionId===e.id&&v.type==='candidate'&&v.index===choice.index)){
+  $('urnVoteMessage').textContent='Para a segunda vaga, escolha outro candidato. Não é permitido repetir o mesmo nome.';
+  return;
+ }
  ballotSession.selections.push({electionId:e.id,...choice});
  ballotSession.currentIndex++;ballotSession.number='';ballotSession.choiceType='';
  const steps=urnBallotSteps();
