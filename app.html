@@ -961,7 +961,70 @@ let ballotSession={active:false,done:false,currentIndex:0,unitIndex:0,number:'',
 let urnTallies={},urnPeopleByUnit={};
 function urnTotalVotes(){return Object.values(urnPeopleByUnit).reduce((a,b)=>a+b,0)}
 function urnPartyByCode(code){return URN_PARTIES.find(p=>p.code===String(code||''))||null}
-function urnPartyBySigla(sigla){return URN_PARTIES.find(p=>p.sigla.toLocaleUpperCase('pt-BR')===String(sigla||'').trim().toLocaleUpperCase('pt-BR'))||null}
+function urnPartyBySigla(sigla){
+ const clean=value=>String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+ const key=clean(sigla),aliases={
+  PARTIDOLIBERAL:'PL',PROGRESSISTAS:'PP',PARTIDODOSTRABALHADORES:'PT',
+  PARTIDOSOCIALDEMOCRATICO:'PSD',PARTIDODASOCIALDEMOCRACIABRASILEIRA:'PSDB',
+  UNIAOBRASIL:'UNIAO',REPUBLICANOSBRASIL:'REPUBLICANOS',
+  PARTIDOSOCIALISTABRASILEIRO:'PSB',PARTIDODEMOCRATICOTRABALHISTA:'PDT',
+  PARTIDOSOCIALEMLIBERDADE:'PSOL',PODEMOSBRASIL:'PODE'
+ };
+ const normalized=aliases[key]||key;
+ return URN_PARTIES.find(p=>clean(p.sigla)===normalized)||null;
+}
+function mainBallotOffice(scope=$('geoScope')?.value||'custom'){
+ return scope==='city'?'prefeito':scope==='state'?'governador':scope==='presidential'?'presidente':'';
+}
+function updatePrimaryBallotNumberPreviews(){
+ const office=mainBallotOffice(),meta=office?URN_OFFICES[office]:null;
+ $('candidateEditor')?.querySelectorAll('[data-candidate-name]').forEach((nameField,i)=>{
+  const card=nameField.closest('.candidate-editor-card'),partyField=card?.querySelector('[data-candidate-party]');
+  const preview=card?.querySelector('[data-candidate-ballot-number]');
+  if(!preview)return;
+  const party=urnPartyBySigla(partyField?.value||'');
+  preview.textContent=party&&meta
+   ?'Número na urna: '+(meta.type==='majority'?party.code:'gerado pela legenda '+party.code)
+   :office?'Selecione uma sigla de partido reconhecida para gerar o número.'
+   :'Na eleição personalizada, escolha o cargo da urna para definir a numeração.';
+ });
+}
+function urnSyncPrimaryBallotFromSetup(scope,names,parties,photos){
+ const office=mainBallotOffice(scope);
+ if(!office)return true;
+ if(names.length<2||names.length>10)return false;
+ const resolved=parties.map((sigla,i)=>urnPartyBySigla(sigla));
+ const missing=resolved.findIndex(p=>!p);
+ if(missing>=0){
+  $('settingsMessage').textContent='Escolha um partido reconhecido para '+(names[missing]||('o candidato '+(missing+1)))+'. O número da urna será preenchido automaticamente pela legenda.';
+  return false;
+ }
+ let election=ballotElections.find(item=>item.office===office);
+ if(!election){
+  if(!urnAddOfficeCode(office,names.length))return false;
+  election=ballotElections.find(item=>item.office===office);
+ }
+ const previous=election.candidates||[];
+ const allCodes=resolved.map(p=>p.code);
+ election.candidates=names.map((name,i)=>{
+  const party=resolved[i],old=previous.find(c=>String(c.name||'').trim().toLocaleLowerCase('pt-BR')===name.trim().toLocaleLowerCase('pt-BR'))||previous[i]||{};
+  return {
+   ...old,
+   number:urnCandidateNumber(election,party.code,i,allCodes),
+   name,party:party.sigla,partyNumber:party.code,
+   photo:normalizeCandidatePhoto(photos[i]||''),
+   viceName:old.viceName||'',viceParty:old.viceParty||'',vicePartyNumber:old.vicePartyNumber||'',
+   vicePhoto:old.vicePhoto||'',
+   suplente1:old.suplente1||'',suplente1Photo:old.suplente1Photo||'',
+   suplente2:old.suplente2||'',suplente2Photo:old.suplente2Photo||''
+  };
+ });
+ urnResizeTallies(false);
+ urnRenderConfig();
+ urnRenderResults();
+ $('urnConfigMessage').textContent='Candidatos principais sincronizados: nome, partido, número e foto serão os mesmos na urna.';
+ return true;
+}
 function urnPartyOptions(selected=''){
  return '<option value="">SELECIONE O PARTIDO</option>'+URN_PARTIES.map(p=>'<option value="'+p.code+'" '+(String(selected)===p.code?'selected':'')+'>'+p.sigla+' · '+p.code+'</option>').join('');
 }
@@ -1137,7 +1200,7 @@ function urnSaveConfig(){
   });
   if(candidates.some(c=>!c.number||c.number.length!==old.digits||!c.name||!c.party)){$('urnConfigMessage').textContent='Preencha nome e partido de cada candidato. O número é gerado automaticamente pela legenda.';return false}
   if(new Set(candidates.map(c=>c.number)).size!==candidates.length){$('urnConfigMessage').textContent='Há números repetidos. Confira se duas candidaturas do mesmo cargo usam a mesma legenda.';return false}
-  if(old.type==='majority'&&candidates.some(c=>!c.viceName||!c.viceParty)){$('urnConfigMessage').textContent='Complete o nome e o partido do(a) vice em cada chapa majoritária.';return false}
+  if(old.type==='majority'&&candidates.some(c=>(c.viceName&&!c.viceParty)||(!c.viceName&&c.viceParty))){$('urnConfigMessage').textContent='Para cadastrar o vice, preencha nome e partido. O cadastro do vice é opcional nesta simulação.';return false}
   if(candidates.some(c=>[c.photo,c.vicePhoto,c.suplente1Photo,c.suplente2Photo].some(p=>p&&!normalizeCandidatePhoto(p)))){$('urnConfigMessage').textContent='Uma foto não é válida. Envie uma imagem ou use link HTTP/HTTPS.';return false}
   next.push({...old,candidates});
  }
@@ -1391,6 +1454,7 @@ function renderCandidateEditor(){
     <input id="candidateName${i}" data-candidate-name="${i}" maxlength="45" value="${esc(names[i]??('Candidato '+(i+1)))}">
    </div><div class="field"><label for="candidateParty${i}">PARTIDO / SIGLA</label>
     <input id="candidateParty${i}" data-candidate-party="${i}" list="popularParties" maxlength="35" value="${esc(party)}" placeholder="Ex.: PL, PT, PSD">
+    <small class="candidate-number-preview" data-candidate-ballot-number>O número da urna será gerado pela legenda.</small>
    </div><div class="field"><label for="candidateColor${i}">COR DE FUNDO DO CANDIDATO</label>
     <input id="candidateColor${i}" data-candidate-color="${i}" type="color" value="${color}" aria-label="Escolher cor de fundo do candidato ${i+1}" style="height:39px;padding:4px;cursor:pointer">
    </div>
@@ -1409,6 +1473,7 @@ function renderCandidateEditor(){
   </div>`;
  }).join('');
  renderAdvantageEditor();
+ updatePrimaryBallotNumberPreviews();
 }
 function renderUnitEditor(){
  if($('geoScope')?.value!=='custom'){ $('unitEditor').innerHTML=''; $('unitCount').value=config.units.length; updateElectoratePreview(); return; }
@@ -1928,6 +1993,7 @@ async function setSettings(){
  if(Math.round(capacities.reduce((a,b)=>a+b,0)*(1-abstentionPercent/100))<1){$('settingsMessage').textContent='A abstenção está alta demais: pelo menos um eleitor precisa comparecer.';return}
  const advantageByUnit=new Map([...$('advantageEditor').querySelectorAll('[data-advantage]')].map((select,i)=>[select.dataset.advantageUnit||'',{advantage:Number(select.value),strength:$('strength'+i)?.value||'medium'}]));
  const advantages=unitNames.map((name,i)=>advantageByUnit.get(name)||({advantage:-1,strength:'medium'}));
+ if(!urnSyncPrimaryBallotFromSetup(geoScope,candidateNames,candidateParties,candidatePhotos))return;
  if(!urnSaveConfig())return;
  if(geoScope!=='custom'&&geoUnits?.length)geoUnits=geoUnits.map((u,i)=>({...u,advantage:advantages[i]?.advantage??u.advantage??-1,strength:advantages[i]?.strength??u.strength??'medium'}));
  unitsGeoUF=geoScope==='state'?geoUF:'';unitsGeoKind='CAPITAL';unitsGeoLetter='TODAS';
@@ -2685,6 +2751,7 @@ function bindEvents(){
  });
  $('candidateEditor').addEventListener('input',e=>{
   if(e.target.matches('[data-candidate-photo-url]'))updateCandidatePhotoPreview(e.target);
+  updatePrimaryBallotNumberPreviews();
   renderAdvantageEditor();
  });
  $('candidateEditor').addEventListener('change',e=>{
@@ -2956,6 +3023,42 @@ header.panel:after{content:"✳";right:8%;top:-16px;font-size:180px;color:#f4d16
 .settings-main-panel.entry-setup-mode #closeSetupBtn{display:inline-flex!important;min-height:40px;align-items:center}
 .settings-main-panel.entry-setup-mode .section-head .row{justify-content:flex-end}
 @media(max-width:560px){.settings-main-panel.entry-setup-mode>.section-head{align-items:flex-start;gap:8px}.settings-main-panel.entry-setup-mode #closeSetupBtn{font-size:10px;padding:8px}}
+</style>
+<style id="brazil-culture-theme">
+:root{color-scheme:light;--bg:#f1f6f0;--card:#ffffff;--panel:#f8fbf7;--text:#173c2d;--muted:#5d7567;--line:#d8e5d8;--green:#147a48;--gold:#e3b943}
+body{background:radial-gradient(ellipse at 8% 0%,rgba(22,132,76,.09),transparent 34%),radial-gradient(ellipse at 92% 8%,rgba(31,92,151,.08),transparent 32%),linear-gradient(180deg,#f6f8f1 0%,#edf3ec 100%)!important;color:#173c2d!important}
+body:before{opacity:.035!important;background-image:linear-gradient(155deg,transparent 35%,#f2cf4b 35%,#f2cf4b 65%,transparent 65%) center/min(76vw,980px) min(47vw,560px) no-repeat,radial-gradient(circle at center,#002776 0 18%,transparent 18.5%) center/min(76vw,980px) min(47vw,560px) no-repeat,linear-gradient(#009b3a,#009b3a) center/min(76vw,980px) min(47vw,560px) no-repeat!important}
+main{max-width:1240px!important;gap:16px!important}
+.democracy-banner{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:18px;background:linear-gradient(105deg,#075d3b 0%,#147a49 55%,#174e79 100%)!important;color:#fff!important;box-shadow:0 9px 24px rgba(16,83,54,.18)}
+.democracy-banner:after{content:"";position:absolute;right:8%;top:-52px;width:150px;height:150px;border:18px solid rgba(243,201,70,.65);transform:rotate(45deg);border-radius:22px;pointer-events:none}
+.democracy-seal{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:50%;background:#f4d25c;color:#145c3b;font-size:23px;box-shadow:0 0 0 5px rgba(255,255,255,.14)}
+.democracy-brand strong{display:block;font-size:14px;letter-spacing:.13em}.democracy-brand span{display:block;margin-top:3px;color:#e6f4e9;font-size:10px;font-weight:750;letter-spacing:.09em}
+.democracy-edition{margin-left:auto;padding:7px 10px;border:1px solid rgba(255,255,255,.35);border-radius:99px;font-size:9px;font-weight:900;letter-spacing:.12em;background:rgba(255,255,255,.1)}
+.panel{background:rgba(255,255,255,.96)!important;border:1px solid #dce7dc!important;border-radius:18px!important;box-shadow:0 7px 22px rgba(30,67,45,.07)!important;color:#173c2d!important}
+.panel .muted,.panel .help{color:#617569!important}
+h1,h2,h3{color:#194b35!important}
+.section-kicker,.header-kicker{color:#6b8b71!important}
+.header-subtitle{color:#62786b!important}
+.btn{border:1px solid #d2dfd4!important;border-radius:11px!important;background:#f5f8f4!important;color:#315b45!important;font-weight:850!important;transition:transform .14s ease,box-shadow .14s ease,background .14s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(25,79,49,.1)}
+.btn.primary{background:linear-gradient(115deg,#0d7545,#218a53)!important;border-color:#0d7545!important;color:#fff!important}
+.btn.gold{background:linear-gradient(115deg,#f0d36e,#dfb53f)!important;border-color:#d6ae39!important;color:#4a411d!important}
+.btn.danger{background:#fff1ed!important;border-color:#efc6bb!important;color:#a34635!important}
+input,select,textarea{border:1px solid #cfddd1!important;border-radius:10px!important;background:#fff!important;color:#1b3e2c!important}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(29,130,75,.15)!important;border-color:#278253!important}
+.counting-panel{border-top:4px solid #19804d!important}.save-panel{border-top:4px solid #e2bd4d!important}
+#statusText{color:#225c3d!important}
+.progress{background:#e3ede3!important;border-radius:99px!important;overflow:hidden}
+.progress-fill{background:linear-gradient(90deg,#19804d,#e0bd48,#2778a9)!important}
+.tabs .tab.active{background:#147a48!important;border-color:#147a48!important;color:#fff!important}
+.result-live-label,.control-live-tag{background:#eff8f0!important;border-color:#d2e8d5!important;color:#267047!important}
+.setting-block{border-color:#dfe9df!important}
+.editor-card,.unit-card{background:#f8fbf7!important;border-color:#dce8dc!important}
+.candidate-number-preview{display:block;margin-top:6px;padding:7px 9px;border-radius:8px;background:#eff7ef;color:#246b42;font-size:11px;font-weight:800}
+.setup-intro{background:linear-gradient(115deg,#f1f8ef,#f4f7fb)!important;border:1px solid #dce8dc!important;border-radius:16px!important}
+.urn-panel{border-top:4px solid #e1bd4b!important}
+.urn-live-label{background:#edf8ef!important;color:#277449!important}
+@media(max-width:560px){.democracy-banner{padding:13px 12px;gap:9px}.democracy-brand strong{font-size:11px}.democracy-brand span{font-size:8px}.democracy-edition{font-size:8px;padding:6px 7px}.democracy-banner:after{right:-45px}}
 </style>
 </body>
 </html>
