@@ -1816,7 +1816,11 @@ function closeSettings(){
 function setSetupStep(step,scroll=true){
  currentSetupStep=Math.max(1,Math.min(3,Number(step)||1));
  document.querySelectorAll('[data-setup-step]').forEach(el=>{
-  el.classList.toggle('hidden',Number(el.dataset.setupStep)!==currentSetupStep);
+  let show=Number(el.dataset.setupStep)===currentSetupStep;
+  if(el.id==='manualUnitsBlock'&&$('geoScope')?.value!=='custom')show=false;
+  if(el.id==='timeSettings'&&$('countMode')?.value!=='time')show=false;
+  if(el.id==='bulletinSettings'&&$('countMode')?.value!=='bulletins')show=false;
+  el.classList.toggle('hidden',!show);
  });
  document.querySelectorAll('[data-setup-go]').forEach(button=>{
   const n=Number(button.dataset.setupGo);
@@ -1867,7 +1871,7 @@ function openSettings(){
  renderCandidateEditor();renderUnitEditor();updateModeSettings();
  setSetupStep(1,false);
  settingsDraftReady=true;
- updateGeoFields().then(()=>renderAdvantageEditor()).catch(error=>{$('settingsMessage').textContent='Não foi possível carregar os locais para as vantagens: '+error.message;});
+ updateGeoFields().then(()=>{renderAdvantageEditor();setSetupStep(currentSetupStep,false)}).catch(error=>{$('settingsMessage').textContent='Não foi possível carregar os locais para as vantagens: '+error.message;});
 }
 async function setSettings(){
  if(timer||state.status==='running'||state.status==='waiting'||matrixCount()>0||state.stage!=='first'||urnTotalVotes()>0){
@@ -2654,8 +2658,8 @@ function bindEvents(){
  document.querySelectorAll('[data-setup-go]').forEach(button=>button.addEventListener('click',()=>setSetupStep(button.dataset.setupGo)));
  $('easyStepBack').addEventListener('click',()=>setSetupStep(currentSetupStep-1));
  $('easyStepNext').addEventListener('click',()=>setSetupStep(currentSetupStep+1));
- $('countMode').addEventListener('change',updateModeSettings);
- $('geoScope').addEventListener('change',async()=>{geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';await updateGeoFields();renderUnitEditor();renderAdvantageEditor();});
+ $('countMode').addEventListener('change',()=>{updateModeSettings();setSetupStep(currentSetupStep,false)});
+ $('geoScope').addEventListener('change',async()=>{geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';await updateGeoFields();renderUnitEditor();renderAdvantageEditor();setSetupStep(currentSetupStep,false);});
  $('geoState').addEventListener('change',async()=>{
   geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';
   if($('geoScope').value==='city')await loadMunicipalities($('geoState').value);
