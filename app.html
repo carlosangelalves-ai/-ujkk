@@ -683,7 +683,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
       </div>
     </div>
 
-    <div id="timeSettings" data-setup-step="2" class="setting-block style="margin-top:14px">
+    <div id="timeSettings" data-setup-step="2" class="setting-block" style="margin-top:14px">
       <h3>Tempo da apuração</h3>
       <div class="grid2">
         <div class="field"><label for="durationHours">HORAS (MÁXIMO 10)</label><input id="durationHours" type="number" min="0" max="10" step="1" value="10"></div>
@@ -692,13 +692,13 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
       <p class="help">A contagem acontece automaticamente e termina quando o tempo acabar.</p>
     </div>
 
-    <div id="bulletinSettings" data-setup-step="2" class="setting-block hidden style="margin-top:14px">
+    <div id="bulletinSettings" data-setup-step="2" class="setting-block hidden" style="margin-top:14px">
       <h3>Quantidade de boletins</h3>
       <div class="field"><label for="bulletinCount">QUANTOS BOLETINS SERÃO APURADOS?</label><input id="bulletinCount" type="number" min="1" max="500" step="1" value="20"></div>
       <p class="help">Cada clique em “Apurar próximo boletim” libera uma parte dos votos. O último boletim completa 100%.</p>
     </div>
 
-    <div id="manualUnitsBlock" data-setup-step="2" class="setting-block style="margin-top:14px">
+    <div id="manualUnitsBlock" data-setup-step="2" class="setting-block" style="margin-top:14px">
       <div class="section-head">
         <div><h3>ELEITORADO / LOCAIS</h3><p class="help">Escolha quantos locais participarão e dê um nome para cada um.</p></div>
         <div class="field count-box"><label for="unitCount">QUANTIDADE</label><input id="unitCount" type="number" min="1" max="50" value="3"></div>
@@ -781,9 +781,9 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
       <p class="help" style="margin-bottom:10px">Escolha um ou mais cargos e cadastre número, nome, partido e foto de cada candidato.</p>
     </div>
     <button id="applyBtn" data-setup-step="3" class="btn primary" style="width:100%;margin-top:16px">CONCLUIR CONFIGURAÇÃO E ENTRAR →</button>
-    <p class="help" style="margin-top:8px">A configuração será salva neste navegador para você continuar depois.</p>
-    <p id="settingsMessage" class="help" aria-live="polite" style="margin-top:8px"></p>
-    <p class="help" style="margin-top:7px">Para alterar os dados de uma eleição territorial, carregue a base oficial do TSE e selecione novamente o estado ou município. O botão de salvar jogo guarda o andamento atual e os eleitorados carregados.</p>
+    <p data-setup-step="3" class="help" style="margin-top:8px">A configuração será salva neste navegador para você continuar depois.</p>
+    <p id="settingsMessage" data-setup-step="3" class="help" aria-live="polite" style="margin-top:8px"></p>
+    <p data-setup-step="3" class="help" style="margin-top:7px">Para alterar os dados de uma eleição territorial, carregue a base oficial do TSE e selecione novamente o estado ou município. O botão de salvar jogo guarda o andamento atual e os eleitorados carregados.</p>
   </div>
 </section>
 
