@@ -1117,8 +1117,12 @@ function urnNextNumber(value){
   preview.innerHTML='<div class="urn-candidate-card">'+(c.photo?'<img src="'+esc(c.photo)+'" alt="Foto de '+esc(c.name)+'" onerror="this.style.display=\\'none\\'">':'<div class="urn-candidate-photo-empty">SEM FOTO</div>')+'<div class="urn-candidate-data"><small>CANDIDATO(A) · '+esc(c.partyNumber||'')+'</small><strong>'+esc(c.name)+'</strong><span>'+esc(c.party)+'</span><small>NÚMERO '+esc(c.number)+'</small></div></div>'+companion;
   msg.textContent='CONFIRA FOTO, NOME, PARTIDO E COMPOSIÇÃO DA CHAPA ANTES DE CONFIRMAR.';
   confirmBtn.disabled=false;
+ }else if(ballotSession.number.length===e.digits){
+  preview.innerHTML='<div class="urn-candidate-empty"><b>VOTO NULO</b><br>Número inexistente para este cargo.</div>';
+  msg.textContent='NÚMERO NÃO CADASTRADO. CONFIRME PARA REGISTRAR VOTO NULO OU CORRIJA.';
+  confirmBtn.disabled=false;
  }else{
-  preview.innerHTML='<div class="urn-candidate-empty">'+(ballotSession.number.length===e.digits?'NÚMERO NÃO ENCONTRADO. CORRIJA OU ESCOLHA VOTO NULO.':'Digite '+e.digits+' dígitos para localizar a candidatura.')+'</div>';
+  preview.innerHTML='<div class="urn-candidate-empty">Digite '+e.digits+' dígitos para localizar a candidatura.</div>';
   msg.textContent='CONFIRA SEU VOTO ANTES DE CONFIRMAR.';confirmBtn.disabled=true;
  }
 }
@@ -1128,11 +1132,11 @@ function urnConfirmChoice(){
  if(!ballotSession.active)return;
  const e=urnCurrentElection();if(!e)return;
  let choice=ballotSession.choiceType==='blank'?{type:'blank'}:null;
- if(!choice){const i=e.candidates.findIndex(c=>c.number===ballotSession.number);if(i<0){$('urnVoteMessage').textContent='NÚMERO INVÁLIDO. CORRIJA O VOTO.';return}choice={type:'candidate',index:i}}
+ if(!choice){const i=e.candidates.findIndex(c=>c.number===ballotSession.number);if(i<0){if(ballotSession.number.length!==e.digits){$('urnVoteMessage').textContent='Digite o número completo ou escolha voto em branco.';return}choice={type:'null'};}else choice={type:'candidate',index:i}}
  ballotSession.selections.push(choice);ballotSession.currentIndex++;ballotSession.number='';ballotSession.choiceType='';
  if(ballotSession.currentIndex>=ballotElections.length){
   ballotSession.active=false;ballotSession.done=true;const unit=ballotSession.unitIndex;urnPeopleByUnit[unit]=(urnPeopleByUnit[unit]||0)+1;
-  ballotSession.selections.forEach((v,i)=>{const t=urnTallies[ballotElections[i].id];if(v.type==='blank')t.blank++;else t.votes[v.index]++});
+  ballotSession.selections.forEach((v,i)=>{const t=urnTallies[ballotElections[i].id];if(v.type==='blank')t.blank++;else if(v.type==='null')t.null=(Number(t.null)||0)+1;else t.votes[v.index]++});
  }else{ballotSession.number=''}
  urnRenderMachine();urnRenderResults();
 }
@@ -1153,9 +1157,10 @@ function urnRenderResults(){
  const root=$('urnResults');if(!root)return;
  root.innerHTML=ballotElections.map(e=>{
   const t=urnTallies[e.id]||{votes:e.candidates.map(()=>0),blank:0};
-  const total=t.votes.reduce((a,b)=>a+b,0)+t.blank;
+  const nullVotes=Number(t.null)||0;
+  const total=t.votes.reduce((a,b)=>a+b,0)+t.blank+nullVotes;
   const ranked=e.candidates.map((c,i)=>({c,i,v:t.votes[i]||0})).sort((a,b)=>b.v-a.v);
-  return '<article class="urn-result-card"><h4>'+esc(e.label)+' · '+fmt(total)+' votos</h4>'+ranked.map(x=>'<div class="urn-result-row">'+(x.c.photo?'<img src="'+esc(x.c.photo)+'" alt="">':'<div class="urn-result-photo-empty">FOTO</div>')+'<div><strong>'+esc(x.c.name)+'</strong><small>'+esc(x.c.party)+' · '+esc(x.c.partyNumber||'')+' · nº '+esc(x.c.number)+'</small>'+(x.c.viceName?'<div class="urn-team-result">'+(x.c.vicePhoto?'<img src="'+esc(x.c.vicePhoto)+'" alt="Foto do vice">':'<span class="urn-team-result-empty">VICE</span>')+'<div><small>VICE · '+esc(x.c.viceParty)+'</small><strong>'+esc(x.c.viceName)+'</strong></div></div>':e.office==='senador'?'<div class="urn-team-result">'+(x.c.suplente1Photo?'<img src="'+esc(x.c.suplente1Photo)+'" alt="Foto do primeiro suplente">':'<span class="urn-team-result-empty">1º</span>')+'<div><small>1º SUPLENTE</small><strong>'+esc(x.c.suplente1||'Não cadastrado')+'</strong></div></div><div class="urn-team-result">'+(x.c.suplente2Photo?'<img src="'+esc(x.c.suplente2Photo)+'" alt="Foto do segundo suplente">':'<span class="urn-team-result-empty">2º</span>')+'<div><small>2º SUPLENTE</small><strong>'+esc(x.c.suplente2||'Não cadastrado')+'</strong></div></div>':'')+'</div><div class="urn-result-votes">'+fmt(x.v)+'</div></div>').join('')+'<div class="urn-result-other"><span>Brancos</span><b>'+fmt(t.blank)+'</b></div></article>';
+  return '<article class="urn-result-card"><h4>'+esc(e.label)+' · '+fmt(total)+' votos</h4>'+ranked.map(x=>'<div class="urn-result-row">'+(x.c.photo?'<img src="'+esc(x.c.photo)+'" alt="">':'<div class="urn-result-photo-empty">FOTO</div>')+'<div><strong>'+esc(x.c.name)+'</strong><small>'+esc(x.c.party)+' · '+esc(x.c.partyNumber||'')+' · nº '+esc(x.c.number)+'</small>'+(x.c.viceName?'<div class="urn-team-result">'+(x.c.vicePhoto?'<img src="'+esc(x.c.vicePhoto)+'" alt="Foto do vice">':'<span class="urn-team-result-empty">VICE</span>')+'<div><small>VICE · '+esc(x.c.viceParty)+'</small><strong>'+esc(x.c.viceName)+'</strong></div></div>':e.office==='senador'?'<div class="urn-team-result">'+(x.c.suplente1Photo?'<img src="'+esc(x.c.suplente1Photo)+'" alt="Foto do primeiro suplente">':'<span class="urn-team-result-empty">1º</span>')+'<div><small>1º SUPLENTE</small><strong>'+esc(x.c.suplente1||'Não cadastrado')+'</strong></div></div><div class="urn-team-result">'+(x.c.suplente2Photo?'<img src="'+esc(x.c.suplente2Photo)+'" alt="Foto do segundo suplente">':'<span class="urn-team-result-empty">2º</span>')+'<div><small>2º SUPLENTE</small><strong>'+esc(x.c.suplente2||'Não cadastrado')+'</strong></div></div>':'')+'</div><div class="urn-result-votes">'+fmt(x.v)+'</div></div>').join('')+'<div class="urn-result-other"><span>Brancos</span><b>'+fmt(t.blank)+'</b></div><div class="urn-result-other"><span>Nulos</span><b>'+fmt(nullVotes)+'</b></div></article>';
  }).join('');
  $('urnVoterCount').textContent=fmt(urnTotalVotes())+' pessoas votaram';
 }
