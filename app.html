@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Simulador de Eleição</title>
+<title>Democracia Brasileira — Simulador Eleitoral</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1723;--card:rgba(17,32,47,.97);--panel:#20364a;--text:#f3f7fa;--muted:#b2c1cc;--line:rgba(190,211,224,.17);--green:#16804d;--gold:#d9b64f;--red:#963d42}
 *{box-sizing:border-box}
@@ -508,27 +508,32 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 <section id="welcomeScreen" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
  <div class="welcome-card">
   <div class="welcome-emblem" aria-hidden="true">🗳️</div>
-  <div class="welcome-eyebrow">Central de apuração</div>
-  <h1 class="welcome-title" id="welcomeTitle">Bem-vindo ao<br>Simulador Eleitoral</h1>
-  <p class="welcome-copy">Prepare sua eleição, acompanhe a apuração em tempo real e explore os resultados por local. Tudo em um só lugar.</p>
+  <div class="welcome-eyebrow">CULTURA DEMOCRÁTICA BRASILEIRA</div>
+  <h1 class="welcome-title" id="welcomeTitle">A democracia<br>começa aqui</h1>
+  <p class="welcome-copy">Crie sua própria eleição, escolha os cargos e candidatos e entre em uma experiência inspirada na diversidade da democracia brasileira.</p>
   <div class="welcome-features">
    <div class="welcome-feature"><b>⚙️</b>Configure candidatos</div>
    <div class="welcome-feature"><b>📊</b>Acompanhe resultados</div>
    <div class="welcome-feature"><b>🗺️</b>Explore os mapas</div>
   </div>
   <div class="welcome-actions">
-   <button class="btn primary" id="welcomeStart" type="button">▶ Começar</button>
+   <button class="btn primary" id="welcomeStart" type="button">CONFIGURAR E ENTRAR</button>
    <button class="btn" id="welcomeContinue" type="button">↻ Continuar jogo salvo</button>
   </div>
   <div class="welcome-foot">Seu jogo salvo permanece neste navegador.</div>
  </div>
 </section>
 <main>
+<div class="democracy-banner">
+ <div class="democracy-seal" aria-hidden="true">✳</div>
+ <div class="democracy-brand"><strong>DEMOCRACIA BRASILEIRA</strong><span>CIDADANIA · PLURALIDADE · PARTICIPAÇÃO</span></div>
+ <div class="democracy-edition">SIMULAÇÃO ABERTA</div>
+</div>
 <header class="panel">
   <div class="header-brand">
-    <div class="header-kicker">CENTRAL DE APURAÇÃO · SIMULAÇÃO</div>
+    <div class="header-kicker">CULTURA DEMOCRÁTICA BRASILEIRA · SIMULAÇÃO</div>
     <h1 id="mainTitle">SIMULADOR DE ELEIÇÃO</h1>
-    <p class="header-subtitle">Acompanhe a disputa voto a voto.</p>
+    <p class="header-subtitle">Pluralidade, cidadania e participação em cada voto.</p>
     <div id="roundBadge" class="round-label">1º TURNO</div>
   </div>
   <div class="header-metrics">
@@ -564,6 +569,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
     <button id="loadBtn" class="btn">↑ CARREGAR ARQUIVO</button>
   </div>
   <button id="continueSavedBtn" class="btn" style="width:100%;margin-top:8px">↻ CONTINUAR ÚLTIMO JOGO SALVO</button>
+  <button id="newElectionBtn" class="btn" style="width:100%;margin-top:8px">＋ NOVA ELEIÇÃO / CONFIGURAR</button>
   <input type="file" id="loadFile" accept=".json,application/json" class="hidden">
   <div id="saveMessage" class="help" aria-live="polite" style="margin-top:8px">Salvar jogo guarda as configurações e o andamento. Também baixa um arquivo de segurança.</div>
   <div class="save-tip">Dica: salve antes de fechar o navegador para guardar o andamento.</div>
@@ -572,11 +578,17 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 
 <section class="panel settings-main-panel">
   <div class="section-head">
-    <h2>Configurações da simulação</h2>
-    <button id="toggleSettings" class="btn">⚙ ABRIR CONFIGURAÇÕES</button>
+    <h2>Prepare sua eleição</h2>
+    <button id="toggleSettings" class="btn">⚙ CONFIGURAR</button>
   </div>
   <div id="settingsPanel" class="hidden">
-    <p class="muted" style="margin-bottom:12px">Personalize candidatos e apuração. Escolha o estado ou município; a lista de cidades e as estimativas de eleitorado, zonas e locais são preenchidas automaticamente.</p>
+    <div class="setup-intro">
+ <div class="setup-step-label">ETAPA 1 · PREPARAÇÃO</div>
+ <h3>Monte o cenário da sua eleição</h3>
+ <p>Defina a disputa principal, o território, o eleitorado, o ritmo da apuração e os candidatos. Na mesma tela, adicione os cargos da urna. Ao salvar, você entra direto na partida.</p>
+ <div class="setup-flow"><span>01 · Eleição</span><i>→</i><span>02 · Candidatos e urna</span><i>→</i><span>03 · Jogar</span></div>
+</div>
+<p class="muted" style="margin-bottom:12px">Os ajustes ficam concentrados nesta etapa. Durante a partida, a tela principal fica livre para votação e resultados.</p>
     <div class="setting-block" style="margin-top:14px">
       <h3>TIPO E LOCAL DA ELEIÇÃO</h3>
       <p class="help" style="margin-bottom:9px">Na eleição para governador, aparecem todos os municípios do estado e o eleitorado de cada um. Na eleição para prefeito, aparecem as zonas eleitorais da cidade com seus eleitorados, locais e seções. Onde há base oficial disponível, os números vêm do TSE/TRE; os demais aparecem identificados como estimativas.</p>
@@ -740,8 +752,12 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
       </div>
     </div>
 
-    <button id="applyBtn" class="btn primary" style="width:100%;margin-top:14px">APLICAR CONFIGURAÇÕES E REINICIAR</button>
-    <button id="applyAdvantagesLiveBtn" class="btn gold" style="width:100%;margin-top:8px">APLICAR SÓ AS VANTAGENS, SEM REINICIAR</button>
+    <div id="entryUrnConfigSlot" class="setting-block entry-urn-setup">
+      <h3>CARGOS E CANDIDATOS DA URNA</h3>
+      <p class="help" style="margin-bottom:10px">Escolha um ou mais cargos e cadastre número, nome, partido e foto de cada candidato.</p>
+    </div>
+    <button id="applyBtn" class="btn primary" style="width:100%;margin-top:16px">SALVAR E ENTRAR NO JOGO →</button>
+    <p class="help" style="margin-top:8px">A configuração será salva neste navegador para você continuar depois.</p>
     <p id="settingsMessage" class="help" aria-live="polite" style="margin-top:8px"></p>
     <p class="help" style="margin-top:7px">Para alterar os dados de uma eleição territorial, carregue a base oficial do TSE e selecione novamente o estado ou município. O botão de salvar jogo guarda o andamento atual e os eleitorados carregados.</p>
   </div>
@@ -767,7 +783,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 
 <section id="urnPanel" class="panel urn-panel">
 <div class="section-head"><div><div class="section-kicker">VOTAÇÃO INDIVIDUAL · SIMULAÇÃO</div><h2>Urna eletrônica</h2></div><span class="urn-live-label">● MODO SIMULADO</span></div>
-<p class="muted">Cadastre os cargos que acontecem na mesma eleição. Cada pessoa vota em cada cargo, um de cada vez. Ao digitar o número, a urna mostra a foto, o nome e o partido antes da confirmação.</p>
+<p class="muted">Cada pessoa vota nos cargos configurados na entrada, um de cada vez. A urna mostra foto, nome e partido antes da confirmação.</p>
 <div class="urn-config-top"><div class="field"><label for="urnOfficeSelect">ADICIONAR CARGO</label><select id="urnOfficeSelect"><option value="presidente">Presidente</option><option value="governador">Governador</option><option value="senador">Senador</option><option value="deputadoFederal">Deputado federal</option><option value="deputadoEstadual">Deputado estadual</option></select></div>
 <div class="field"><label for="urnCandidateCount">CANDIDATOS POR CARGO</label><select id="urnCandidateCount"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div><button type="button" class="btn primary" id="urnAddOffice">＋ ADICIONAR ELEIÇÃO</button></div>
 <div id="urnConfigMessage" class="help" aria-live="polite">Adicione um ou mais cargos e preencha número, nome, partido e foto dos candidatos.</div><div id="urnElectionEditor" class="urn-election-list"></div>
@@ -777,7 +793,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 <div id="urnVoteScreen" class="hidden"><div class="urn-progress" id="urnSteps"></div><div class="urn-body"><div class="urn-display"><div class="urn-display-brand"><span>REPÚBLICA FEDERATIVA DO BRASIL</span><b>SIMULAÇÃO</b></div><div class="urn-office-title" id="urnOfficeHeading">SEU VOTO PARA</div><div class="urn-number-label">NÚMERO</div><input id="urnNumberInput" class="urn-number-input" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="Digite" aria-label="Número do candidato"><div id="urnCandidatePreview" class="urn-candidate-preview"><div class="urn-candidate-empty">Digite o número do candidato no teclado ao lado.</div></div><div id="urnVoteMessage" class="urn-vote-message" aria-live="polite">CONFIRA SEU VOTO ANTES DE CONFIRMAR.</div></div>
 <div class="urn-keyboard-wrap"><div class="urn-keyboard" id="urnKeyboard"><button type="button" data-urn-key="1">1</button><button type="button" data-urn-key="2">2</button><button type="button" data-urn-key="3">3</button><button type="button" data-urn-key="4">4</button><button type="button" data-urn-key="5">5</button><button type="button" data-urn-key="6">6</button><button type="button" data-urn-key="7">7</button><button type="button" data-urn-key="8">8</button><button type="button" data-urn-key="9">9</button><button type="button" data-urn-key="0" class="urn-zero">0</button></div><div class="urn-machine-actions"><button type="button" id="urnCorrectBtn" class="urn-correct">CORRIGE</button><button type="button" id="urnBlankBtn" class="urn-blank">BRANCO</button><button type="button" id="urnConfirmBtn" class="urn-confirm" disabled>CONFIRMA</button></div><p class="urn-key-help">Use o teclado numérico ou digite pelo teclado do aparelho. O voto só é registrado após tocar em CONFIRMA.</p></div></div></div>
 <div id="urnVoteDone" class="urn-done hidden"><div class="urn-done-symbol">✓</div><div class="urn-done-title">VOTO COMPUTADO</div><p>Todos os cargos desta cédula foram registrados separadamente.</p><button type="button" id="urnNextBtn" class="btn primary">PRÓXIMA PESSOA →</button></div></div>
-<div class="urn-results-head"><div><div class="section-kicker">CONTAGEM DA URNA</div><h3>RESULTADOS POR CARGO</h3></div><span id="urnVoterCount" class="urn-total-pill">0 pessoas votaram</span></div><div id="urnResults" class="urn-results"></div>
+<div class="urn-results-head"><div><div class="section-kicker">CONTAGEM DA URNA</div><h3>RESULTADOS POR CARGO</h3></div><div class="row"><span id="urnVoterCount" class="urn-total-pill">0 pessoas votaram</span></div></div><div id="urnResults" class="urn-results"></div>
 <p class="urn-disclaimer">Esta é uma urna fictícia para simulação e entretenimento. Não é equipamento oficial da Justiça Eleitoral e seus registros não têm validade eleitoral.</p></section>
 <section id="mathNotice" class="panel notice success hidden"></section>
 
@@ -1548,8 +1564,10 @@ function updateModeSettings(){
  $('nextBulletinBtn').classList.toggle('hidden',mode!=='bulletins');
 }
 function openSettings(){
+ document.querySelector('.settings-main-panel')?.classList.add('entry-setup-mode');
+ document.body.style.overflow='hidden';
  $('settingsPanel').classList.remove('hidden');
- $('toggleSettings').textContent='FECHAR CONFIGURAÇÕES';
+ $('toggleSettings').textContent='CONFIGURAÇÃO ABERTA';
  $('electionName').value=config.title;
  $('unitLabel').value=config.unitLabel;
  $('electionFormat').value=config.format;
@@ -1624,6 +1642,7 @@ async function setSettings(){
  if(Math.round(capacities.reduce((a,b)=>a+b,0)*(1-abstentionPercent/100))<1){$('settingsMessage').textContent='A abstenção está alta demais: pelo menos um eleitor precisa comparecer.';return}
  const advantageByUnit=new Map([...$('advantageEditor').querySelectorAll('[data-advantage]')].map((select,i)=>[select.dataset.advantageUnit||'',{advantage:Number(select.value),strength:$('strength'+i)?.value||'medium'}]));
  const advantages=unitNames.map((name,i)=>advantageByUnit.get(name)||({advantage:-1,strength:'medium'}));
+ if(!urnSaveConfig())return;
  if(geoScope!=='custom'&&geoUnits?.length)geoUnits=geoUnits.map((u,i)=>({...u,advantage:advantages[i]?.advantage??u.advantage??-1,strength:advantages[i]?.strength??u.strength??'medium'}));
  unitsGeoUF=geoScope==='state'?geoUF:'';unitsGeoKind='CAPITAL';unitsGeoLetter='TODAS';
  config={
@@ -1649,8 +1668,10 @@ async function setSettings(){
  $('mainTitle').textContent=config.title.toLocaleUpperCase('pt-BR');
  $('settingsMessage').textContent='Configurações aplicadas: '+config.candidates.length+' candidatos, '+config.units.length+' '+config.unitLabel.toLocaleLowerCase('pt-BR')+' e '+fmt(totalElectorate())+' eleitores.';
  $('electorateDisplay').textContent=fmt(totalElectorate())+' ELEITORES';
- $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES';
- currentPage='units';lastUnitsRender=0;render();
+ $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ CONFIGURAR';
+ document.querySelector('.settings-main-panel')?.classList.remove('entry-setup-mode');document.body.style.overflow='';
+ currentPage='overview';lastUnitsRender=0;render();
+ try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()));$('continueSavedBtn').disabled=false;}catch(e){}
 }
 function formatClock(ms){
  const sec=Math.ceil(Math.max(0,ms)/1000),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
@@ -2333,16 +2354,19 @@ function applyLoaded(data){
  if(!Array.isArray(state.blankByUnit))state.blankByUnit=config.units.map(()=>0);
  if(!Array.isArray(state.nullByUnit))state.nullByUnit=config.units.map(()=>0);
  if(state.status==='running')state.status='paused';
- $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES';
+ $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ CONFIGURAR';
+ document.querySelector('.settings-main-panel')?.classList.remove('entry-setup-mode');document.body.style.overflow='';
  $('saveMessage').textContent='Jogo carregado. A apuração foi recuperada e está pausada; clique em retomar ou no próximo boletim.';
- openSettings();$('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES';
  render();
 }
 function bindEvents(){
- $('toggleSettings').addEventListener('click',()=>{
-  if($('settingsPanel').classList.contains('hidden'))openSettings();
-  else{$('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES'}
+ $('newElectionBtn').addEventListener('click',()=>{
+  if(!confirm('Começar uma nova eleição? O andamento e os votos atuais serão zerados.'))return;
+  stopTimer();resetElection();urnResizeTallies(true);
+  ballotSession={active:false,done:false,currentIndex:0,unitIndex:0,number:'',choiceType:'',selections:[]};
+  urnRenderMachine();urnRenderResults();openSettings();
  });
+ $('toggleSettings').addEventListener('click',()=>openSettings());
  $('countMode').addEventListener('change',updateModeSettings);
  $('geoScope').addEventListener('change',async()=>{geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';await updateGeoFields();renderUnitEditor();renderAdvantageEditor();});
  $('geoState').addEventListener('change',async()=>{
@@ -2353,7 +2377,6 @@ function bindEvents(){
  });
  $('geoRegion').addEventListener('change',updateGeoElectorate);
  $('geoCity').addEventListener('change',async()=>{await updateGeoElectorate();renderAdvantageEditor();});
- $('applyAdvantagesLiveBtn').addEventListener('click',applyLiveAdvantages);
  $('applyBulkAdvantageBtn').addEventListener('click',applyBulkAdvantage);
  $('candidateCount').addEventListener('change',()=>{
   const n=Number($('candidateCount').value);
@@ -2434,7 +2457,22 @@ function bindEvents(){
   currentPage=b.dataset.page;lastUnitsRender=0;render();
  }));
 }
+function moveUrnSetupIntoEntry(){
+ const slot=$('entryUrnConfigSlot'),panel=$('urnPanel');
+ if(!slot||!panel)return;
+ const top=panel.querySelector('.urn-config-top');
+ const message=$('urnConfigMessage'),editor=$('urnElectionEditor');
+ const actions=panel.querySelector('.urn-config-actions');
+ const save=$('urnSaveConfig'),reset=$('urnResetVotes');
+ [top,message,editor,save].forEach(node=>{if(node)slot.appendChild(node)});
+ const resultsRow=panel.querySelector('.urn-results-head .row');
+ if(reset&&resultsRow)resultsRow.appendChild(reset);
+ if(actions)actions.remove();
+ panel.querySelector('.urn-divider')?.remove();
+ if(save)save.textContent='SALVAR CARGOS DA URNA';
+}
 function initialize(){
+ moveUrnSetupIntoEntry();
  resetRoundTallies();
  $('mainTitle').textContent=config.title;
  $('unitCount').value=config.units.length;
@@ -2470,6 +2508,45 @@ initialize();
 </script>
 <style>
 .urn-panel{overflow:hidden}.urn-live-label{font-size:11px;font-weight:900;color:#276c55;background:#e7f6ef;border-radius:30px;padding:8px 11px;white-space:nowrap}.urn-config-top{display:grid;grid-template-columns:minmax(150px,1fr) minmax(130px,.6fr) auto;gap:10px;align-items:end;margin:16px 0 8px}.urn-config-top .btn{min-height:42px}.urn-election-list{display:grid;gap:12px;margin-top:12px}.urn-election-card{border:1px solid #d8e3f0;border-radius:15px;padding:13px;background:#f8fbff}.urn-election-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.urn-election-card-head h3{margin:0;font-size:15px}.urn-candidate-editor-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.urn-candidate-editor{background:#fff;border:1px solid #e0e8f2;border-radius:12px;padding:11px;display:grid;gap:8px;min-width:0}.urn-candidate-editor .field{margin:0}.urn-candidate-editor .field label{font-size:10px}.urn-candidate-editor input{min-width:0}.urn-candidate-editor .candidate-photo-settings{margin-top:2px}.urn-candidate-editor .candidate-photo-preview{width:66px;height:66px;flex:0 0 66px}.urn-config-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.urn-config-actions .btn{flex:1;min-width:190px}.urn-divider{height:1px;background:#dce6f1;margin:22px 0}.urn-machine{background:#eaf0f6;border:1px solid #bdcbd9;border-radius:18px;padding:15px;box-shadow:inset 0 1px 0 #fff}.urn-machine-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.urn-machine-head h3{margin:2px 0 0;font-size:15px;letter-spacing:.3px}.urn-screen-led{display:flex;align-items:center;gap:7px;border-radius:30px;background:#182b3b;color:#e4f1fb;padding:7px 10px;font-size:10px;font-weight:900;letter-spacing:.6px}.urn-screen-led i{width:7px;height:7px;background:#56d49b;border-radius:50%;box-shadow:0 0 8px #56d49b}.urn-start-row{display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:12px;align-items:end}.urn-start-row .field{margin:0}.urn-body{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(230px,.8fr);gap:14px;align-items:stretch}.urn-display{min-height:340px;background:#f5f1e7;border:8px solid #344b5f;border-radius:13px;padding:15px;color:#1c2c3b;box-shadow:inset 0 0 0 1px #b9b29f;display:flex;flex-direction:column}.urn-display-brand{display:flex;justify-content:space-between;gap:8px;font-size:9px;font-weight:900;letter-spacing:.5px;color:#52606d;border-bottom:1px solid #d6d0c3;padding-bottom:8px}.urn-display-brand b{color:#277052}.urn-office-title{font-weight:950;font-size:16px;text-align:center;margin:12px 0 2px;letter-spacing:.4px}.urn-number-label{font-size:10px;font-weight:900;color:#5c6670;text-align:center}.urn-number-input{width:100%;border:0!important;border-bottom:2px solid #9ca8b1!important;border-radius:0!important;background:transparent!important;text-align:center;font-size:34px!important;font-weight:900;letter-spacing:8px;color:#10283c;padding:7px 4px!important;outline:none}.urn-number-input:focus{border-bottom-color:#2879ba!important;box-shadow:none!important}.urn-number-input::placeholder{font-size:20px;letter-spacing:1px;color:#9aa2a7}.urn-candidate-preview{flex:1;min-height:130px;display:flex;align-items:center;justify-content:center;margin-top:9px}.urn-candidate-empty{text-align:center;color:#64717c;font-size:13px;max-width:240px;line-height:1.5}.urn-candidate-card{width:100%;display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center}.urn-candidate-card img{width:104px;height:118px;object-fit:cover;border:2px solid #d1d8d8;background:#fff;border-radius:4px}.urn-candidate-photo-empty{width:104px;height:118px;background:#e2e5e2;border:1px solid #c8ceca;border-radius:4px;display:grid;place-items:center;text-align:center;font-size:10px;color:#69736f;padding:8px}.urn-candidate-data small{font-size:10px;font-weight:900;letter-spacing:.6px;color:#5a6871}.urn-candidate-data strong{display:block;font-size:19px;line-height:1.18;margin:4px 0;color:#172a39;overflow-wrap:anywhere}.urn-candidate-data span{display:block;font-size:13px;font-weight:850;color:#344d60}.urn-vote-message{text-align:center;font-size:10px;font-weight:950;letter-spacing:.5px;color:#354e61;border-top:1px solid #d6d0c3;padding-top:8px;margin-top:8px;min-height:26px}.urn-keyboard-wrap{display:flex;flex-direction:column;justify-content:center;gap:10px}.urn-keyboard{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;width:100%;margin:0 auto}.urn-keyboard button{height:57px;border:1px solid #9aaab8;border-radius:8px;background:linear-gradient(#fff,#e7edf2);box-shadow:0 3px 0 #9baab7;color:#182d40;font-size:25px;font-weight:900}.urn-keyboard button:active{transform:translateY(2px);box-shadow:0 1px 0 #9baab7}.urn-keyboard .urn-zero{grid-column:2}.urn-machine-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.urn-machine-actions button{min-height:47px;border:0;border-radius:7px;color:white;font-size:11px;font-weight:950;letter-spacing:.4px;box-shadow:0 3px 0 #0002}.urn-correct{background:#d6a52e}.urn-blank{background:#596b7d}.urn-confirm{grid-column:1/-1;background:#168a55;min-height:55px!important}.urn-confirm:disabled{opacity:.42;box-shadow:none}.urn-key-help{font-size:11px;color:#607285;line-height:1.4;margin:0;text-align:center}.urn-progress{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.urn-step{background:#d7e0e8;color:#4a5a69;border-radius:30px;padding:6px 10px;font-size:10px;font-weight:900}.urn-step.active{background:#1b6397;color:#fff}.urn-step.done{background:#d9f1e5;color:#246c4c}.urn-done{text-align:center;padding:34px 12px 27px;background:#f8fcf9;border-radius:12px;border:1px solid #cce6d7}.urn-done-symbol{width:64px;height:64px;border-radius:50%;background:#d9f2e3;color:#16734a;font-size:40px;font-weight:900;line-height:64px;margin:0 auto 12px}.urn-done-title{font-size:25px;font-weight:950;letter-spacing:1px;color:#176d49}.urn-done p{color:#536b60;font-size:13px}.urn-results-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 10px}.urn-results-head h3{margin:0;font-size:15px}.urn-total-pill{font-size:11px;font-weight:900;color:#234b6f;background:#eaf2fa;border-radius:30px;padding:8px 11px}.urn-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.urn-result-card{border:1px solid #dbe5ef;border-radius:13px;padding:12px;background:#fff;min-width:0}.urn-result-card h4{margin:0 0 9px;font-size:13px}.urn-result-row{display:grid;grid-template-columns:42px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #edf1f5}.urn-result-row img,.urn-result-photo-empty{width:40px;height:44px;border-radius:4px;object-fit:cover;background:#e8edf1}.urn-result-photo-empty{display:grid;place-items:center;font-size:8px;color:#667}.urn-result-row strong{display:block;font-size:12px;overflow-wrap:anywhere}.urn-result-row small{display:block;color:#68798a;font-size:10px}.urn-result-votes{text-align:right;font-size:12px;font-weight:900;white-space:nowrap}.urn-result-other{display:flex;justify-content:space-between;border-top:1px solid #edf1f5;padding-top:8px;margin-top:4px;color:#66798a;font-size:11px}.urn-disclaimer{font-size:10px;line-height:1.5;color:#76889a;margin:13px 0 0}@media(max-width:700px){.urn-config-top{grid-template-columns:1fr 1fr}.urn-config-top .btn{grid-column:1/-1}.urn-body{grid-template-columns:1fr}.urn-display{min-height:300px}.urn-keyboard{max-width:none}.urn-start-row{grid-template-columns:1fr}.urn-start-row .btn{width:100%}}@media(max-width:420px){.urn-machine{padding:9px}.urn-display{padding:10px;border-width:6px}.urn-candidate-card{grid-template-columns:80px 1fr}.urn-candidate-card img,.urn-candidate-photo-empty{width:80px;height:100px}.urn-candidate-data strong{font-size:16px}.urn-keyboard button{height:52px}}
+</style>
+<style id="brazil-democracy-theme">
+:root{--bg:#f3f0e5;--card:#fffdf7;--panel:#f8f5eb;--text:#193a37;--muted:#64766d;--line:#d9e0d2;--green:#176b4b;--gold:#dba93d;--red:#b85f4c}
+body{background:radial-gradient(ellipse at 4% 0%,rgba(36,119,83,.14),transparent 32%),radial-gradient(ellipse at 96% 8%,rgba(39,98,145,.13),transparent 30%),linear-gradient(145deg,#f2efe3 0%,#f8f6ef 48%,#eaf2e9 100%);color:var(--text)}
+body:before{opacity:.17;background-image:radial-gradient(circle,#9eaf9e 1px,transparent 1.2px),linear-gradient(45deg,transparent 48%,rgba(22,100,72,.07) 49%,rgba(22,100,72,.07) 51%,transparent 52%);background-size:22px 22px,72px 72px}
+main{max-width:1320px;gap:16px}
+.panel{background:rgba(255,253,247,.97);border-color:#dfe5d8;box-shadow:0 10px 28px rgba(36,68,53,.075)}
+h2{color:#1d493c}h3{color:#386a50}
+.btn.primary{background:linear-gradient(135deg,#16734f,#1d8b70);border-color:#176c51;box-shadow:0 3px 0 #0e563f}
+.btn.gold{background:linear-gradient(135deg,#f5cf79,#e5b44a);border-color:#d5a13c;color:#594112;box-shadow:0 3px 0 #c28d2b}
+.btn.danger{background:linear-gradient(135deg,#c8735d,#ad5548);border-color:#a74f42;box-shadow:0 3px 0 #8d4037}
+input,select{background:#fffef9;border-color:#d3ddcf;color:#23473b}label{color:#62796a}
+header.panel{background:linear-gradient(112deg,#124f3e 0%,#1e6c53 47%,#235d7c 100%)!important;border-top:4px solid #e6bd56!important;box-shadow:0 16px 36px rgba(25,79,61,.2)}
+header.panel:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.2;background:repeating-linear-gradient(45deg,transparent 0 21px,rgba(255,255,255,.16) 21px 22px,transparent 22px 44px),radial-gradient(circle at 78% 50%,transparent 0 54px,rgba(255,255,255,.35) 55px 56px,transparent 57px 82px,rgba(255,255,255,.2) 83px 84px,transparent 85px)}
+header.panel:after{content:"✳";right:8%;top:-16px;font-size:180px;color:#f4d16f;opacity:.16;transform:rotate(12deg)}
+.header-kicker{color:#f5dc94;letter-spacing:.18em}.header-subtitle{color:rgba(255,255,255,.92)}
+.democracy-banner{display:flex;align-items:center;gap:12px;padding:10px 14px;margin-bottom:-3px;border:1px solid #d7dfd0;border-radius:16px;background:linear-gradient(100deg,#fffdf7,#f0f4e9);box-shadow:0 5px 15px rgba(42,71,51,.045)}
+.democracy-seal{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#176b4b,#245c7a);color:#f4d16f;font-size:24px;box-shadow:0 3px 0 #d5e0d2}
+.democracy-brand{display:grid;gap:1px}.democracy-brand strong{font-size:11px;letter-spacing:.13em;color:#1a5d43}.democracy-brand span{font-size:9px;letter-spacing:.1em;font-weight:850;color:#7a8878}
+.democracy-edition{margin-left:auto;border-radius:99px;padding:7px 10px;background:#e8f0e4;color:#38664a;font-size:9px;font-weight:950;letter-spacing:.08em}
+.control-live-tag{background:#e7f2e9;color:#1b684d;border-color:#cfe1d1}.result-live-label{background:#edf1e7;color:#446d50;border-color:#d8e3d4}
+.tab.active{background:linear-gradient(135deg,#176b4b,#286d80);border-color:#246c5a}
+.progress-fill{background:linear-gradient(90deg,#1a855b,#dfb54f,#397e9b)}
+#statusText{background:#f1f5ec;border-color:#d9e5d5;color:#38634c}
+.setup-intro{padding:18px 19px;margin:10px 0 16px;border-radius:16px;border:1px solid #d9e4d5;background:linear-gradient(110deg,#f4f7ec,#fbf6e7)}
+.setup-step-label{font-size:10px;font-weight:950;letter-spacing:.14em;color:#9a7430;margin-bottom:5px}
+.setup-intro h3{font-size:19px;color:#24533e;margin-bottom:5px}.setup-intro p{max-width:800px;color:#60756a;font-size:13px}
+.setup-flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:13px}.setup-flow span{border-radius:99px;padding:7px 11px;background:#e4eee1;color:#38644b;font-size:10px;font-weight:950;letter-spacing:.03em}.setup-flow i{font-style:normal;color:#bb9141;font-weight:900}
+.settings-main-panel:not(.entry-setup-mode){display:none!important}
+.settings-main-panel.entry-setup-mode{position:fixed!important;inset:0!important;z-index:100000!important;display:block!important;width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain;background:#f1f0e6!important;border:0!important;border-radius:0!important;margin:0!important;padding:clamp(10px,2.5vw,28px)!important;box-sizing:border-box!important}
+.settings-main-panel.entry-setup-mode>.section-head,.settings-main-panel.entry-setup-mode>#settingsPanel{width:min(1120px,100%);margin-left:auto;margin-right:auto}
+.settings-main-panel.entry-setup-mode>.section-head{padding:12px 4px 14px}.settings-main-panel.entry-setup-mode>.section-head h2{font-family:Georgia,serif;font-size:clamp(25px,3vw,34px);color:#164d3b}
+.settings-main-panel.entry-setup-mode #toggleSettings{display:none!important}
+.settings-main-panel.entry-setup-mode #settingsPanel{display:block!important;background:#fffdf7;border:1px solid #d9e2d4;border-radius:20px;padding:clamp(12px,2vw,22px);box-shadow:0 14px 34px rgba(36,68,53,.09)}
+.settings-main-panel.entry-setup-mode #entryUrnConfigSlot{background:#f8f8ef;border:1px solid #dbe4d5;border-radius:16px;padding:14px}
+.settings-main-panel.entry-setup-mode #entryUrnConfigSlot h3{color:#1e684c}.settings-main-panel.entry-setup-mode #applyBtn{min-height:54px;font-size:14px;letter-spacing:.05em}
+.urn-machine{background:#eef2e9;border-color:#d1ddce}.urn-display{border-color:#254b42;background:#f5f1e4}.urn-keyboard button{border-color:#b8c8b7;box-shadow:0 3px 0 #a9b9a7;color:#244537}.urn-confirm{background:#16734f}.urn-correct{background:#d7a83d}.urn-blank{background:#526b70}
+.urn-results-head .row{align-items:center}.urn-results-head #urnResetVotes{padding:7px 10px;font-size:10px}
+@media(max-width:600px){.democracy-edition{display:none}.democracy-banner{padding:9px 10px}.settings-main-panel.entry-setup-mode{padding:7px!important}.settings-main-panel.entry-setup-mode #settingsPanel{padding:10px;border-radius:13px}}
 </style>
 </body>
 </html>
