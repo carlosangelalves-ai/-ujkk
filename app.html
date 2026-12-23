@@ -986,7 +986,7 @@ function urnAddElection(){
 function urnPhotoFields(i,kind,value,title){
  const photo=normalizeCandidatePhoto(value||'');
  return '<div class="urn-photo-editor">'+
-  '<div class="urn-photo-preview" data-urn-photo-preview="'+i+'" data-urn-photo-kind="'+kind+'">'+(photo?'<img src="'+esc(photo)+'" alt="Prévia" onerror="this.style.display=\\'none\\'">':'<span>FOTO<br>INDISPONÍVEL</span>')+'</div>'+
+  '<div class="urn-photo-preview" data-urn-photo-preview="'+i+'" data-urn-photo-kind="'+kind+'">'+(photo?'<img src="'+esc(photo)+'" alt="Prévia" onerror="this.hidden=true">':'<span>FOTO<br>INDISPONÍVEL</span>')+'</div>'+
   '<div class="urn-photo-actions"><label>'+title+'</label>'+
   '<input type="file" accept="image/*" data-urn-photo-file="'+i+'" data-urn-photo-kind="'+kind+'">'+
   '<input data-urn-photo-url="'+i+'" data-urn-photo-kind="'+kind+'" value="'+esc(photo)+'" placeholder="ou cole um link HTTPS">'+
@@ -1057,7 +1057,7 @@ function urnUpdatePhotoPreview(input){
  const preview=card?.querySelector('[data-urn-photo-preview="'+i+'"][data-urn-photo-kind="'+kind+'"]');
  if(!preview)return;
  const photo=normalizeCandidatePhoto(input.value);
- preview.innerHTML=photo?'<img src="'+esc(photo)+'" alt="Prévia da foto" onerror="this.style.display=\\'none\\'">':'<span>FOTO<br>INDISPONÍVEL</span>';
+ preview.innerHTML=photo?'<img src="'+esc(photo)+'" alt="Prévia da foto" onerror="this.hidden=true">':'<span>FOTO<br>INDISPONÍVEL</span>';
 }
 function urnSaveConfig(){
  if(urnTotalVotes()>0){$('urnConfigMessage').textContent='Zere os votos antes de alterar os candidatos.';return false}
@@ -1115,7 +1115,7 @@ function urnNextNumber(value){
   const companion=e.type==='majority'
    ?'<div class="urn-vice-preview">'+(c.vicePhoto?'<img src="'+esc(c.vicePhoto)+'" alt="Foto do(a) vice">':'<div class="urn-vice-photo-empty">VICE</div>')+'<div><small>'+esc(URN_OFFICES[e.office].vice)+'</small><b>'+esc(c.viceName)+'</b><span>'+esc(c.viceParty)+'</span></div></div>'
    :e.office==='senador'?'<div class="urn-suplentes-preview"><small>SUPLENTES DA CANDIDATURA</small><div class="urn-suplente-line">'+(c.suplente1Photo?'<img src="'+esc(c.suplente1Photo)+'" alt="Foto do primeiro suplente">':'<span class="urn-suplente-photo-empty">FOTO</span>')+'<div><b>1º SUPLENTE</b><span>'+esc(c.suplente1||'Não cadastrado')+'</span></div></div><div class="urn-suplente-line">'+(c.suplente2Photo?'<img src="'+esc(c.suplente2Photo)+'" alt="Foto do segundo suplente">':'<span class="urn-suplente-photo-empty">FOTO</span>')+'<div><b>2º SUPLENTE</b><span>'+esc(c.suplente2||'Não cadastrado')+'</span></div></div></div>':'';
-  preview.innerHTML='<div class="urn-candidate-card">'+(c.photo?'<img src="'+esc(c.photo)+'" alt="Foto de '+esc(c.name)+'" onerror="this.style.display=\\'none\\'">':'<div class="urn-candidate-photo-empty">SEM FOTO</div>')+'<div class="urn-candidate-data"><small>CANDIDATO(A) · '+esc(c.partyNumber||'')+'</small><strong>'+esc(c.name)+'</strong><span>'+esc(c.party)+'</span><small>NÚMERO '+esc(c.number)+'</small></div></div>'+companion;
+  preview.innerHTML='<div class="urn-candidate-card">'+(c.photo?'<img src="'+esc(c.photo)+'" alt="Foto de '+esc(c.name)+'" onerror="this.hidden=true">':'<div class="urn-candidate-photo-empty">SEM FOTO</div>')+'<div class="urn-candidate-data"><small>CANDIDATO(A) · '+esc(c.partyNumber||'')+'</small><strong>'+esc(c.name)+'</strong><span>'+esc(c.party)+'</span><small>NÚMERO '+esc(c.number)+'</small></div></div>'+companion;
   msg.textContent='CONFIRA FOTO, NOME, PARTIDO E COMPOSIÇÃO DA CHAPA ANTES DE CONFIRMAR.';
   confirmBtn.disabled=false;
  }else if(ballotSession.number.length===e.digits){
