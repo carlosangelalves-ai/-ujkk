@@ -994,6 +994,16 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
 #mathNotice b{font-size:13px!important;letter-spacing:.035em!important}
 #mathNotice p{color:#526247!important;font-size:12px!important}
 </style>
+<style id="candidate-election-photo-state">
+/* Fotos acompanham a situação da candidatura na apuração. */
+.ranking-entry.is-not-elected .candidate-avatar img{
+ filter:grayscale(1)!important;
+ transition:filter .2s ease;
+}
+.ranking-entry.is-elected .candidate-avatar img{
+ filter:none!important;
+}
+</style>
 </head>
 <body>
 <main class="tse-portal-shell">
@@ -2125,7 +2135,7 @@ function rankingHtml(vals,ids,markElected=true,stageOverride=state.stage){
   const elected=statusText==='ELEITO';
   const statusClass=elected?'elected':statusText==='NÃO ELEITO'?'not-elected':statusText.startsWith('CLASSIFICADO')?'qualified':'';
   const status=statusText?'<span class="candidate-status-pill '+statusClass+'">'+statusText+'</span>':'';
-  return '<article class="ranking-entry '+(elected?'is-elected':'')+'" style="--candidate-color:'+candidateColor(item.id)+'">'+
+  return '<article class="ranking-entry '+(elected?'is-elected':'')+(statusText==='NÃO ELEITO'?' is-not-elected':'')+'" style="--candidate-color:'+candidateColor(item.id)+'">'+
    '<div class="candidate-card-top">'+
     '<div class="ranking-person">'+candidateIdentityHtml(item.id,pct)+status+'</div>'+
     '<div class="ranking-votes"><small>'+percentage(item.v,total)+'</small><strong>'+fmt(item.v)+' votos</strong></div>'+
