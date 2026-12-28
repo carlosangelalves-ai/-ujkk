@@ -1619,13 +1619,35 @@ function renderTurnoutSummary(){
   ['VOTOS VÁLIDOS',fmt(validNow)+' / '+fmt(q.valid),percentage(validNow,ballotsNow)+' dos votos apurados']
  ].map(([label,value,sub])=>`<div class="turnout-stat"><b>${value}</b><span>${label} · ${sub}</span></div>`).join('');
 }
+function updateResultsQueryPanel(){
+ const scope=config.geo?.scope||'custom',uf=config.geo?.uf||'',city=config.geo?.city||'';
+ const scopeNames={presidential:'Nacional',state:'Estadual',city:'Municipal',custom:'Personalizada'};
+ const place=scope==='presidential'?'Brasil':scope==='state'?(stateNames[uf]||uf):scope==='city'?[city,uf].filter(Boolean).join(' — '):'Locais cadastrados manualmente';
+ const office=scope==='presidential'?'Presidente':scope==='state'?(isSenateElection()?'Senador':'Governador'):scope==='city'?'Prefeito':'Cargos personalizados';
+ const round=isSenateElection()?'2 vagas para o Senado':state.stage==='second'?'2º turno':config.format==='single'?'Turno único':'1º turno';
+ const status=state.status==='running'?'TOTALIZAÇÃO EM ANDAMENTO':state.status==='paused'?'TOTALIZAÇÃO PAUSADA':state.status==='finished'?'TOTALIZAÇÃO FINALIZADA':state.status==='waiting'?'AGUARDANDO DECISÃO DO 2º TURNO':'AGUARDANDO INÍCIO';
+ $('queryElection').textContent=config.geo?.year?'Eleições simuladas '+config.geo.year:'Simulação personalizada';
+ $('queryScope').textContent=scopeNames[scope]||'Personalizada';
+ $('queryPlace').textContent=place;
+ $('queryOffice').textContent=office;
+ $('queryRound').textContent=round;
+ $('queryStatus').textContent=status+' · '+progressInfo().pct.toFixed(2).replace('.',',')+'% TOTALIZADO';
+}
+function filterCandidateRanking(){
+ const query=normalizeCity($('candidateSearch')?.value||'');
+ document.querySelectorAll('#ranking .ranking-entry').forEach(card=>{
+  card.classList.toggle('search-hidden',!!query&&!normalizeCity(card.textContent).includes(query));
+ });
+}
 function renderOverview(){
  const vals=candidateTotals(),ids=activeCandidateIds(),p=progressInfo();
+ updateResultsQueryPanel();
  renderTurnoutSummary();
  const title=isSenateElection()?'DISPUTA PARA O SENADO — 2 VAGAS':state.stage==='first'?'CLASSIFICAÇÃO GERAL — 1º TURNO':'CLASSIFICAÇÃO GERAL — 2º TURNO';
  $('resultHeading').textContent=title;
  $('resultSubheading').textContent=isSenateElection()?'Cada eleitor tem dois votos, destinados a candidatos diferentes. Os dois mais votados ocupam as duas vagas. Percentuais calculados sobre todos os votos válidos.':state.stage==='first'?'Votos de todos os locais somados. Percentuais dos candidatos calculados somente sobre os votos válidos.':'Somente os dois candidatos classificados disputam este turno. Percentuais calculados somente sobre os votos válidos.';
  $('ranking').innerHTML=rankingHtml(vals,ids);
+ filterCandidateRanking();
  const sortedNow=sortedCandidates(vals,ids),validVotes=ids.reduce((sum,id)=>sum+(vals[id]||0),0);
  const pulse=$('racePulse');
  if(!validVotes){
@@ -1994,6 +2016,10 @@ function applyLoaded(data){
  render();
 }
 function bindEvents(){
+ $('openQuerySettings').addEventListener('click',()=>{
+  openSettings();$('settingsPanel').scrollIntoView({behavior:'smooth',block:'start'});
+ });
+ $('candidateSearch').addEventListener('input',filterCandidateRanking);
  $('toggleSettings').addEventListener('click',()=>{
   if($('settingsPanel').classList.contains('hidden'))openSettings();
   else{$('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES'}
