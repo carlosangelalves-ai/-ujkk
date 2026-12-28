@@ -1004,7 +1004,21 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
  filter:none!important;
 }
 </style>
-</head>
+<style id="candidate-photo-paste-support">
+#settingsPanel .candidate-editor-photo[data-candidate-photo-paste]{
+ min-height:72px!important;height:72px!important;padding:7px!important;
+ border:1px dashed #aebdca!important;border-radius:7px!important;
+ background:#f8fafc!important;cursor:copy!important;outline:none!important;
+}
+#settingsPanel .candidate-editor-photo[data-candidate-photo-paste]:focus,
+#settingsPanel .candidate-editor-photo[data-candidate-photo-paste]:hover{
+ border-color:#1768a6!important;background:#eef6fc!important;
+}
+.candidate-photo-paste-help{
+ margin:-3px 0 9px!important;color:#647482!important;
+ font-size:9px!important;font-weight:800!important;text-align:center!important;
+}
+</style></head>
 <body>
 <main class="tse-portal-shell">
  <div class="tse-yellow-strip">
@@ -1391,13 +1405,124 @@ const partyLogoFiles={
  MOBILIZA:'Logomarca Partido Mobiliza.png'
 };
 function candidatePartyLogo(id){const key=normalizePartyName(candidateParty(id)),file=partyLogoFiles[key];if(file)return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file);const old=String(config.candidatePartyLogos?.[id]||'').trim();return /^https?:\/\//i.test(old)?old:''}
+
+function normalizeCandidatePhotoUrl(raw){
+ const value=String(raw||'').trim().replace(/^<|>$/g,'');
+ if(!value)return '';
+ try{
+  let url=new URL(value);
+  if(url.protocol!=='https:')return '';
+  if(/(^|\\.)google\\.[a-z.]+$/i.test(url.hostname)){
+   const imageUrl=url.searchParams.get('imgurl')||url.searchParams.get('mediaurl');
+   if(imageUrl)url=new URL(imageUrl);
+  }
+  return url.protocol==='https:'?url.href:'';
+ }catch(error){return ''}
+}
+function candidatePhotoCard(index){
+ return $('candidateEditor').querySelector('[data-candidate-photo-paste="'+index+'"]')?.closest('.candidate-editor-card')||null;
+}
+function showCandidatePhotoPreview(index,src){
+ const hidden=$('candidateEditor').querySelector('[data-candidate-photo-url="'+index+'"]');
+ const card=candidatePhotoCard(index);
+ const preview=card?.querySelector('.candidate-editor-photo');
+ if(!hidden||!preview)return false;
+ preview.innerHTML='<img class="candidate-photo-preview" data-candidate-preview src="'+esc(src)+'" alt="Prévia da foto do candidato" referrerpolicy="no-referrer">';
+ const image=preview.querySelector('img');
+ image.addEventListener('load',()=>{
+  $('settingsMessage').textContent='Foto carregada na prévia. Clique em APLICAR CONFIGURAÇÕES para guardar.';
+ });
+ image.addEventListener('error',()=>{
+  hidden.value='';
+  const link=card.querySelector('[data-candidate-photo-link]');
+  if(link)link.value='';
+  preview.innerHTML='<span class="candidate-photo-placeholder">FOTO NÃO CARREGADA</span>';
+  $('settingsMessage').textContent='Não foi possível abrir essa imagem. Cole a imagem com Ctrl+V ou use outro link direto.';
+ });
+ return true;
+}
+function setCandidatePhotoUrl(index,raw){
+ const url=normalizeCandidatePhotoUrl(raw);
+ if(!url)return false;
+ const hidden=$('candidateEditor').querySelector('[data-candidate-photo-url="'+index+'"]');
+ const card=candidatePhotoCard(index);
+ if(!hidden||!card)return false;
+ hidden.value=url;
+ const link=card.querySelector('[data-candidate-photo-link]');
+ if(link)link.value=url;
+ const file=card.querySelector('[data-candidate-photo-file]');
+ if(file)file.value='';
+ return showCandidatePhotoPreview(index,url);
+}
+function processCandidatePhotoFile(index,file,maxBytes=2*1024*1024){
+ if(!file||!String(file.type||'').startsWith('image/')){
+  $('settingsMessage').textContent='A área de colar precisa receber uma imagem.';
+  return false;
+ }
+ if(file.size>maxBytes){
+  $('settingsMessage').textContent='Essa imagem está muito grande. Tente uma imagem menor.';
+  return false;
+ }
+ const reader=new FileReader();
+ reader.onload=()=>{
+  const source=String(reader.result||''),image=new Image();
+  image.onload=()=>{
+   const hidden=$('candidateEditor').querySelector('[data-candidate-photo-url="'+index+'"]');
+   const card=candidatePhotoCard(index);
+   if(!hidden||!card)return;
+   try{
+    const side=420,canvas=document.createElement('canvas');canvas.width=side;canvas.height=side;
+    const scale=Math.max(side/image.width,side/image.height),width=image.width*scale,height=image.height*scale;
+    const x=(side-width)/2,y=(side-height)/2,context=canvas.getContext('2d');
+    context.fillStyle='#ffffff';context.fillRect(0,0,side,side);context.drawImage(image,x,y,width,height);
+    hidden.value=canvas.toDataURL('image/jpeg',.84);
+   }catch(error){hidden.value=source;}
+   const link=card.querySelector('[data-candidate-photo-link]');
+   if(link)link.value='';
+   const fileInput=card.querySelector('[data-candidate-photo-file]');
+   if(fileInput)fileInput.value='';
+   showCandidatePhotoPreview(index,hidden.value);
+   $('settingsMessage').textContent='Imagem colada e pronta. Clique em APLICAR CONFIGURAÇÕES para guardar.';
+  };
+  image.onerror=()=>{$('settingsMessage').textContent='O navegador não conseguiu ler essa imagem. Tente copiar a imagem novamente.';};
+  image.src=source;
+ };
+ reader.onerror=()=>{$('settingsMessage').textContent='Não foi possível ler a imagem da área de transferência.';};
+ reader.readAsDataURL(file);
+ return true;
+}
+function pastedPhotoUrl(clipboard){
+ const uri=clipboard.getData('text/uri-list');
+ const plain=clipboard.getData('text/plain');
+ const html=clipboard.getData('text/html');
+ if(html){
+  const wrapper=document.createElement('div');wrapper.innerHTML=html;
+  const img=wrapper.querySelector('img[src]');
+  if(img?.getAttribute('src')){
+   const candidate=normalizeCandidatePhotoUrl(img.getAttribute('src'));
+   if(candidate)return candidate;
+  }
+ }
+ for(const raw of [uri,plain]){
+  const line=String(raw||'').split(/\\r?\\n/).map(x=>x.trim()).find(x=>x&&!x.startsWith('#'));
+  if(!line)continue;
+  try{
+   const parsed=new URL(line);
+   const googleImage=parsed.searchParams.get('imgurl')||parsed.searchParams.get('mediaurl');
+   const candidate=normalizeCandidatePhotoUrl(googleImage||line);
+   if(candidate)return candidate;
+  }catch(error){}
+ }
+ return '';
+}
+
 function candidateIdentityHtml(id,pct=0){
  const logo=candidatePartyLogo(id),party=candidateParty(id),number=config.candidateNumbers?.[id]||'';
  const name=String(config.candidates[id]||'Candidato');
  const initials=name.trim().split(/\s+/).filter(Boolean).slice(0,2).map(part=>part.charAt(0)).join('').toUpperCase()||'C';
  const rawPhoto=String(config.candidatePhotos?.[id]||'').trim();
  const safePhoto=/^data:image\/(png|jpeg|webp);base64,/i.test(rawPhoto)||/^https:\/\/[^\s"'<>]+$/i.test(rawPhoto)?rawPhoto:'';
- const photo=safePhoto?'<img src="'+esc(safePhoto)+'" alt="Foto de '+esc(name)+'">':'<span>'+esc(initials)+'</span>';
+ const photo=safePhoto?'<img src="'+esc(safePhoto)+'" alt="Foto de '+esc(name)+'" referrerpolicy="no-referrer">':'<span>'+esc(initials)+'</span>';
  const logoHtml=logo?'<img class="party-logo" src="'+esc(logo)+'" alt="Logo '+esc(party||'do partido')+'" onerror="this.style.display=\'none\'">':'';
  const partyLine=[party,number].filter(Boolean).join(' – ')||'PARTIDO NÃO INFORMADO';
  return '<div class="candidate-identity"><div class="candidate-avatar" style="--candidate-share:'+Math.max(0,Math.min(100,Number(pct)||0)).toFixed(2)+'%;--candidate-color:'+candidateColor(id)+'">'+photo+'</div><div class="candidate-identity-main">'+logoHtml+'<div><div class="candidate-party-label">'+esc(partyLine)+'</div><b>'+esc(name)+'</b></div></div></div>';
@@ -1433,7 +1558,8 @@ function renderCandidateEditor(){
   const photoLink=/^https:\/\//i.test(photo)?photo:'';
   const photoPreview=photo?'<img class="candidate-photo-preview" src="'+esc(photo)+'" alt="Prévia da foto do candidato '+(i+1)+'" onerror="this.parentNode.innerHTML=\'<span class=\\\'candidate-photo-placeholder\\\'>FOTO NÃO CARREGADA</span>\'">':'<span class="candidate-photo-placeholder">FOTO</span>';
   return '<div class="editor-card candidate-editor-card" style="border-top:4px solid '+color+'">'+
-   '<div class="candidate-editor-photo">'+photoPreview+'</div>'+
+   '<div class="candidate-editor-photo" data-candidate-photo-paste="'+i+'" tabindex="0" role="button" aria-label="Cole ou arraste a foto do candidato '+(i+1)+' aqui">'+photoPreview+'</div>'+
+   '<div class="candidate-photo-paste-help">CLIQUE AQUI E PRESSIONE CTRL + V · OU ARRASTE A FOTO</div>'+
    '<div class="field"><label for="candidateName'+i+'">NOME DO CANDIDATO '+(i+1)+'</label><input id="candidateName'+i+'" data-candidate-name="'+i+'" maxlength="45" value="'+esc(names[i]??('Candidato '+(i+1)))+'"></div>'+
    '<div class="grid2"><div class="field"><label for="candidateParty'+i+'">PARTIDO / SIGLA</label><input id="candidateParty'+i+'" data-candidate-party="'+i+'" list="popularParties" maxlength="35" value="'+esc(party)+'" placeholder="Ex.: PL, PT, PSD"></div>'+
    '<div class="field"><label for="candidateNumber'+i+'">NÚMERO</label><input id="candidateNumber'+i+'" data-candidate-number="'+i+'" inputmode="numeric" maxlength="8" value="'+esc(number)+'" placeholder="Ex.: 13"></div></div>'+
@@ -2679,64 +2805,70 @@ function bindEvents(){
   const linkInput=e.target.closest('[data-candidate-photo-link]');
   if(!linkInput)return;
   const index=Number(linkInput.dataset.candidatePhotoLink);
-  const hidden=$('candidateEditor').querySelector('[data-candidate-photo-url="'+index+'"]');
-  const preview=linkInput.closest('.candidate-editor-card')?.querySelector('.candidate-editor-photo');
-  if(!hidden||!preview)return;
   const value=linkInput.value.trim();
+  const hidden=$('candidateEditor').querySelector('[data-candidate-photo-url="'+index+'"]');
+  if(!hidden)return;
   if(!value){
    hidden.value='';
-   preview.innerHTML='<span class="candidate-photo-placeholder">FOTO</span>';
+   const preview=candidatePhotoCard(index)?.querySelector('.candidate-editor-photo');
+   if(preview)preview.innerHTML='<span class="candidate-photo-placeholder">FOTO</span>';
    return;
   }
-  if(/^https:\/\/[^\s"'<>]+$/i.test(value)){
-   hidden.value=value;
-   preview.innerHTML='<img class="candidate-photo-preview" src="'+esc(value)+'" alt="Prévia da foto do candidato" onerror="this.parentNode.innerHTML=\'<span class=\\\'candidate-photo-placeholder\\\'>FOTO NÃO CARREGADA</span>\'">';
-  }else{
+  const normalized=normalizeCandidatePhotoUrl(value);
+  if(normalized)setCandidatePhotoUrl(index,normalized);
+  else{
    hidden.value='';
-   preview.innerHTML='<span class="candidate-photo-placeholder">COLE UM LINK HTTPS</span>';
+   const preview=candidatePhotoCard(index)?.querySelector('.candidate-editor-photo');
+   if(preview)preview.innerHTML='<span class="candidate-photo-placeholder">LINK HTTPS DA FOTO</span>';
   }
  });
  $('candidateEditor').addEventListener('change',e=>{
   const linkInput=e.target.closest('[data-candidate-photo-link]');
   if(linkInput){
    const value=linkInput.value.trim();
-   if(value&&!/^https:\/\/[^\s"'<>]+$/i.test(value)){
-    $('settingsMessage').textContent='Use o link HTTPS direto da imagem, não o endereço da página de pesquisa.';
-   }else if(value){
-    $('settingsMessage').textContent='Link da foto adicionado. Aplique as configurações para guardar a alteração.';
-   }
+   if(value&&!normalizeCandidatePhotoUrl(value))$('settingsMessage').textContent='Esse endereço não é um link de imagem HTTPS válido. Use Copiar endereço da imagem ou Ctrl+V na área da foto.';
    return;
   }
   const fileInput=e.target.closest('[data-candidate-photo-file]');if(!fileInput)return;
   const file=fileInput.files?.[0];if(!file)return;
   const index=Number(fileInput.dataset.candidatePhotoFile);
   if(!Number.isInteger(index)||index<0)return;
-  if(!['image/png','image/jpeg','image/webp'].includes(file.type)){fileInput.value='';$('settingsMessage').textContent='Use uma imagem PNG, JPG ou WEBP.';return;}
-  if(file.size>2*1024*1024){fileInput.value='';$('settingsMessage').textContent='A foto deve ter no máximo 2 MB.';return;}
-  const reader=new FileReader();
-  reader.onload=()=>{
-   const hidden=$('candidateEditor').querySelector('[data-candidate-photo-url="'+index+'"]');
-   if(!hidden)return;
-   const source=String(reader.result||''),image=new Image();
-   image.onload=()=>{
-    try{
-     const side=420,canvas=document.createElement('canvas');canvas.width=side;canvas.height=side;
-     const scale=Math.max(side/image.width,side/image.height),width=image.width*scale,height=image.height*scale;
-     const x=(side-width)/2,y=(side-height)/2,context=canvas.getContext('2d');
-     context.fillStyle='#ffffff';context.fillRect(0,0,side,side);context.drawImage(image,x,y,width,height);
-     hidden.value=canvas.toDataURL('image/jpeg',.84);
-    }catch(error){hidden.value=source;}
-    const linkField=fileInput.closest('.candidate-editor-card')?.querySelector('[data-candidate-photo-link]');
-    if(linkField)linkField.value='';
-    const preview=fileInput.closest('.candidate-editor-card')?.querySelector('.candidate-editor-photo');
-    if(preview)preview.innerHTML='<img class="candidate-photo-preview" src="'+hidden.value+'" alt="Prévia da foto do candidato">';
-    $('settingsMessage').textContent='Foto ajustada para o cartão do candidato. Aplique as configurações para guardar a alteração.';
-   };
-   image.onerror=()=>{$('settingsMessage').textContent='Não foi possível abrir essa imagem.';};
-   image.src=source;
-  };
-  reader.onerror=()=>$('settingsMessage').textContent='Não foi possível ler essa imagem.';
-  reader.readAsDataURL(file);
+  if(!['image/png','image/jpeg','image/webp'].includes(file.type)){
+   fileInput.value='';
+   $('settingsMessage').textContent='Use uma imagem PNG, JPG ou WEBP.';
+   return;
+  }
+  processCandidatePhotoFile(index,file,2*1024*1024);
+ });
+
+ $('candidateEditor').addEventListener('paste',e=>{
+  const card=e.target.closest('.candidate-editor-card');
+  if(!card)return;
+  const pasteZone=card.querySelector('[data-candidate-photo-paste]');
+  const index=Number(pasteZone?.dataset.candidatePhotoPaste);
+  if(!Number.isInteger(index))return;
+  const items=[...(e.clipboardData?.items||[])];
+  const imageItem=items.find(item=>item.type&&item.type.startsWith('image/'));
+  if(imageItem){
+   const file=imageItem.getAsFile();
+   if(file){e.preventDefault();processCandidatePhotoFile(index,file,12*1024*1024);return;}
+  }
+  const url=pastedPhotoUrl(e.clipboardData);
+  if(url){e.preventDefault();setCandidatePhotoUrl(index,url);$('settingsMessage').textContent='Link da imagem colado. Confira a prévia e aplique as configurações.';}
+ });
+ $('candidateEditor').addEventListener('dragover',e=>{
+  if(e.target.closest('[data-candidate-photo-paste]'))e.preventDefault();
+ });
+ $('candidateEditor').addEventListener('drop',e=>{
+  const zone=e.target.closest('[data-candidate-photo-paste]');
+  if(!zone)return;
+  e.preventDefault();
+  const index=Number(zone.dataset.candidatePhotoPaste);
+  const file=[...(e.dataTransfer?.files||[])].find(item=>item.type&&item.type.startsWith('image/'));
+  if(file){processCandidatePhotoFile(index,file,12*1024*1024);return;}
+  const url=pastedPhotoUrl(e.dataTransfer);
+  if(url)setCandidatePhotoUrl(index,url);
+  else $('settingsMessage').textContent='Arraste uma imagem ou cole o endereço direto da foto.';
  });
  $('unitEditor').addEventListener('input',e=>{
   if(e.target.matches('[data-unit-voters]'))updateElectoratePreview();
