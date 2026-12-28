@@ -1201,8 +1201,16 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
       <button id="toggleAdvantages" class="btn" style="width:100%">＋ PREFERÊNCIAS POR LOCAL (OPCIONAL)</button>
       <div id="advantagesPanel" class="hidden" style="margin-top:10px">
         <p class="help">Configure cinco posições coletivas de referência, escolhendo um candidato e uma intensidade em cada uma. Aplique a todos os estados/locais e depois personalize cada estado, se desejar. As posições influenciam a distribuição dos votos, mas não garantem a classificação.</p>
-        <div class="editor-card collective-advantage-card">
-         <b>VANTAGEM COLETIVA — CINCO POSIÇÕES DE REFERÊNCIA</b>
+        <div class="field" style="margin-bottom:12px">
+         <label for="advantageModelSelect">MODELO DE VANTAGEM (ESCOLHA UM)</label>
+         <select id="advantageModelSelect">
+          <option value="new">Novo — cinco posições coletivas</option>
+          <option value="legacy">Antigo — um candidato por estado/local</option>
+         </select>
+         <p class="help">Os dois modelos são opcionais. Escolha qual será usado na apuração; as configurações do outro ficam guardadas.</p>
+        </div>
+        <div id="collectiveAdvantageNewPanel" class="editor-card collective-advantage-card">
+         <b>MODELO NOVO — CINCO POSIÇÕES DE REFERÊNCIA</b>
          <p class="help" style="margin:7px 0 10px">Escolha um candidato e uma intensidade para cada posição. A posição serve como referência de influência, não garante a colocação real do candidato.</p>
          <div id="collectiveAdvantageSlots" class="editor-list">
           <div class="editor-card collective-advantage-slot" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,165px);gap:10px;align-items:end;padding:10px;margin-top:8px">
@@ -1223,9 +1231,18 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
           </div>
          </div>
          <button type="button" id="applyCollectiveAdvantageBtn" class="btn gold" style="width:100%;margin-top:10px">APLICAR AS CINCO POSIÇÕES A TODOS OS ESTADOS/LOCAIS</button>
-         <p class="help" style="margin:7px 0 0">A influência pode ajudar o candidato a liderar, mas não obriga o resultado a seguir essas posições. Depois você pode ajustar cada estado individualmente.</p>
+         <p class="help" style="margin:7px 0 0">Você pode personalizar cada estado depois. Os candidatos podem terminar em qualquer posição.</p>
         </div>
-        <div class="section-kicker" style="margin:13px 0 7px">VANTAGENS POR ESTADO / LOCAL E POR CANDIDATO</div>
+        <div id="collectiveAdvantageLegacyPanel" class="editor-card collective-advantage-card hidden">
+         <b>MODELO ANTIGO — VANTAGEM COLETIVA</b>
+         <p class="help" style="margin:7px 0 10px">Escolha um único candidato e uma intensidade para aplicar a todos os estados/locais. Depois, você pode fazer ajustes individuais.</p>
+         <div class="config-grid" style="margin-top:9px">
+          <div class="field"><label for="legacyCollectiveCandidate">CANDIDATO</label><select id="legacyCollectiveCandidate"><option value="-1">Escolha um candidato</option></select></div>
+          <div class="field"><label for="legacyCollectiveStrength">INTENSIDADE</label><select id="legacyCollectiveStrength"><option value="light">Leve</option><option value="medium" selected>Moderada</option><option value="strong">Forte</option></select></div>
+         </div>
+         <button type="button" id="applyLegacyCollectiveAdvantageBtn" class="btn gold" style="width:100%;margin-top:8px">APLICAR A TODOS OS ESTADOS/LOCAIS</button>
+        </div>
+        <div id="advantageIndividualTitle" class="section-kicker" style="margin:13px 0 7px">AJUSTES INDIVIDUAIS DO MODELO ESCOLHIDO</div>
         <div id="advantageEditor" class="editor-list"></div>
       </div>
     </div>
@@ -1392,7 +1409,7 @@ let state={
 };
 let timer=null,lastTick=0,currentPage='overview',lastUnitsRender=0,currentRankingMode='nominal';
 let previousNames=[],previousUnits=[];
-let advantageDraft=Object.create(null),advantageSelectedUnitName='';
+let advantageDraft=Object.create(null),legacyAdvantageDraft=Object.create(null),advantageSelectedUnitName='';
 
 function totalElectorate(){return config.units.reduce((s,u)=>s+u.electorate,0)}
 function isSenateElection(){return config.geo?.scope==='state'&&config.geo?.office==='senator'}
@@ -1756,6 +1773,18 @@ function captureVisibleAdvantageDraft(){
   advantageDraft[key][candidateId]=select.value||'none';
  }
 }
+function captureVisibleLegacyAdvantageDraft(){
+ const candidate=$('legacyUnitCandidate');
+ const strength=$('legacyUnitStrength');
+ if(!candidate||!strength)return;
+ const context=candidate.dataset.advantageContext||currentAdvantageContextKey();
+ const unitName=candidate.dataset.advantageUnit||'';
+ if(!unitName)return;
+ legacyAdvantageDraft[advantageDraftKey(context,unitName)]={
+  advantage:Number(candidate.value??-1),
+  strength:strength.value||'medium'
+ };
+}
 function savedAdvantageContextMatches(scope,uf,city,office){
  const saved=config.geo||{scope:'custom',uf:'',city:'',office:''};
  const savedScope=saved.scope||'custom';
@@ -1774,23 +1803,33 @@ function savedAdvantageLevel(unit,candidateId){
  return 'none';
 }
 function renderAdvantageEditor(skipCapture=false){
- if(!skipCapture)captureVisibleAdvantageDraft();
+ if(!skipCapture){captureVisibleAdvantageDraft();captureVisibleLegacyAdvantageDraft();}
  const scope=$('geoScope')?.value||'custom';
  const uf=scope==='custom'?'':($('geoState')?.value||'');
  const city=scope==='city'?($('geoCity')?.value||''):'';
  const office=scope==='state'?($('stateOffice')?.value||'governor'):'';
  const context=advantageContextKey(scope,uf,city,office);
+ const activeModel=$('advantageModelSelect')?.value||config.advantageMode||'new';
+ $('collectiveAdvantageNewPanel')?.classList.toggle('hidden',activeModel!=='new');
+ $('collectiveAdvantageLegacyPanel')?.classList.toggle('hidden',activeModel!=='legacy');
  const fields=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')];
  const names=fields.map((input,i)=>{
   const typed=input.value.trim(),saved=String(config.candidates[i]||'').trim();
   return typed||saved||('Candidato '+(i+1));
  });
+ const candidateOptions='<option value="-1">Escolha um candidato</option>'+names.map((candidate,k)=>'<option value="'+k+'">'+esc(candidate)+'</option>').join('');
  for(let slot=0;slot<5;slot++){
-  const collectiveSelect=$('collectiveAdvantageCandidate'+slot);
-  if(!collectiveSelect)continue;
-  const previousCollective=collectiveSelect.value;
-  collectiveSelect.innerHTML='<option value="-1">Escolha um candidato</option>'+names.map((candidate,k)=>'<option value="'+k+'">'+esc(candidate)+'</option>').join('');
-  if([...collectiveSelect.options].some(option=>option.value===previousCollective))collectiveSelect.value=previousCollective;
+  const select=$('collectiveAdvantageCandidate'+slot);
+  if(!select)continue;
+  const old=select.value;
+  select.innerHTML=candidateOptions;
+  if([...select.options].some(option=>option.value===old))select.value=old;
+ }
+ const legacyCollective=$('legacyCollectiveCandidate');
+ if(legacyCollective){
+  const old=legacyCollective.value;
+  legacyCollective.innerHTML=candidateOptions;
+  if([...legacyCollective.options].some(option=>option.value===old))legacyCollective.value=old;
  }
  const rows=getAdvantageUnitsForEditor();
  if(!rows.length){
@@ -1804,8 +1843,32 @@ function renderAdvantageEditor(skipCapture=false){
  const draft=advantageDraft[unitKey]||{};
  const savedMatches=savedAdvantageContextMatches(scope,uf,city,office);
  const savedUnit=savedMatches?(config.units||[]).find(unit=>unit.name===selected.name):null;
+ const legacySaved=legacyAdvantageDraft[unitKey]||{
+  advantage:Number(savedUnit?.advantage??-1),
+  strength:savedUnit?.strength||'medium'
+ };
  const label=scope==='presidential'?'ESTADO':scope==='state'?'MUNICÍPIO':scope==='city'?'ZONA ELEITORAL':'LOCAL';
  const detail=selected.electorate?'<span class="help">'+fmt(selected.electorate)+' eleitores de referência</span>':'';
+ const picker='<div class="field"><label for="advantageUnitPicker">'+label+'</label>'+
+  '<select id="advantageUnitPicker">'+rows.map(row=>'<option value="'+esc(row.name)+'" '+(row.name===selected.name?'selected':'')+'>'+esc(row.name)+'</option>').join('')+'</select></div>'+
+  '<div class="help" style="margin:8px 0 4px"><b>'+esc(selected.name)+'</b> · '+detail+'</div>';
+ if(activeModel==='legacy'){
+  $('advantageEditor').innerHTML=picker+
+   '<p class="help">Modelo antigo: escolha apenas um candidato com vantagem neste estado/local.</p>'+
+   '<div class="editor-card" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,190px);gap:10px;align-items:end;padding:10px;margin-top:8px">'+
+    '<div class="field" style="margin:0"><label for="legacyUnitCandidate">CANDIDATO COM VANTAGEM</label>'+
+    '<select id="legacyUnitCandidate" data-legacy-unit-candidate data-advantage-unit="'+esc(selected.name)+'" data-advantage-context="'+esc(context)+'">'+
+     '<option value="-1" '+(Number(legacySaved.advantage)<0?'selected':'')+'>Sem vantagem</option>'+
+     names.map((candidate,k)=>'<option value="'+k+'" '+(Number(legacySaved.advantage)===k?'selected':'')+'>'+esc(candidate)+'</option>').join('')+
+    '</select></div>'+
+    '<div class="field" style="margin:0"><label for="legacyUnitStrength">INTENSIDADE</label>'+
+    '<select id="legacyUnitStrength" data-legacy-unit-strength data-advantage-unit="'+esc(selected.name)+'" data-advantage-context="'+esc(context)+'">'+
+     '<option value="light" '+(legacySaved.strength==='light'?'selected':'')+'>Leve</option>'+
+     '<option value="medium" '+(legacySaved.strength==='medium'?'selected':'')+'>Moderada</option>'+
+     '<option value="strong" '+(legacySaved.strength==='strong'?'selected':'')+'>Forte</option>'+
+    '</select></div></div>';
+  return;
+ }
  const candidateRows=names.map((candidate,k)=>{
   const level=Object.prototype.hasOwnProperty.call(draft,String(k))?draft[String(k)]:savedAdvantageLevel(savedUnit,k);
   const party=String(config.candidateParties?.[k]||'').trim();
@@ -1819,11 +1882,8 @@ function renderAdvantageEditor(skipCapture=false){
     '<option value="strong" '+(level==='strong'?'selected':'')+'>Forte</option>'+
    '</select></div></div>';
  }).join('');
- $('advantageEditor').innerHTML=
-  '<div class="field"><label for="advantageUnitPicker">'+label+'</label>'+
-  '<select id="advantageUnitPicker">'+rows.map(row=>'<option value="'+esc(row.name)+'" '+(row.name===selected.name?'selected':'')+'>'+esc(row.name)+'</option>').join('')+'</select></div>'+
-  '<div class="help" style="margin:8px 0 4px"><b>'+esc(selected.name)+'</b> · '+detail+'</div>'+
-  '<p class="help">Escolha a vantagem de cada candidato separadamente. Você pode deixar vários candidatos com vantagem forte no mesmo estado. Isso influencia os votos, mas não fixa primeiro, segundo ou terceiro lugar.</p>'+
+ $('advantageEditor').innerHTML=picker+
+  '<p class="help">Modelo novo: configure cada candidato de forma independente. Vários podem ter vantagem forte ao mesmo tempo.</p>'+
   '<div>'+candidateRows+'</div>';
 }
 
@@ -2074,30 +2134,16 @@ function applyCollectiveAdvantage(){
   const strengthSelect=$('collectiveAdvantageStrength'+slot);
   const candidateId=Number(candidateSelect?.value??-1);
   if(!Number.isInteger(candidateId)||candidateId<0)continue;
-  if(candidateId>=names.length){
-   $('settingsMessage').textContent='Confira os candidatos escolhidos nas cinco posições.';
-   return;
-  }
+  if(candidateId>=names.length){$('settingsMessage').textContent='Confira os candidatos escolhidos nas cinco posições.';return;}
   selections.push({slot,candidateId,strength:strengthSelect?.value||'medium'});
  }
- if(!selections.length){
-  $('settingsMessage').textContent='Escolha pelo menos um candidato entre o 1º e o 5º lugar.';
-  return;
- }
- const distinct=new Set(selections.map(item=>item.candidateId));
- if(distinct.size!==selections.length){
-  $('settingsMessage').textContent='Escolha candidatos diferentes nas posições coletivas para evitar configurações duplicadas.';
-  return;
- }
+ if(!selections.length){$('settingsMessage').textContent='Escolha pelo menos um candidato entre o 1º e o 5º lugar.';return;}
+ if(new Set(selections.map(item=>item.candidateId)).size!==selections.length){$('settingsMessage').textContent='Escolha candidatos diferentes nas posições coletivas.';return;}
  const rows=getAdvantageUnitsForEditor();
- if(!rows.length){
-  $('settingsMessage').textContent='A lista de estados/locais ainda não está disponível. Selecione a abrangência da eleição primeiro.';
-  return;
- }
+ if(!rows.length){$('settingsMessage').textContent='A lista de estados/locais ainda não está disponível.';return;}
  const context=currentAdvantageContextKey();
  rows.forEach(row=>{
-  const key=advantageDraftKey(context,row.name);
-  const profile=Object.create(null);
+  const key=advantageDraftKey(context,row.name),profile=Object.create(null);
   for(let candidateId=0;candidateId<names.length;candidateId++)profile[String(candidateId)]='none';
   selections.forEach(item=>{profile[String(item.candidateId)]=item.strength;});
   advantageDraft[key]=profile;
@@ -2105,37 +2151,63 @@ function applyCollectiveAdvantage(){
  advantageSelectedUnitName=$('advantageUnitPicker')?.value||advantageSelectedUnitName;
  renderAdvantageEditor(true);
  const summary=selections.map(item=>(item.slot+1)+'º '+names[item.candidateId]+' ('+({light:'leve',medium:'moderada',strong:'forte'}[item.strength]||'moderada')+')').join('; ');
- $('settingsMessage').textContent='Vantagem coletiva aplicada a '+rows.length+' estado(s)/local(is): '+summary+'. Você ainda pode personalizar cada estado individualmente.';
+ $('settingsMessage').textContent='Modelo novo aplicado a '+rows.length+' estado(s)/local(is): '+summary+'.';
+}
+function applyLegacyCollectiveAdvantage(){
+ captureVisibleLegacyAdvantageDraft();
+ const candidateId=Number($('legacyCollectiveCandidate')?.value??-1);
+ const strength=$('legacyCollectiveStrength')?.value||'medium';
+ const names=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')].map((input,i)=>input.value.trim()||config.candidates[i]||('Candidato '+(i+1)));
+ if(!Number.isInteger(candidateId)||candidateId<0||candidateId>=names.length){
+  $('settingsMessage').textContent='Escolha um candidato para a vantagem coletiva antiga.';
+  return;
+ }
+ const rows=getAdvantageUnitsForEditor();
+ if(!rows.length){$('settingsMessage').textContent='A lista de estados/locais ainda não está disponível.';return;}
+ const context=currentAdvantageContextKey();
+ rows.forEach(row=>{legacyAdvantageDraft[advantageDraftKey(context,row.name)]={advantage:candidateId,strength};});
+ advantageSelectedUnitName=$('advantageUnitPicker')?.value||advantageSelectedUnitName;
+ renderAdvantageEditor(true);
+ $('settingsMessage').textContent='Modelo antigo aplicado: '+names[candidateId]+' com vantagem '+({light:'leve',medium:'moderada',strong:'forte'}[strength]||'moderada')+' em '+rows.length+' estado(s)/local(is).';
 }
 
 function applyLiveAdvantages(){
- captureVisibleAdvantageDraft();
+ captureVisibleAdvantageDraft();captureVisibleLegacyAdvantageDraft();
  const context=currentAdvantageContextKey();
  const scope=$('geoScope')?.value||'custom',uf=scope==='custom'?'':($('geoState')?.value||''),city=scope==='city'?($('geoCity')?.value||''):'',office=scope==='state'?($('stateOffice')?.value||'governor'):'';
  if(!savedAdvantageContextMatches(scope,uf,city,office)){
   $('settingsMessage').textContent='A abrangência selecionada não corresponde à eleição aplicada. Para trocar de estado/abrangência, aplique as configurações da eleição primeiro.';
   return;
  }
+ const activeModel=$('advantageModelSelect')?.value||'new';
  let applied=0;
  (config.units||[]).forEach(unit=>{
-  const draft=advantageDraft[advantageDraftKey(context,unit.name)];
-  if(!draft)return;
-  const profile={...(unit.advantages&&typeof unit.advantages==='object'?unit.advantages:{})};
-  if(Number.isInteger(Number(unit.advantage))&&Number(unit.advantage)>=0&&['light','medium','strong'].includes(unit.strength)&&profile[String(unit.advantage)]===undefined){
-   profile[String(unit.advantage)]=unit.strength;
+  const key=advantageDraftKey(context,unit.name);
+  if(activeModel==='legacy'){
+   const draft=legacyAdvantageDraft[key];
+   if(!draft)return;
+   unit.advantage=Number(draft.advantage??-1);
+   unit.strength=draft.strength||'medium';
+   applied++;
+  }else{
+   const draft=advantageDraft[key];
+   if(!draft)return;
+   const profile={...(unit.advantages&&typeof unit.advantages==='object'?unit.advantages:{})};
+   if(Number.isInteger(Number(unit.advantage))&&Number(unit.advantage)>=0&&['light','medium','strong'].includes(unit.strength)&&profile[String(unit.advantage)]===undefined){
+    profile[String(unit.advantage)]=unit.strength;
+   }
+   Object.entries(draft).forEach(([candidateId,level])=>{
+    if(level==='none')delete profile[candidateId];
+    else if(['light','medium','strong'].includes(level))profile[candidateId]=level;
+   });
+   unit.advantages=profile;
+   applied++;
   }
-  Object.entries(draft).forEach(([candidateId,level])=>{
-   if(level==='none')delete profile[candidateId];
-   else if(['light','medium','strong'].includes(level))profile[candidateId]=level;
-  });
-  unit.advantages=profile;
-  unit.advantage=-1;
-  unit.strength='medium';
-  applied++;
  });
+ if(applied)config.advantageMode=activeModel;
  $('settingsMessage').textContent=applied
-  ?'Vantagens atualizadas em '+applied+' estado(s)/local(is), sem reiniciar. Os votos já apurados foram mantidos; as novas influências valem para os próximos votos.'
-  :'Nenhuma alteração desta eleição foi encontrada. Confira se selecionou o mesmo estado/abrangência da eleição aplicada.';
+  ?(activeModel==='legacy'?'Modelo antigo':'Modelo novo')+' aplicado em '+applied+' estado(s)/local(is), sem reiniciar. Os votos já apurados foram mantidos; a nova influência vale para os próximos votos.'
+  :'Nenhuma alteração deste modelo foi encontrada. Confira o estado/abrangência da eleição aplicada.';
  render();
 }
 
@@ -2172,6 +2244,7 @@ function openSettings(){
  $('geoState').value=config.geo?.uf||'CE';
  $('stateOffice').value=config.geo?.office||'governor';
  $('geoRegion').value='whole';
+ $('advantageModelSelect').value=config.advantageMode||'new';
  $('candidateCount').value=config.candidates.length;
  $('unitCount').value=config.units.length;
  $('candidateEditor').innerHTML='';
@@ -2232,7 +2305,8 @@ async function setSettings(){
  if(mode==='bulletins'&&(!Number.isInteger(bulletinCount)||bulletinCount<1||bulletinCount>500)){ $('settingsMessage').textContent='Escolha de 1 a 500 boletins.';return}
  if(!Number.isFinite(abstentionPercent)||abstentionPercent<0||abstentionPercent>99.9||!Number.isFinite(blankPercent)||blankPercent<0||blankPercent>100||!Number.isFinite(nullPercent)||nullPercent<0||nullPercent>100||blankPercent+nullPercent>100){$('settingsMessage').textContent='Confira as porcentagens: abstenção entre 0 e 99,9%, e brancos + nulos até 100% dos que compareceram.';return}
  if(Math.round(capacities.reduce((a,b)=>a+b,0)*(1-abstentionPercent/100))<1){$('settingsMessage').textContent='A abstenção está alta demais: pelo menos um eleitor precisa comparecer.';return}
- captureVisibleAdvantageDraft();
+ captureVisibleAdvantageDraft();captureVisibleLegacyAdvantageDraft();
+ const advantageMode=$('advantageModelSelect')?.value||'new';
  const advantageContext=advantageContextKey(geoScope,geoScope==='custom'?'':geoUF,geoScope==='city'?geoCity:'',geoScope==='state'?stateOffice:'');
  const savedAdvantageMatch=savedAdvantageContextMatches(geoScope,geoUF,geoCity,stateOffice);
  const advantageProfiles=unitNames.map(name=>{
@@ -2240,18 +2314,27 @@ async function setSettings(){
   const oldUnit=savedAdvantageMatch?(config.units||[]).find(unit=>unit.name===name):null;
   const draft=advantageDraft[advantageDraftKey(advantageContext,name)]||{};
   for(let candidateId=0;candidateId<candidateNames.length;candidateId++){
-   const level=Object.prototype.hasOwnProperty.call(draft,String(candidateId))
-    ?draft[String(candidateId)]
-    :savedAdvantageLevel(oldUnit,candidateId);
+   const level=Object.prototype.hasOwnProperty.call(draft,String(candidateId))?draft[String(candidateId)]:savedAdvantageLevel(oldUnit,candidateId);
    if(['light','medium','strong'].includes(level))profile[String(candidateId)]=level;
   }
   return profile;
  });
- const advantages=unitNames.map((name,i)=>({advantages:advantageProfiles[i],advantage:-1,strength:'medium'}));
+ const legacyProfiles=unitNames.map(name=>{
+  const oldUnit=savedAdvantageMatch?(config.units||[]).find(unit=>unit.name===name):null;
+  const draft=legacyAdvantageDraft[advantageDraftKey(advantageContext,name)];
+  return draft?{advantage:Number(draft.advantage??-1),strength:draft.strength||'medium'}:{
+   advantage:Number(oldUnit?.advantage??-1),strength:oldUnit?.strength||'medium'
+  };
+ });
+ const advantages=unitNames.map((name,i)=>({
+  advantages:advantageProfiles[i],
+  advantage:legacyProfiles[i].advantage,
+  strength:legacyProfiles[i].strength
+ }));
  if(geoScope!=='custom'&&geoUnits?.length)geoUnits=geoUnits.map((u,i)=>({...u,...advantages[i]}));
  unitsGeoUF=geoScope==='state'?geoUF:'';unitsGeoKind='CAPITAL';unitsGeoLetter='TODAS';
  config={
-  title,unitLabel,format,mode,
+  title,unitLabel,format,mode,advantageMode,
   durationMinutes:mode==='time'?hours*60+minutes:600,
   bulletinCount:mode==='bulletins'?bulletinCount:20,
   abstentionPercent,blankPercent,nullPercent,
@@ -2323,15 +2406,21 @@ function allocateCappedWeighted(total,caps,baseWeights){
 function candidateWeights(unitIndex,ids){
  return ids.map(id=>{
   let w=1;
-  const pref=config.units[unitIndex];
-  const levels=pref?.advantages&&typeof pref.advantages==='object'?pref.advantages:{};
-  const level=levels[String(id)]||levels[id]||(pref?.advantage===id?pref.strength:'none');
+  const pref=config.units[unitIndex],activeModel=config.advantageMode||'new';
+  let level='none';
+  if(activeModel==='legacy'){
+   level=Number(pref?.advantage)===Number(id)?(pref?.strength||'none'):'none';
+  }else{
+   const levels=pref?.advantages&&typeof pref.advantages==='object'?pref.advantages:{};
+   level=levels[String(id)]||levels[id]||(pref?.advantage===id?pref.strength:'none');
+  }
   if(level==='light')w*=1.35;
   else if(level==='medium')w*=1.75;
   else if(level==='strong')w*=2.25;
   return w*(.88+Math.random()*.24);
  });
 }
+
 function addBatch(amount){
  if(amount<=0)return;
  const quotas=electionQuotas(),slots=quotas.slots;
@@ -3096,9 +3185,12 @@ function bindEvents(){
  $('geoCity').addEventListener('change',async()=>{await updateGeoElectorate();renderAdvantageEditor();});
  $('applyAdvantagesLiveBtn').addEventListener('click',applyLiveAdvantages);
  $('applyCollectiveAdvantageBtn').addEventListener('click',applyCollectiveAdvantage);
+ $('applyLegacyCollectiveAdvantageBtn').addEventListener('click',applyLegacyCollectiveAdvantage);
+ $('advantageModelSelect').addEventListener('change',()=>renderAdvantageEditor());
  $('advantageEditor').addEventListener('change',e=>{
   if(e.target.matches('#advantageUnitPicker')){renderAdvantageEditor();return;}
   if(e.target.matches('[data-candidate-advantage]'))captureVisibleAdvantageDraft();
+  if(e.target.matches('[data-legacy-unit-candidate],[data-legacy-unit-strength]'))captureVisibleLegacyAdvantageDraft();
  });
  $('candidateCount').addEventListener('change',()=>{
   const n=Number($('candidateCount').value);
