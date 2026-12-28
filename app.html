@@ -1556,7 +1556,7 @@ function renderCandidateEditor(){
   const color=campaignColors[i]||colors[i%colors.length];
   const party=parties[i]||'',number=numbers[i]||'',photo=photos[i]||'';
   const photoLink=/^https:\/\//i.test(photo)?photo:'';
-  const photoPreview=photo?'<img class="candidate-photo-preview" src="'+esc(photo)+'" alt="Prévia da foto do candidato '+(i+1)+'" onerror="this.parentNode.innerHTML=\'<span class=\\\'candidate-photo-placeholder\\\'>FOTO NÃO CARREGADA</span>\'">':'<span class="candidate-photo-placeholder">FOTO</span>';
+  const photoPreview=photo?'<img class="candidate-photo-preview" src="'+esc(photo)+'" alt="Prévia da foto do candidato '+(i+1)+'" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML=\'<span class=\\\'candidate-photo-placeholder\\\'>FOTO NÃO CARREGADA</span>\'">':'<span class="candidate-photo-placeholder">FOTO</span>';
   return '<div class="editor-card candidate-editor-card" style="border-top:4px solid '+color+'">'+
    '<div class="candidate-editor-photo" data-candidate-photo-paste="'+i+'" tabindex="0" role="button" aria-label="Cole ou arraste a foto do candidato '+(i+1)+' aqui">'+photoPreview+'</div>'+
    '<div class="candidate-photo-paste-help">CLIQUE AQUI E PRESSIONE CTRL + V · OU ARRASTE A FOTO</div>'+
