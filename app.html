@@ -532,7 +532,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
           <label for="geoScope">TIPO DE ELEIÇÃO</label>
           <select id="geoScope">
             <option value="presidential">Presidência da República</option>
-            <option value="state">Governo estadual</option>
+            <option value="state">Disputa estadual</option>
             <option value="custom">Simulação personalizada</option>
             <option value="city">Prefeitura municipal</option>
           </select>
@@ -1349,22 +1349,18 @@ function allocateLargest(total,weights){
  return res;
 }
 function allocateCapped(total,caps){
- const result=caps.map(()=>0);let left=total;
+ const result=caps.map(()=>0);let left=Math.min(total,caps.reduce((a,b)=>a+b,0));
  while(left>0){
   const active=caps.map((cap,i)=>({i,remaining:cap-result[i]})).filter(x=>x.remaining>0);
   if(!active.length)break;
   const weights=active.map(x=>x.remaining*(.82+Math.random()*.36));
   const weightTotal=weights.reduce((a,b)=>a+b,0);
-  let saturated=false;
-  active.forEach((x,j)=>{
-   const share=left*weights[j]/weightTotal;
-   if(share>=x.remaining){result[x.i]+=x.remaining;left-=x.remaining;saturated=true}
-  });
-  if(!saturated){
-   const portions=allocateLargest(left,weights);
-   active.forEach((x,j)=>result[x.i]+=portions[j]);
-   left=0;
-  }
+  const shares=weights.map(w=>left*w/weightTotal);
+  const saturated=active.filter((x,j)=>shares[j]>=x.remaining);
+  if(saturated.length){saturated.forEach(x=>{result[x.i]+=x.remaining;left-=x.remaining});continue;}
+  const portions=allocateLargest(left,weights);
+  active.forEach((x,j)=>result[x.i]+=portions[j]);
+  left=0;
  }
  return result;
 }
@@ -1375,16 +1371,12 @@ function allocateCappedWeighted(total,caps,baseWeights){
   if(!active.length)break;
   const weights=active.map(x=>Math.max(.0001,Number(baseWeights[x.i])||1)*(.88+Math.random()*.24));
   const weightTotal=weights.reduce((a,b)=>a+b,0);
-  let saturated=false;
-  active.forEach((x,j)=>{
-   const share=left*weights[j]/weightTotal;
-   if(share>=x.remaining){result[x.i]+=x.remaining;left-=x.remaining;saturated=true}
-  });
-  if(!saturated){
-   const portions=allocateLargest(left,weights);
-   active.forEach((x,j)=>result[x.i]+=portions[j]);
-   left=0;
-  }
+  const shares=weights.map(w=>left*w/weightTotal);
+  const saturated=active.filter((x,j)=>shares[j]>=x.remaining);
+  if(saturated.length){saturated.forEach(x=>{result[x.i]+=x.remaining;left-=x.remaining});continue;}
+  const portions=allocateLargest(left,weights);
+  active.forEach((x,j)=>result[x.i]+=portions[j]);
+  left=0;
  }
  return result;
 }
@@ -1846,8 +1838,9 @@ function renderUnits(){
   const vals=unitTotals(i),processed=state.processedByUnit?.[i]||0;
   const blank=state.blankByUnit?.[i]||0,nul=state.nullByUnit?.[i]||0;
   const geoMeta=[u.locationsCount?fmt(u.locationsCount)+' locais de votação':'',u.sectionsCount?fmt(u.sectionsCount)+' seções':'',u.zonesCount&&config.unitLabel==='Municípios'?fmt(u.zonesCount)+' zonas':''].filter(Boolean).join(' · ');
+  const senateNote=isSenateElection()?' · dois votos por eleitor, para candidatos diferentes':'';
   return `<div class="unit-card" id="map-unit-${i}"><div class="between"><b>${esc(u.name)}</b><b>${fmt(processed)} / ${fmt(electionQuotas().present[i])}</b></div>
-   <div class="muted" style="margin:3px 0 7px">${geoMeta?esc(geoMeta)+' · ':''}${percentage(processed,electionQuotas().present[i])} do comparecimento previsto apurado · Brancos: ${fmt(blank)} · Nulos: ${fmt(nul)}</div>
+   <div class="muted" style="margin:3px 0 7px">${geoMeta?esc(geoMeta)+' · ':''}${percentage(processed,electionQuotas().present[i])} do comparecimento previsto apurado${senateNote} · Brancos: ${fmt(blank)} · Nulos: ${fmt(nul)}</div>
    ${rankingHtml(vals,ids)}
   </div>`;
  }).join('');
