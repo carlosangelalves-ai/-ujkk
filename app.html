@@ -1731,8 +1731,8 @@ function advantageDraftKey(context,unitName){
  return String(context)+'::'+String(unitName||'');
 }
 function captureVisibleAdvantageDraft(){
- const context=currentAdvantageContextKey();
  for(const select of [...$('advantageEditor').querySelectorAll('[data-candidate-advantage]')]){
+  const context=select.dataset.advantageContext||currentAdvantageContextKey();
   const unitName=select.dataset.advantageUnit||'';
   const candidateId=String(select.dataset.candidateAdvantage??'');
   if(!unitName||!(/^\d+$/.test(candidateId)))continue;
@@ -1758,8 +1758,8 @@ function savedAdvantageLevel(unit,candidateId){
  if(Number(unit.advantage)===Number(candidateId)&&['light','medium','strong'].includes(unit.strength))return unit.strength;
  return 'none';
 }
-function renderAdvantageEditor(){
- captureVisibleAdvantageDraft();
+function renderAdvantageEditor(skipCapture=false){
+ if(!skipCapture)captureVisibleAdvantageDraft();
  const scope=$('geoScope')?.value||'custom';
  const uf=scope==='custom'?'':($('geoState')?.value||'');
  const city=scope==='city'?($('geoCity')?.value||''):'';
@@ -1796,7 +1796,7 @@ function renderAdvantageEditor(){
   return '<div class="editor-card" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(145px,190px);gap:10px;align-items:center;padding:10px;margin-top:8px">'+
    '<div style="min-width:0"><b>'+esc(candidate)+'</b>'+(party?'<div class="help">'+esc(party)+'</div>':'')+'</div>'+
    '<div class="field" style="margin:0"><label for="candidateAdvantageLevel'+k+'">VANTAGEM</label>'+
-   '<select id="candidateAdvantageLevel'+k+'" data-candidate-advantage="'+k+'" data-advantage-unit="'+esc(selected.name)+'">'+
+   '<select id="candidateAdvantageLevel'+k+'" data-candidate-advantage="'+k+'" data-advantage-unit="'+esc(selected.name)+'" data-advantage-context="'+esc(context)+'">'+
     '<option value="none" '+(level==='none'?'selected':'')+'>Sem vantagem</option>'+
     '<option value="light" '+(level==='light'?'selected':'')+'>Leve</option>'+
     '<option value="medium" '+(level==='medium'?'selected':'')+'>Moderada</option>'+
@@ -2071,12 +2071,17 @@ function applyCollectiveAdvantage(){
   advantageDraft[key][String(candidateId)]=strength;
  });
  advantageSelectedUnitName=$('advantageUnitPicker')?.value||advantageSelectedUnitName;
- renderAdvantageEditor();
+ renderAdvantageEditor(true);
  $('settingsMessage').textContent='Vantagem '+({light:'leve',medium:'moderada',strong:'forte'}[strength]||'moderada')+' aplicada para '+names[candidateId]+' em '+rows.length+' estado(s)/local(is). As vantagens dos outros candidatos foram mantidas.';
 }
 function applyLiveAdvantages(){
  captureVisibleAdvantageDraft();
  const context=currentAdvantageContextKey();
+ const scope=$('geoScope')?.value||'custom',uf=scope==='custom'?'':($('geoState')?.value||''),city=scope==='city'?($('geoCity')?.value||''):'',office=scope==='state'?($('stateOffice')?.value||'governor'):'';
+ if(!savedAdvantageContextMatches(scope,uf,city,office)){
+  $('settingsMessage').textContent='A abrangência selecionada não corresponde à eleição aplicada. Para trocar de estado/abrangência, aplique as configurações da eleição primeiro.';
+  return;
+ }
  let applied=0;
  (config.units||[]).forEach(unit=>{
   const draft=advantageDraft[advantageDraftKey(context,unit.name)];
