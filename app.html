@@ -1795,12 +1795,10 @@ function savedAdvantageContextMatches(scope,uf,city,office){
  return true;
 }
 function savedAdvantageLevel(unit,candidateId){
- if(!unit)return 'none';
- const saved=unit.advantages&&typeof unit.advantages==='object'?unit.advantages:{};
+ if(!unit||!unit.advantages||typeof unit.advantages!=='object')return 'none';
+ const saved=unit.advantages;
  const value=saved[String(candidateId)]??saved[candidateId];
- if(['light','medium','strong'].includes(value))return value;
- if(Number(unit.advantage)===Number(candidateId)&&['light','medium','strong'].includes(unit.strength))return unit.strength;
- return 'none';
+ return ['light','medium','strong'].includes(value)?value:'none';
 }
 function renderAdvantageEditor(skipCapture=false){
  if(!skipCapture){captureVisibleAdvantageDraft();captureVisibleLegacyAdvantageDraft();}
@@ -2193,9 +2191,6 @@ function applyLiveAdvantages(){
    const draft=advantageDraft[key];
    if(!draft)return;
    const profile={...(unit.advantages&&typeof unit.advantages==='object'?unit.advantages:{})};
-   if(Number.isInteger(Number(unit.advantage))&&Number(unit.advantage)>=0&&['light','medium','strong'].includes(unit.strength)&&profile[String(unit.advantage)]===undefined){
-    profile[String(unit.advantage)]=unit.strength;
-   }
    Object.entries(draft).forEach(([candidateId,level])=>{
     if(level==='none')delete profile[candidateId];
     else if(['light','medium','strong'].includes(level))profile[candidateId]=level;
@@ -2412,7 +2407,7 @@ function candidateWeights(unitIndex,ids){
    level=Number(pref?.advantage)===Number(id)?(pref?.strength||'none'):'none';
   }else{
    const levels=pref?.advantages&&typeof pref.advantages==='object'?pref.advantages:{};
-   level=levels[String(id)]||levels[id]||(pref?.advantage===id?pref.strength:'none');
+   level=levels[String(id)]||levels[id]||'none';
   }
   if(level==='light')w*=1.35;
   else if(level==='medium')w*=1.75;
