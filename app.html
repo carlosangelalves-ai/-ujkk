@@ -1515,7 +1515,7 @@ function beginRunoff(){
  $('runoffPrompt').classList.add('hidden');render();
 }
 function declineRunoff(){state.runoffDecision='no';state.status='finished';$('runoffPrompt').classList.add('hidden');render()}
-function rankingHtml(vals,ids){
+function rankingHtml(vals,ids,markElected=true){
  const total=ids.reduce((sum,id)=>sum+(vals[id]||0),0);
  const sorted=sortedCandidates(vals,ids);
  return sorted.map((item,index)=>{
@@ -1523,11 +1523,11 @@ function rankingHtml(vals,ids){
   const previous=index>0?sorted[index-1].v-item.v:0;
   const next=index<sorted.length-1?item.v-sorted[index+1].v:0;
   let elected=false;
-  if(isSenateElection()&&state.status==='finished')elected=index<2;
-  else if(state.stage==='first'&&state.status==='finished'&&config.format==='two'&&state.firstResult&&state.firstResult.some(value=>value>electionQuotas().valid/2)){
+  if(markElected&&isSenateElection()&&state.status==='finished')elected=index<2;
+  else if(markElected&&state.stage==='first'&&state.status==='finished'&&config.format==='two'&&state.firstResult&&state.firstResult.some(value=>value>electionQuotas().valid/2)){
    elected=item.v>electionQuotas().valid/2;
   }
-  if(!isSenateElection()&&state.stage==='second'&&state.status==='finished'){
+  if(markElected&&!isSenateElection()&&state.stage==='second'&&state.status==='finished'){
    elected=index===0&&item.v>electionQuotas().valid/2;
   }
   const label=isSenateElection()&&elected?'ELEITO · '+(index+1)+'ª VAGA':elected?'ELEITO':index===0?'LÍDER':index===1?'VICE-LÍDER':(index+1)+'º COLOCADO';
@@ -1612,7 +1612,7 @@ function renderWinnerMap(){
  const title=isPresidential?'MAPA NACIONAL — PRESIDÊNCIA DA REPÚBLICA':isState?'MAPA DOS MUNICÍPIOS — '+(stateNames[config.geo.uf]||config.geo.uf):isCity?'MAPA DAS ZONAS ELEITORAIS — '+(config.geo.city||'Município'):'MAPA GEOGRÁFICO DOS RESULTADOS';
  const winners={};rows.forEach(r=>{if(r.leader&&r.valid>0)winners[r.leader.id]=(winners[r.leader.id]||0)+1});
  const legend=ids.map(id=>'<span class="winner-map-legend-item"><i class="winner-map-swatch" style="background:'+candidateColor(id)+'"></i>'+esc(config.candidates[id])+' · '+(winners[id]||0)+' áreas</span>').join('');
- return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">'+(isPresidential?'Cada estado recebe a cor do candidato que está liderando nele.':isState?'Zoom automático no estado selecionado: cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.')+'</div></div><b>'+rows.length+(isPresidential?' estados':isState?' municípios':' áreas')+'</b></div><div class="winner-map-legend">'+legend+'</div><div class="winner-map-sub" style="margin:0 0 8px">Use o botão +/− ou a rodinha do mouse para dar zoom. Clique e arraste o mapa para navegar; ↺ restaura a visão inicial.</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
+ return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">'+(isSenateElection()?'A cor mostra o candidato mais votado em cada município; as duas vagas são definidas pelo total de votos no estado.':isPresidential?'Cada estado recebe a cor do candidato que está liderando nele.':isState?'Zoom automático no estado selecionado: cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.')+'</div></div><b>'+rows.length+(isPresidential?' estados':isState?' municípios':' áreas')+'</b></div><div class="winner-map-legend">'+legend+'</div><div class="winner-map-sub" style="margin:0 0 8px">Use o botão +/− ou a rodinha do mouse para dar zoom. Clique e arraste o mapa para navegar; ↺ restaura a visão inicial.</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
 }
 let winnerMapTopoPromise=null,winnerMapZonesPromise=null,winnerMapRenderToken=0;
 const WINNER_MAP_TOPO_URL='https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/brasil.topo.json';
@@ -1841,7 +1841,7 @@ function renderUnits(){
   const senateNote=isSenateElection()?' · dois votos por eleitor, para candidatos diferentes':'';
   return `<div class="unit-card" id="map-unit-${i}"><div class="between"><b>${esc(u.name)}</b><b>${fmt(processed)} / ${fmt(electionQuotas().present[i])}</b></div>
    <div class="muted" style="margin:3px 0 7px">${geoMeta?esc(geoMeta)+' · ':''}${percentage(processed,electionQuotas().present[i])} do comparecimento previsto apurado${senateNote} · Brancos: ${fmt(blank)} · Nulos: ${fmt(nul)}</div>
-   ${rankingHtml(vals,ids)}
+   ${rankingHtml(vals,ids,false)}
   </div>`;
  }).join('');
  $('unitResults').innerHTML=filters+renderWinnerMap()+cards;
@@ -1856,8 +1856,8 @@ function renderUnits(){
  $('electorateDisplay').textContent=fmt(totalElectorate())+' ELEITORES';
  $('progressText').textContent=p.pct.toFixed(2).replace('.',',')+'%';
  $('progressBar').style.width=p.pct+'%';
- $('countText').textContent=fmt(p.n)+' de '+fmt(p.total)+' votos de comparecimento apurados';
- $('remainingText').textContent=fmt(p.remaining)+' votos a apurar';
+ $('countText').textContent=fmt(p.n)+' de '+fmt(p.total)+(isSenateElection()?' eleitores participantes apurados':' votos de comparecimento apurados');
+ $('remainingText').textContent=fmt(p.remaining)+(isSenateElection()?' eleitores a apurar':' votos a apurar');
  $('clockCaption').textContent=config.mode==='time'?'TEMPO RESTANTE':'BOLETINS APURADOS';
  if(config.mode==='time')$('clock').textContent=formatClock(roundDuration()-state.elapsedMs);
  else $('clock').textContent=state.bulletinsDone+' / '+config.bulletinCount;
