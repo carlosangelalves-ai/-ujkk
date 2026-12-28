@@ -1395,9 +1395,9 @@ function candidateIdentityHtml(id,pct=0){
  const logo=candidatePartyLogo(id),party=candidateParty(id),number=config.candidateNumbers?.[id]||'';
  const name=String(config.candidates[id]||'Candidato');
  const initials=name.trim().split(/\s+/).filter(Boolean).slice(0,2).map(part=>part.charAt(0)).join('').toUpperCase()||'C';
- const rawPhoto=String(config.candidatePhotos?.[id]||'');
- const safePhoto=/^data:image\/(png|jpeg|webp);base64,/i.test(rawPhoto)?rawPhoto:'';
- const photo=safePhoto?'<img src="'+safePhoto+'" alt="Foto de '+esc(name)+'">':'<span>'+esc(initials)+'</span>';
+ const rawPhoto=String(config.candidatePhotos?.[id]||'').trim();
+ const safePhoto=/^data:image\/(png|jpeg|webp);base64,/i.test(rawPhoto)||/^https:\/\/[^\s"'<>]+$/i.test(rawPhoto)?rawPhoto:'';
+ const photo=safePhoto?'<img src="'+esc(safePhoto)+'" alt="Foto de '+esc(name)+'">':'<span>'+esc(initials)+'</span>';
  const logoHtml=logo?'<img class="party-logo" src="'+esc(logo)+'" alt="Logo '+esc(party||'do partido')+'" onerror="this.style.display=\'none\'">':'';
  const partyLine=[party,number].filter(Boolean).join(' – ')||'PARTIDO NÃO INFORMADO';
  return '<div class="candidate-identity"><div class="candidate-avatar" style="--candidate-share:'+Math.max(0,Math.min(100,Number(pct)||0)).toFixed(2)+'%;--candidate-color:'+candidateColor(id)+'">'+photo+'</div><div class="candidate-identity-main">'+logoHtml+'<div><div class="candidate-party-label">'+esc(partyLine)+'</div><b>'+esc(name)+'</b></div></div></div>';
@@ -1430,13 +1430,15 @@ function renderCandidateEditor(){
  $('candidateEditor').innerHTML=Array.from({length:count},(_,i)=>{
   const color=campaignColors[i]||colors[i%colors.length];
   const party=parties[i]||'',number=numbers[i]||'',photo=photos[i]||'';
-  const photoPreview=photo?'<img class="candidate-photo-preview" src="'+esc(photo)+'" alt="Prévia da foto do candidato '+(i+1)+'">':'<span class="candidate-photo-placeholder">FOTO</span>';
+  const photoLink=/^https:\/\//i.test(photo)?photo:'';
+  const photoPreview=photo?'<img class="candidate-photo-preview" src="'+esc(photo)+'" alt="Prévia da foto do candidato '+(i+1)+'" onerror="this.parentNode.innerHTML=\'<span class=\\\'candidate-photo-placeholder\\\'>FOTO NÃO CARREGADA</span>\'">':'<span class="candidate-photo-placeholder">FOTO</span>';
   return '<div class="editor-card candidate-editor-card" style="border-top:4px solid '+color+'">'+
    '<div class="candidate-editor-photo">'+photoPreview+'</div>'+
    '<div class="field"><label for="candidateName'+i+'">NOME DO CANDIDATO '+(i+1)+'</label><input id="candidateName'+i+'" data-candidate-name="'+i+'" maxlength="45" value="'+esc(names[i]??('Candidato '+(i+1)))+'"></div>'+
    '<div class="grid2"><div class="field"><label for="candidateParty'+i+'">PARTIDO / SIGLA</label><input id="candidateParty'+i+'" data-candidate-party="'+i+'" list="popularParties" maxlength="35" value="'+esc(party)+'" placeholder="Ex.: PL, PT, PSD"></div>'+
    '<div class="field"><label for="candidateNumber'+i+'">NÚMERO</label><input id="candidateNumber'+i+'" data-candidate-number="'+i+'" inputmode="numeric" maxlength="8" value="'+esc(number)+'" placeholder="Ex.: 13"></div></div>'+
-   '<div class="field"><label for="candidatePhoto'+i+'">FOTO DO CANDIDATO</label><input id="candidatePhoto'+i+'" data-candidate-photo-file="'+i+'" type="file" accept="image/png,image/jpeg,image/webp"></div>'+
+   '<div class="field"><label for="candidatePhoto'+i+'">ENVIAR FOTO DO ARQUIVO</label><input id="candidatePhoto'+i+'" data-candidate-photo-file="'+i+'" type="file" accept="image/png,image/jpeg,image/webp"></div>'+
+   '<div class="field"><label for="candidatePhotoLink'+i+'">LINK DIRETO DA FOTO</label><input id="candidatePhotoLink'+i+'" data-candidate-photo-link="'+i+'" type="url" inputmode="url" autocomplete="url" value="'+esc(photoLink)+'" placeholder="Cole aqui o endereço da imagem (https://...)"><small class="help">No Google Imagens, abra a foto e copie o endereço da própria imagem.</small></div>'+
    '<input type="hidden" data-candidate-photo-url="'+i+'" value="'+esc(photo)+'">'+
    '<div class="field"><label for="candidateColor'+i+'">COR DE REFERÊNCIA</label><input id="candidateColor'+i+'" data-candidate-color="'+i+'" type="color" value="'+color+'" aria-label="Escolher cor de referência do candidato '+(i+1)+'" style="height:36px;padding:3px;cursor:pointer"></div>'+
   '</div>';
@@ -2672,8 +2674,39 @@ function bindEvents(){
   const n=Number($('unitCount').value);
   if(Number.isInteger(n)&&n>=1&&n<=50)renderUnitEditor();
  });
- $('candidateEditor').addEventListener('input',renderAdvantageEditor);
+ $('candidateEditor').addEventListener('input',e=>{
+  renderAdvantageEditor();
+  const linkInput=e.target.closest('[data-candidate-photo-link]');
+  if(!linkInput)return;
+  const index=Number(linkInput.dataset.candidatePhotoLink);
+  const hidden=$('candidateEditor').querySelector('[data-candidate-photo-url="'+index+'"]');
+  const preview=linkInput.closest('.candidate-editor-card')?.querySelector('.candidate-editor-photo');
+  if(!hidden||!preview)return;
+  const value=linkInput.value.trim();
+  if(!value){
+   hidden.value='';
+   preview.innerHTML='<span class="candidate-photo-placeholder">FOTO</span>';
+   return;
+  }
+  if(/^https:\/\/[^\s"'<>]+$/i.test(value)){
+   hidden.value=value;
+   preview.innerHTML='<img class="candidate-photo-preview" src="'+esc(value)+'" alt="Prévia da foto do candidato" onerror="this.parentNode.innerHTML=\'<span class=\\\'candidate-photo-placeholder\\\'>FOTO NÃO CARREGADA</span>\'">';
+  }else{
+   hidden.value='';
+   preview.innerHTML='<span class="candidate-photo-placeholder">COLE UM LINK HTTPS</span>';
+  }
+ });
  $('candidateEditor').addEventListener('change',e=>{
+  const linkInput=e.target.closest('[data-candidate-photo-link]');
+  if(linkInput){
+   const value=linkInput.value.trim();
+   if(value&&!/^https:\/\/[^\s"'<>]+$/i.test(value)){
+    $('settingsMessage').textContent='Use o link HTTPS direto da imagem, não o endereço da página de pesquisa.';
+   }else if(value){
+    $('settingsMessage').textContent='Link da foto adicionado. Aplique as configurações para guardar a alteração.';
+   }
+   return;
+  }
   const fileInput=e.target.closest('[data-candidate-photo-file]');if(!fileInput)return;
   const file=fileInput.files?.[0];if(!file)return;
   const index=Number(fileInput.dataset.candidatePhotoFile);
