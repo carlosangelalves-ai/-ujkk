@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Democracia Brasileira — Simulador Eleitoral</title>
+<title>Simulador de Eleição</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1723;--card:rgba(17,32,47,.97);--panel:#20364a;--text:#f3f7fa;--muted:#b2c1cc;--line:rgba(190,211,224,.17);--green:#16804d;--gold:#d9b64f;--red:#963d42}
 *{box-sizing:border-box}
@@ -75,16 +75,6 @@ label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px;font-wei
 .candidate-identity-main{display:flex;align-items:center;gap:9px;min-width:0}
 .party-logo{width:38px;height:38px;object-fit:contain;border-radius:7px;background:#fff;padding:3px;flex:none}
 .candidate-party-label{font-size:12px;font-weight:800;opacity:.78;margin-top:2px}
-
-.candidate-photo{width:56px;height:56px;object-fit:cover;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 8px rgba(24,43,73,.18);background:#e8eef7;flex:none}
-.candidate-photo-settings{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:center;grid-column:1/-1}
-.candidate-photo-preview{width:84px;height:84px;border-radius:13px;overflow:hidden;background:#edf3fb;border:1px dashed #a9bad1;display:flex;align-items:center;justify-content:center}
-.candidate-photo-preview img{width:100%;height:100%;object-fit:cover}
-.candidate-photo-placeholder{font-size:10px;font-weight:900;color:#71839e;text-align:center;padding:6px}
-.candidate-photo-fields{display:grid;gap:7px;min-width:0}
-.candidate-photo-fields input[type=file]{font-size:12px;max-width:100%}
-.candidate-photo-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.candidate-photo-remove{border:1px solid #d6dfeb;background:#fff;color:#52657f;border-radius:8px;padding:6px 9px;font-size:11px;font-weight:800;cursor:pointer}
 @media(max-width:680px){.candidate-editor-card{grid-template-columns:1fr}}
 
 /* ===== NOVA IDENTIDADE VISUAL: JOGO ELEITORAL ===== */
@@ -464,7 +454,6 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 <style>
 #winnerGeoMap{height:520px;width:100%;position:relative;overflow:hidden;border-radius:14px;background:#e8eef4;border:1px solid #d5e0eb;z-index:1}
 #winnerGeoMap .winner-map-svg{display:block;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none}
-#winnerGeoMap .winner-map-state-svg text.uf{font-size:22px!important;font-weight:900;paint-order:stroke;stroke:#ffffff;stroke-width:2.2px;stroke-linejoin:round}
 #winnerGeoMap .winner-map-svg.is-dragging{cursor:grabbing}
 #winnerGeoMap .winner-map-tools button{touch-action:manipulation}
 #winnerGeoMap .winner-map-shape{stroke:#fff;stroke-width:.65;vector-effect:non-scaling-stroke;stroke-linejoin:round;cursor:pointer;transition:filter .12s}
@@ -475,74 +464,18 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 .winner-map-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;margin-bottom:10px}
 .winner-map-title{font-weight:900;font-size:16px}.winner-map-sub,.winner-map-note{font-size:11px;opacity:.78;margin-top:4px;line-height:1.5}
 .winner-map-legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.presidential-map-controls{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
-.presidential-map-controls .btn{background:#edf4fc;color:#31577f;border-color:#d4e2f2}
-.presidential-map-controls .btn.active{background:#2468b6;color:#fff;border-color:#2468b6;box-shadow:0 3px 10px #2468b633}
 .winner-map-legend-item{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:750}
 .winner-map-swatch{width:12px;height:12px;border-radius:3px;display:inline-block}
 @media(max-width:600px){#winnerGeoMap{height:390px}}
 </style>
-
-<style id="welcome-screen-styles">
-#welcomeScreen{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;padding:22px;background:radial-gradient(circle at 12% 12%,rgba(255,219,105,.24),transparent 30%),radial-gradient(circle at 88% 78%,rgba(73,194,145,.26),transparent 34%),linear-gradient(135deg,#0c3b2d 0%,#17664a 46%,#174b70 100%);font-family:ui-rounded,"Segoe UI",system-ui,sans-serif;isolation:isolate;pointer-events:auto;touch-action:manipulation}
-#welcomeScreen *{pointer-events:auto}
-#welcomeScreen button{position:relative;z-index:5;cursor:pointer;touch-action:manipulation}
-.welcome-card{overflow:hidden}
-.welcome-card:before{content:"";display:block;height:116px;margin:-48px -48px 24px;background:linear-gradient(155deg,transparent 0 39%,#f2cf54 39% 61%,transparent 61%),linear-gradient(0deg,#16804f 0 100%);clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%);opacity:.95}
-.welcome-emblem{margin-top:-83px;position:relative;z-index:2;border:4px solid white;background:linear-gradient(135deg,#fff4c8,#d8f0df);color:#176447}
-.welcome-title{color:#174d3b}
-.welcome-eyebrow{color:#9a7420}
-.welcome-actions .btn{pointer-events:auto;position:relative;z-index:10;cursor:pointer;touch-action:manipulation}
-.welcome-actions .btn:disabled{cursor:not-allowed;opacity:.55}
-#welcomeScreen[hidden]{display:none}
-#welcomeScreen:before{content:"";position:absolute;inset:0;opacity:.12;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:24px 24px;pointer-events:none}
-.welcome-card{position:relative;width:min(680px,100%);padding:clamp(25px,5vw,48px);border:1px solid rgba(255,255,255,.35);border-radius:30px;background:rgba(255,255,255,.96);box-shadow:0 28px 80px rgba(4,20,45,.34);text-align:center;color:#1c3558;animation:welcomeIn .5s cubic-bezier(.2,.8,.2,1) both}
-@keyframes welcomeIn{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-.welcome-emblem{width:76px;height:76px;margin:0 auto 18px;display:grid;place-items:center;border-radius:24px;background:linear-gradient(135deg,#e6f2ff,#dff8ef);font-size:38px;box-shadow:inset 0 0 0 1px #d5e7f5}
-.welcome-eyebrow{font-size:11px;font-weight:950;letter-spacing:.18em;color:#3283a5;text-transform:uppercase}
-.welcome-title{margin:8px 0 12px;font-size:clamp(29px,6vw,43px);line-height:1.08;font-weight:950;color:#1c3c67}
-.welcome-copy{max-width:490px;margin:0 auto;color:#647995;font-size:15px;line-height:1.65}
-.welcome-features{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:25px 0}
-.welcome-feature{padding:13px 9px;border:1px solid #e1ebf6;border-radius:15px;background:#f7faff;color:#426080;font-size:12px;font-weight:800}
-.welcome-feature b{display:block;font-size:22px;margin-bottom:4px}
-.welcome-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
-.welcome-actions .btn{min-width:190px;min-height:48px}
-.welcome-foot{margin-top:17px;color:#8a9bb0;font-size:11px}
-@media(max-width:520px){.welcome-features{grid-template-columns:1fr}.welcome-feature{display:flex;align-items:center;justify-content:center;gap:9px}.welcome-feature b{margin:0}}
-@media(prefers-reduced-motion:reduce){.welcome-card{animation:none}}
-</style>
 </head>
 <body>
-
-<section id="welcomeScreen" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle">
- <div class="welcome-card">
-  <div class="welcome-emblem" aria-hidden="true">🗳️</div>
-  <div class="welcome-eyebrow">CULTURA DEMOCRÁTICA BRASILEIRA</div>
-  <h1 class="welcome-title" id="welcomeTitle">A democracia<br>começa aqui</h1>
-  <p class="welcome-copy">Crie sua própria eleição, escolha os cargos e candidatos e entre em uma experiência inspirada na diversidade da democracia brasileira.</p>
-  <div class="welcome-features">
-   <div class="welcome-feature"><b>⚙️</b>Configure candidatos</div>
-   <div class="welcome-feature"><b>📊</b>Acompanhe resultados</div>
-   <div class="welcome-feature"><b>🗺️</b>Explore os mapas</div>
-  </div>
-  <div class="welcome-actions">
-   <button class="btn primary" id="welcomeStart" type="button">CONFIGURAR E ENTRAR</button>
-   <button class="btn" id="welcomeContinue" type="button">↻ Continuar jogo salvo</button>
-  </div>
-  <div class="welcome-foot">Seu jogo salvo permanece neste navegador.</div>
- </div>
-</section>
 <main>
-<div class="democracy-banner">
- <div class="democracy-seal" aria-hidden="true">✳</div>
- <div class="democracy-brand"><strong>DEMOCRACIA BRASILEIRA</strong><span>DO NORTE AO SUL · UM BRASIL DE MUITAS VOZES</span></div>
- <div class="democracy-edition">SIMULAÇÃO ABERTA</div>
-</div>
 <header class="panel">
   <div class="header-brand">
-    <div class="header-kicker">CULTURA DEMOCRÁTICA BRASILEIRA · SIMULAÇÃO</div>
+    <div class="header-kicker">CENTRAL DE APURAÇÃO · SIMULAÇÃO</div>
     <h1 id="mainTitle">SIMULADOR DE ELEIÇÃO</h1>
-    <p class="header-subtitle">Pluralidade, cidadania e participação em cada voto.</p>
+    <p class="header-subtitle">Acompanhe a disputa voto a voto.</p>
     <div id="roundBadge" class="round-label">1º TURNO</div>
   </div>
   <div class="header-metrics">
@@ -573,14 +506,11 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 
 <section class="panel save-panel">
   <div class="section-head"><div><div class="section-kicker">SEU JOGO</div><h2>Salvar e continuar</h2></div><span class="save-icon">💾</span></div>
-  <button id="saveBtn" class="btn gold" style="width:100%">↓ SALVAR JOGO</button>
-  <button id="continueSavedBtn" class="btn" style="width:100%;margin-top:8px">↻ CONTINUAR JOGO SALVO</button>
-  <details class="simple-more-options">
-    <summary>Mais opções</summary>
-    <button id="loadBtn" class="btn" style="width:100%;margin-top:8px">↑ CARREGAR ARQUIVO</button>
-  </details>
-  <button id="toggleUrnPanel" type="button" class="btn" style="width:100%;margin-top:9px">🗳 ABRIR URNA ELETRÔNICA</button>
-  <button id="newElectionBtn" class="btn" style="width:100%;margin-top:8px">＋ CONFIGURAR NOVA ELEIÇÃO</button>
+  <div class="grid2">
+    <button id="saveBtn" class="btn gold">↓ SALVAR JOGO</button>
+    <button id="loadBtn" class="btn">↑ CARREGAR ARQUIVO</button>
+  </div>
+  <button id="continueSavedBtn" class="btn" style="width:100%;margin-top:8px">↻ CONTINUAR ÚLTIMO JOGO SALVO</button>
   <input type="file" id="loadFile" accept=".json,application/json" class="hidden">
   <div id="saveMessage" class="help" aria-live="polite" style="margin-top:8px">Salvar jogo guarda as configurações e o andamento. Também baixa um arquivo de segurança.</div>
   <div class="save-tip">Dica: salve antes de fechar o navegador para guardar o andamento.</div>
@@ -589,34 +519,13 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
 
 <section class="panel settings-main-panel">
   <div class="section-head">
-    <h2>Prepare sua eleição</h2>
-    <div class="row">
-      <button id="toggleSettings" class="btn">⚙ CONFIGURAR</button>
-      <button id="closeSetupBtn" type="button" class="btn">← VOLTAR AO SIMULADOR</button>
-    </div>
+    <h2>Configurações da simulação</h2>
+    <button id="toggleSettings" class="btn">⚙ ABRIR CONFIGURAÇÕES</button>
   </div>
   <div id="settingsPanel" class="hidden">
-    <div class="setup-intro">
- <div class="setup-step-label">ETAPA 1 · PREPARAÇÃO</div>
- <h3>Monte o cenário da sua eleição</h3>
- <p>São só 3 etapas: escolha a eleição, confira a participação e a apuração e cadastre os candidatos. Preferências por local e cargos extras da urna são opcionais. Você pode voltar sem perder o que preencheu.</p>
- <div class="setup-flow"><span>01 · Eleição</span><i>→</i><span>02 · Participação</span><i>→</i><span>03 · Candidatos e urna</span></div>
- <div class="easy-setup-progress" role="group" aria-label="Etapas da configuração">
-  <button type="button" class="easy-step active" data-setup-go="1" aria-current="step"><span>1</span><b>Eleição</b><small>Tipo e local</small></button>
-  <button type="button" class="easy-step" data-setup-go="2"><span>2</span><b>Apuração</b><small>Locais e participação</small></button>
-  <button type="button" class="easy-step" data-setup-go="3"><span>3</span><b>Candidatos</b><small>Urna opcional</small></button>
- </div>
- <div class="easy-step-guidance">
-  <span id="easyStepHelp">Comece escolhendo o tipo da eleição e o território.</span>
-  <div class="easy-step-controls">
-   <button type="button" id="easyStepBack" class="btn" disabled>← Voltar</button>
-   <button type="button" id="easyStepNext" class="btn primary">Continuar: participação →</button>
-  </div>
- </div>
-</div>
-<p class="muted" style="margin-bottom:12px">Os ajustes ficam concentrados nesta etapa. Durante a partida, a tela principal fica livre para votação e resultados.</p>
-    <div class="setting-block" data-setup-step="1" style="margin-top:14px">
-      <h3>1. TIPO E LOCAL DA ELEIÇÃO</h3>
+    <p class="muted" style="margin-bottom:12px">Personalize candidatos e apuração. Escolha o estado ou município; a lista de cidades e as estimativas de eleitorado, zonas e locais são preenchidas automaticamente.</p>
+    <div class="setting-block" style="margin-top:14px">
+      <h3>TIPO E LOCAL DA ELEIÇÃO</h3>
       <p class="help" style="margin-bottom:9px">Na eleição para governador, aparecem todos os municípios do estado e o eleitorado de cada um. Na eleição para prefeito, aparecem as zonas eleitorais da cidade com seus eleitorados, locais e seções. Onde há base oficial disponível, os números vêm do TSE/TRE; os demais aparecem identificados como estimativas.</p>
       <div class="config-grid">
         <div class="field">
@@ -654,61 +563,53 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
         </div>
       </div>
       <p id="geoDataNote" class="help" aria-live="polite" style="margin-top:8px">Selecione o tipo de eleição para configurar o estado ou município.</p>
-      <details class="simple-optional-settings geo-method-details">
-       <summary>Como são calculados os locais?</summary>
-       <p class="help">A lista de municípios vem do IBGE. O eleitorado estadual usa referência do TSE e é distribuído entre municípios pela população do IBGE. Os dados estimados aparecem identificados.</p>
-      </details>
+      <div class="notice" style="margin-top:10px">
+        <b>Dados geográficos preenchidos automaticamente</b>
+        <p class="help" style="margin-top:5px">A lista completa de municípios vem do IBGE. O total estadual usa a referência de eleitorado do TSE 2026 e é distribuído entre municípios conforme a população do IBGE. No Ceará, a base oficial de 2026 informa 109 zonas, eleitorado, locais e seções por zona; Fortaleza usa a atualização do TRE-CE de 17/12/2026. Os dados estimados ficam identificados.</p>
+      </div>
       <div id="geoDataPreview" class="help" aria-live="polite" style="margin-top:10px"></div>
 
-    <div class="config-grid easy-custom-fields">
-      <div id="customElectionNameField" class="field">
+    <div class="config-grid">
+      <div class="field">
         <label for="electionName">NOME DA ELEIÇÃO / SIMULAÇÃO</label>
         <input id="electionName" maxlength="80" value="SIMULADOR DE ELEIÇÃO" placeholder="Ex.: Eleição municipal de Fortaleza">
       </div>
-      <div id="customUnitLabelField" class="field">
+      <div class="field">
         <label for="unitLabel">COMO CHAMAR OS LOCAIS?</label>
         <input id="unitLabel" maxlength="30" value="Locais" placeholder="Ex.: Bairros, turmas, zonas, seções">
       </div>
-    </div>
-    </div>
-
-    <div data-setup-step="2" class="setting-block easy-counting-options" style="margin-top:14px">
-      <h3>COMO SERÁ A ELEIÇÃO?</h3>
-      <div class="config-grid">
-        <div class="field">
-          <label for="electionFormat">FORMATO</label>
-          <select id="electionFormat">
-            <option value="two">1º turno + 2º turno se ninguém passar de 50%</option>
-            <option value="single">Turno único — vence quem tiver mais votos</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="countMode">MODO DE APURAÇÃO</label>
-          <select id="countMode">
-            <option value="time">Por tempo — automático</option>
-            <option value="bulletins">Por boletins — um de cada vez</option>
-          </select>
-        </div>
+      <div class="field">
+        <label for="electionFormat">FORMATO DA ELEIÇÃO</label>
+        <select id="electionFormat">
+          <option value="two">1º turno + 2º turno se ninguém passar de 50%</option>
+          <option value="single">Turno único — vence quem tiver mais votos</option>
+        </select>
       </div>
-      <p class="help">Você pode deixar o modo automático e apenas ajustar o tempo. O modo por boletins é uma opção avançada.</p>
+      <div class="field">
+        <label for="countMode">MODO DE APURAÇÃO</label>
+        <select id="countMode">
+          <option value="time">Por tempo — automático</option>
+          <option value="bulletins">Por boletins — um de cada vez</option>
+        </select>
+      </div>
     </div>
 
-    <div id="timeSettings" data-setup-step="2" class="setting-block" style="margin-top:14px">
+    <div id="timeSettings" class="setting-block" style="margin-top:14px">
       <h3>Tempo da apuração</h3>
       <div class="grid2">
-        <div class="field"><label for="durationHours">HORAS (MÁXIMO 10)</label><input id="durationHours" type="number" min="0" max="10" step="1" value="1"></div>
+        <div class="field"><label for="durationHours">HORAS (MÁXIMO 10)</label><input id="durationHours" type="number" min="0" max="10" step="1" value="10"></div>
         <div class="field"><label for="durationMinutes">MINUTOS</label><input id="durationMinutes" type="number" min="0" max="59" step="1" value="0"></div>
       </div>
       <p class="help">A contagem acontece automaticamente e termina quando o tempo acabar.</p>
     </div>
 
-    <div id="bulletinSettings" data-setup-step="2" class="setting-block hidden" style="margin-top:14px">
+    <div id="bulletinSettings" class="setting-block hidden" style="margin-top:14px">
       <h3>Quantidade de boletins</h3>
       <div class="field"><label for="bulletinCount">QUANTOS BOLETINS SERÃO APURADOS?</label><input id="bulletinCount" type="number" min="1" max="500" step="1" value="20"></div>
       <p class="help">Cada clique em “Apurar próximo boletim” libera uma parte dos votos. O último boletim completa 100%.</p>
     </div>
 
-    <div id="manualUnitsBlock" data-setup-step="2" class="setting-block" style="margin-top:14px">
+    <div id="manualUnitsBlock" class="setting-block" style="margin-top:14px">
       <div class="section-head">
         <div><h3>ELEITORADO / LOCAIS</h3><p class="help">Escolha quantos locais participarão e dê um nome para cada um.</p></div>
         <div class="field count-box"><label for="unitCount">QUANTIDADE</label><input id="unitCount" type="number" min="1" max="50" value="3"></div>
@@ -716,9 +617,8 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
       <div id="unitEditor" class="editor-list"></div>
     </div>
 
-    <div id="turnoutSettings" data-setup-step="2" class="setting-block" style="margin-top:14px">
-      <details class="simple-optional-settings">
-       <summary>Personalizar abstenção, votos brancos e nulos (opcional)</summary>
+    <div class="setting-block" style="margin-top:14px">
+      <h3>ABSTENÇÃO, VOTOS BRANCOS E NULOS</h3>
       <div class="abstention-stack">
         <div class="field">
           <label for="abstentionPercent">ABSTENÇÃO (% DO ELEITORADO)</label>
@@ -734,12 +634,11 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
         </div>
       </div>
       <p class="help">A abstenção é calculada sobre o eleitorado apto. Brancos e nulos são calculados sobre quem compareceu. A soma de brancos e nulos não pode passar de 100%; os votos restantes são distribuídos entre os candidatos.</p>
-      </details>
     </div>
 
-    <div id="candidateSettings" data-setup-step="3" class="setting-block" style="margin-top:14px">
+    <div class="setting-block" style="margin-top:14px">
       <div class="section-head">
-        <div><h3>CANDIDATOS PRINCIPAIS</h3><p class="help">Defina de 2 a 10 candidatos. Nome, partido e foto serão copiados para a urna; o número vem da legenda.</p></div>
+        <div><h3>CANDIDATOS</h3><p class="help">Defina de 2 a 10 candidatos.</p></div>
         <div class="field count-box"><label for="candidateCount">QUANTIDADE</label><input id="candidateCount" type="number" min="2" max="10" value="4"></div>
       </div>
       <div id="candidateEditor" class="editor-list"></div>
@@ -752,64 +651,18 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
       </datalist>
     </div>
 
-    <div id="advancedSettings" data-setup-step="3" class="setting-block" style="margin-top:14px">
+    <div class="setting-block" style="margin-top:14px">
       <button id="toggleAdvantages" class="btn" style="width:100%">＋ PREFERÊNCIAS POR LOCAL (OPCIONAL)</button>
       <div id="advantagesPanel" class="hidden" style="margin-top:10px">
-        <p class="help">Você pode distribuir a vantagem de uma só vez para um candidato e depois personalizar cada município, zona ou local individualmente. A vantagem aumenta a chance de votos, mas não garante vitória.</p>
-        <div class="editor-card" style="margin:12px 0;grid-column:1/-1">
-          <h3>VANTAGEM COLETIVA</h3>
-          <div class="config-grid">
-            <div class="field">
-              <label for="bulkAdvantageCandidate">CANDIDATO</label>
-              <select id="bulkAdvantageCandidate"><option value="">Selecione um candidato</option></select>
-            </div>
-            <div class="field">
-              <label for="bulkAdvantageScope">ONDE APLICAR</label>
-              <select id="bulkAdvantageScope">
-                <option value="all">Todas as unidades</option>
-                <option value="half">Metade das unidades (sorteadas)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="bulkAdvantageStrength">INTENSIDADE</label>
-              <select id="bulkAdvantageStrength">
-                <option value="light">Leve</option>
-                <option value="medium" selected>Moderada</option>
-                <option value="strong">Forte</option>
-              </select>
-            </div>
-          </div>
-          <button type="button" id="applyBulkAdvantageBtn" class="btn primary" style="width:100%;margin-top:10px">APLICAR VANTAGEM COLETIVA</button>
-          <p id="bulkAdvantageMessage" class="help" aria-live="polite" style="margin-top:8px">Escolha o candidato e se a vantagem será aplicada em todas as unidades ou em metade delas.</p>
-        </div>
-        <h3 style="margin:14px 0 4px">AJUSTAR UNIDADE POR UNIDADE</h3>
-        <p class="help" style="margin-bottom:8px">Depois da distribuição coletiva, você pode trocar o candidato, a intensidade ou retirar a vantagem de qualquer unidade.</p>
+        <p class="help">Em eleição estadual, aparecem todos os municípios do estado; em eleição municipal, aparecem todas as zonas da cidade. Escolha pelo NOME qual dos candidatos cadastrados (1º, 2º, 3º, 4º etc.) recebe a vantagem. Leve, moderada ou forte aumenta a chance de votos, mas NÃO define a colocação final: o candidato pode terminar em qualquer posição.</p>
         <div id="advantageEditor" class="editor-list"></div>
       </div>
     </div>
 
-    <div id="entryUrnConfigSlot" data-setup-step="3" class="setting-block entry-urn-setup">
-      <div id="urnPrimaryOfficeField" class="field hidden" style="margin-bottom:12px">
-        <label for="urnPrimaryOfficeSelect">CARGO PRINCIPAL DOS CANDIDATOS ACIMA</label>
-        <select id="urnPrimaryOfficeSelect">
-          <option value="">Não vincular automaticamente</option>
-          <option value="presidente">Presidente</option>
-          <option value="governador">Governador</option>
-          <option value="senador">Senador</option>
-          <option value="deputadoFederal">Deputado federal</option>
-          <option value="deputadoEstadual">Deputado estadual</option>
-          <option value="prefeito">Prefeito</option>
-          <option value="vereador">Vereador</option>
-        </select>
-        <small class="help">Na simulação personalizada, escolha em qual cargo os candidatos principais devem aparecer na urna.</small>
-      </div>
-      <h3>CARGOS E CANDIDATOS DA URNA</h3>
-      <p class="help" style="margin-bottom:10px">O cargo principal recebe automaticamente os nomes, partidos, números e fotos cadastrados acima. Aqui você pode acrescentar outros cargos se quiser; os que ficarem totalmente vazios serão ignorados.</p>
-    </div>
-    <button id="applyBtn" data-setup-step="3" class="btn primary" style="width:100%;margin-top:16px">CONCLUIR CONFIGURAÇÃO E ENTRAR →</button>
-    <p data-setup-step="3" class="help" style="margin-top:8px">A configuração será salva neste navegador para você continuar depois.</p>
-    <p id="settingsMessage" data-setup-step="3" class="help" aria-live="polite" style="margin-top:8px"></p>
-    <p data-setup-step="3" class="help" style="margin-top:7px">Para alterar os dados de uma eleição territorial, carregue a base oficial do TSE e selecione novamente o estado ou município. O botão de salvar jogo guarda o andamento atual e os eleitorados carregados.</p>
+    <button id="applyBtn" class="btn primary" style="width:100%;margin-top:14px">APLICAR CONFIGURAÇÕES E REINICIAR</button>
+    <button id="applyAdvantagesLiveBtn" class="btn gold" style="width:100%;margin-top:8px">APLICAR SÓ AS VANTAGENS, SEM REINICIAR</button>
+    <p id="settingsMessage" class="help" aria-live="polite" style="margin-top:8px"></p>
+    <p class="help" style="margin-top:7px">Para alterar os dados de uma eleição territorial, carregue a base oficial do TSE e selecione novamente o estado ou município. O botão de salvar jogo guarda o andamento atual e os eleitorados carregados.</p>
   </div>
 </section>
 
@@ -831,22 +684,6 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
   </div>
 </section>
 
-<section id="urnPanel" class="panel urn-panel hidden">
-<div class="section-head"><div><div class="section-kicker">VOTAÇÃO INDIVIDUAL · SIMULAÇÃO</div><h2>Urna eletrônica</h2></div><span class="urn-live-label">● MODO SIMULADO</span></div>
-<p class="muted">Cada pessoa vota nos cargos configurados. A urna apresenta a foto do(a) candidato(a), o partido, o número e, nas eleições majoritárias, a foto e o nome do(a) vice antes da confirmação.</p>
-<div class="urn-config-top"><div class="field"><label for="urnOfficeSelect">ADICIONAR CARGO MANUALMENTE</label><select id="urnOfficeSelect"><option value="presidente">Presidente</option><option value="governador">Governador</option><option value="senador">Senador</option><option value="deputadoFederal">Deputado federal</option><option value="deputadoEstadual">Deputado estadual</option><option value="prefeito">Prefeito</option><option value="vereador">Vereador</option></select></div>
-<div class="field"><label for="urnCandidateCount">CANDIDATOS POR CARGO</label><select id="urnCandidateCount"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></div><button type="button" class="btn primary" id="urnAddOffice">＋ ADICIONAR CARGO</button></div>
-<div class="urn-suggest-row"><div class="field"><label for="urnSenateSeats">VAGAS PARA O SENADO</label><select id="urnSenateSeats"><option value="1">1 senador(a)</option><option value="2" selected>2 senadores(as)</option></select></div><button type="button" class="btn gold" id="urnSuggestOffices">✦ MONTAR CARGOS DA ELEIÇÃO</button></div>
-<p class="help">Sugestões automáticas conforme o tipo de eleição: municipal inclui prefeito e vereador; geral inclui presidente (quando aplicável), governador, senador e deputados. Tudo é opcional: você pode remover qualquer cargo ou adicionar outros manualmente.</p>
-<div id="urnConfigMessage" class="help" aria-live="polite">Monte os cargos sugeridos ou adicione somente os que desejar. Você pode remover qualquer cargo antes de iniciar a votação.</div><div id="urnElectionEditor" class="urn-election-list"></div>
-<div class="urn-config-actions"><button type="button" class="btn gold" id="urnSaveConfig">SALVAR CARGOS E CANDIDATOS</button><button type="button" class="btn danger" id="urnResetVotes">ZERAR VOTOS DA URNA</button></div><div class="urn-divider"></div>
-<div class="urn-machine"><div class="urn-machine-head"><div><div class="section-kicker">CABINE DE VOTAÇÃO</div><h3>JUSTIÇA ELEITORAL · URNA DE SIMULAÇÃO</h3></div><div class="urn-screen-led"><i></i> SISTEMA PRONTO</div></div>
-<div id="urnIdle"><p>Escolha o local de votação e inicie a sessão da próxima pessoa.</p><div class="urn-start-row"><div class="field"><label for="urnUnitSelect">LOCAL DE VOTAÇÃO</label><select id="urnUnitSelect"></select></div><button type="button" id="urnStartBtn" class="btn primary">INICIAR VOTAÇÃO →</button></div><div id="urnIdleMessage" class="help" aria-live="polite"></div></div>
-<div id="urnVoteScreen" class="hidden"><div class="urn-progress" id="urnSteps"></div><div class="urn-body"><div class="urn-display"><div class="urn-display-brand"><span>REPÚBLICA FEDERATIVA DO BRASIL</span><b>SIMULAÇÃO</b></div><div class="urn-office-title" id="urnOfficeHeading">SEU VOTO PARA</div><div class="urn-number-label">NÚMERO</div><input id="urnNumberInput" class="urn-number-input" type="text" inputmode="numeric" autocomplete="off" maxlength="5" placeholder="Digite" aria-label="Número do candidato"><div id="urnCandidatePreview" class="urn-candidate-preview"><div class="urn-candidate-empty">Digite o número do candidato no teclado ao lado.</div></div><div id="urnVoteMessage" class="urn-vote-message" aria-live="polite">CONFIRA SEU VOTO ANTES DE CONFIRMAR.</div></div>
-<div class="urn-keyboard-wrap"><div class="urn-keyboard" id="urnKeyboard"><button type="button" data-urn-key="1">1</button><button type="button" data-urn-key="2">2</button><button type="button" data-urn-key="3">3</button><button type="button" data-urn-key="4">4</button><button type="button" data-urn-key="5">5</button><button type="button" data-urn-key="6">6</button><button type="button" data-urn-key="7">7</button><button type="button" data-urn-key="8">8</button><button type="button" data-urn-key="9">9</button><button type="button" data-urn-key="0" class="urn-zero">0</button></div><div class="urn-machine-actions"><button type="button" id="urnCorrectBtn" class="urn-correct">CORRIGE</button><button type="button" id="urnBlankBtn" class="urn-blank">BRANCO</button><button type="button" id="urnConfirmBtn" class="urn-confirm" disabled>CONFIRMA</button></div><p class="urn-key-help">Use o teclado numérico ou digite pelo teclado do aparelho. O voto só é registrado após tocar em CONFIRMA.</p></div></div></div>
-<div id="urnVoteDone" class="urn-done hidden"><div class="urn-done-symbol">✓</div><div class="urn-done-title">VOTO COMPUTADO</div><p>Todos os cargos desta cédula foram registrados separadamente.</p><button type="button" id="urnNextBtn" class="btn primary">PRÓXIMA PESSOA →</button></div></div>
-<div class="urn-results-head"><div><div class="section-kicker">CONTAGEM DA URNA</div><h3>RESULTADOS POR CARGO</h3></div><div class="row"><span id="urnVoterCount" class="urn-total-pill">0 pessoas votaram</span></div></div><div id="urnResults" class="urn-results"></div>
-<p class="urn-disclaimer">Esta é uma urna fictícia para simulação e entretenimento. Não é equipamento oficial da Justiça Eleitoral e seus registros não têm validade eleitoral.</p></section>
 <section id="mathNotice" class="panel notice success hidden"></section>
 
 <nav class="tabs">
@@ -924,12 +761,12 @@ let config={
  unitLabel:'Locais',
  format:'two',
  mode:'time',
- durationMinutes:60,
+ durationMinutes:600,
  bulletinCount:20,
  abstentionPercent:0,blankPercent:0,nullPercent:0,
  candidates:['Candidato 1','Candidato 2','Candidato 3','Candidato 4'],
  candidateColors:['#2878d0','#e18a32','#21a36a','#a16bd3'],
- candidateParties:['','','',''],candidatePartyLogos:['','','',''],candidatePhotos:['','','',''],
+ candidateParties:['','','',''],candidatePartyLogos:['','','',''],
  units:[
   {name:'Local 1',electorate:300,advantage:-1,strength:'medium'},
   {name:'Local 2',electorate:350,advantage:-1,strength:'medium'},
@@ -941,403 +778,6 @@ let state={
  matrix:[],processedByUnit:[],blankByUnit:[],nullByUnit:[],finalists:[],firstResult:null,runoffDecision:null
 };
 let timer=null,lastTick=0,currentPage='overview',lastUnitsRender=0;
-const URN_OFFICES={
- presidente:{label:'PRESIDENTE',digits:2,type:'majority',minAge:35,vice:'VICE-PRESIDENTE'},
- governador:{label:'GOVERNADOR',digits:2,type:'majority',minAge:30,vice:'VICE-GOVERNADOR'},
- senador:{label:'SENADOR',digits:3,type:'senate',minAge:35},
- deputadoFederal:{label:'DEPUTADO FEDERAL',digits:4,type:'proportional',minAge:21},
- deputadoEstadual:{label:'DEPUTADO ESTADUAL / DISTRITAL',digits:5,type:'proportional',minAge:21},
- prefeito:{label:'PREFEITO',digits:2,type:'majority',minAge:21,vice:'VICE-PREFEITO'},
- vereador:{label:'VEREADOR',digits:5,type:'proportional',minAge:18}
-};
-const URN_PARTIES=[
- {sigla:'MDB',code:'15',name:'Movimento Democrático Brasileiro'},
- {sigla:'PDT',code:'12',name:'Partido Democrático Trabalhista'},
- {sigla:'PT',code:'13',name:'Partido dos Trabalhadores'},
- {sigla:'PCdoB',code:'65',name:'Partido Comunista do Brasil'},
- {sigla:'PSB',code:'40',name:'Partido Socialista Brasileiro'},
- {sigla:'PSDB',code:'45',name:'Partido da Social Democracia Brasileira'},
- {sigla:'AGIR',code:'36',name:'Agir'},
- {sigla:'MOBILIZA',code:'33',name:'Mobilização Nacional'},
- {sigla:'CIDADANIA',code:'23',name:'Cidadania'},
- {sigla:'PV',code:'43',name:'Partido Verde'},
- {sigla:'AVANTE',code:'70',name:'Avante'},
- {sigla:'PP',code:'11',name:'Progressistas'},
- {sigla:'PSTU',code:'16',name:'Partido Socialista dos Trabalhadores Unificado'},
- {sigla:'PCB',code:'21',name:'Partido Comunista Brasileiro'},
- {sigla:'PRTB',code:'28',name:'Partido Renovador Trabalhista Brasileiro'},
- {sigla:'DC',code:'27',name:'Democracia Cristã'},
- {sigla:'PCO',code:'29',name:'Partido da Causa Operária'},
- {sigla:'PODE',code:'20',name:'Podemos'},
- {sigla:'REPUBLICANOS',code:'10',name:'Republicanos'},
- {sigla:'PSOL',code:'50',name:'Partido Socialismo e Liberdade'},
- {sigla:'PL',code:'22',name:'Partido Liberal'},
- {sigla:'PSD',code:'55',name:'Partido Social Democrático'},
- {sigla:'SOLIDARIEDADE',code:'77',name:'Solidariedade'},
- {sigla:'NOVO',code:'30',name:'Partido Novo'},
- {sigla:'REDE',code:'18',name:'Rede Sustentabilidade'},
- {sigla:'DEMOCRATA',code:'35',name:'Democrata'},
- {sigla:'UP',code:'80',name:'Unidade Popular'},
- {sigla:'UNIÃO',code:'44',name:'União Brasil'},
- {sigla:'PRD',code:'25',name:'Partido Renovação Democrática'},
- {sigla:'MISSÃO',code:'14',name:'Partido Missão'}
-];
-let ballotElections=[];
-let ballotSession={active:false,done:false,currentIndex:0,unitIndex:0,number:'',choiceType:'',selections:[]};
-let urnTallies={},urnPeopleByUnit={};
-function urnTotalVotes(){return Object.values(urnPeopleByUnit).reduce((a,b)=>a+b,0)}
-function urnPartyByCode(code){return URN_PARTIES.find(p=>p.code===String(code||''))||null}
-function urnPartyBySigla(sigla){
- const clean=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
- const key=clean(sigla),aliases={
-  PARTIDOLIBERAL:'PL',PROGRESSISTAS:'PP',PARTIDODOSTRABALHADORES:'PT',
-  PARTIDOSOCIALDEMOCRATICO:'PSD',PARTIDODASOCIALDEMOCRACIABRASILEIRA:'PSDB',
-  UNIAOBRASIL:'UNIAO',REPUBLICANOSBRASIL:'REPUBLICANOS',
-  PARTIDOSOCIALISTABRASILEIRO:'PSB',PARTIDODEMOCRATICOTRABALHISTA:'PDT',
-  PARTIDOSOCIALEMLIBERDADE:'PSOL',PODEMOSBRASIL:'PODE'
- };
- const normalized=aliases[key]||key;
- return URN_PARTIES.find(p=>clean(p.sigla)===normalized)||null;
-}
-function mainBallotOffice(scope=$('geoScope')?.value||'custom'){
- if(scope==='city')return 'prefeito';
- if(scope==='state')return 'governador';
- if(scope==='presidential')return 'presidente';
- return $('urnPrimaryOfficeSelect')?.value||'';
-}
-function updatePrimaryBallotNumberPreviews(){
- const office=mainBallotOffice(),meta=office?URN_OFFICES[office]:null;
- const names=[...($('candidateEditor')?.querySelectorAll('[data-candidate-name]')||[])];
- const parties=names.map((_,i)=>urnPartyBySigla($('candidateEditor').querySelector('[data-candidate-party="'+i+'"]')?.value||''));
- const codes=parties.map(p=>p?.code||'');
- const election=meta?{office,type:meta.type}:null;
- names.forEach((nameField,i)=>{
-  const card=nameField.closest('.candidate-editor-card'),preview=card?.querySelector('[data-candidate-ballot-number]');
-  if(!preview)return;
-  const party=parties[i],number=party&&election?urnCandidateNumber(election,party.code,i,codes):'';
-  preview.textContent=number
-   ?'Número na urna: '+number
-   :office?'Selecione uma sigla de partido reconhecida para gerar o número.'
-   :'Na eleição personalizada, escolha o cargo da urna para definir a numeração.';
- });
-}
-function urnSyncPrimaryBallotFromSetup(scope,names,parties,photos){
- const office=mainBallotOffice(scope);
- if(!office)return true;
- if(names.length<2||names.length>10)return false;
- const resolved=parties.map((sigla,i)=>urnPartyBySigla(sigla));
- const missing=resolved.findIndex(p=>!p);
- if(missing>=0){
-  $('settingsMessage').textContent='Escolha um partido reconhecido para '+(names[missing]||('o candidato '+(missing+1)))+'. O número da urna será preenchido automaticamente pela legenda.';
-  return false;
- }
- let election=ballotElections.find(item=>item.office===office);
- if(!election){
-  if(!urnAddOfficeCode(office,names.length))return false;
-  election=ballotElections.find(item=>item.office===office);
- }
- const previous=election.candidates||[];
- const allCodes=resolved.map(p=>p.code);
- election.candidates=names.map((name,i)=>{
-  const party=resolved[i],old=previous.find(c=>String(c.name||'').trim().toLocaleLowerCase('pt-BR')===name.trim().toLocaleLowerCase('pt-BR'))||previous[i]||{};
-  return {
-   ...old,
-   number:urnCandidateNumber(election,party.code,i,allCodes),
-   name,party:party.sigla,partyNumber:party.code,
-   photo:normalizeCandidatePhoto(photos[i]||''),
-   viceName:old.viceName||'',viceParty:old.viceParty||'',vicePartyNumber:old.vicePartyNumber||'',
-   vicePhoto:old.vicePhoto||'',
-   suplente1:old.suplente1||'',suplente1Photo:old.suplente1Photo||'',
-   suplente2:old.suplente2||'',suplente2Photo:old.suplente2Photo||''
-  };
- });
- urnResizeTallies(false);
- urnRenderConfig();
- urnRenderResults();
- $('urnConfigMessage').textContent='Candidatos principais sincronizados: nome, partido, número e foto serão os mesmos na urna.';
- return true;
-}
-function urnPartyOptions(selected=''){
- return '<option value="">SELECIONE O PARTIDO</option>'+URN_PARTIES.map(p=>'<option value="'+p.code+'" '+(String(selected)===p.code?'selected':'')+'>'+p.sigla+' · '+p.code+'</option>').join('');
-}
-function urnCandidateNumber(e,code,index,allCodes){
- if(!code)return '';
- if(e.type==='majority')return code;
- const suffixLength=e.office==='senador'?1:e.office==='deputadoFederal'?2:3;
- const order=allCodes.slice(0,index).filter(x=>x===code).length+1;
- const max=10**suffixLength-1;
- if(order>max)return '';
- return code+String(order).padStart(suffixLength,'0');
-}
-function urnUpdateAutomaticNumbers(card){
- if(!card)return;
- const e=ballotElections.find(x=>x.id===card.dataset.urnElection);if(!e)return;
- const fields=[...card.querySelectorAll('[data-urn-party]')];
- const codes=fields.map(x=>x.value||'');
- fields.forEach((field,i)=>{
-  const number=urnCandidateNumber(e,codes[i],i,codes);
-  const input=card.querySelector('[data-urn-number="'+i+'"]');
-  const hint=card.querySelector('[data-urn-number-hint="'+i+'"]');
-  if(input)input.value=number;
-  if(hint)hint.textContent=number?'Número gerado automaticamente: '+number:'Selecione o partido para gerar o número.';
- });
-}
-function urnResizeTallies(reset=false){
- const next={};
- ballotElections.forEach(e=>{
-  const old=urnTallies[e.id];
-  next[e.id]=!reset&&old?{
-   votes:e.candidates.map((_,i)=>Number(old.votes?.[i])||0),
-   blank:Number(old.blank)||0,
-   null:Number(old.null)||0
-  }:{votes:e.candidates.map(()=>0),blank:0,null:0};
- });
- urnTallies=next;
- if(reset)urnPeopleByUnit={};
-}
-function urnAddOfficeCode(office,n=Number($('urnCandidateCount')?.value)||4){
- if(ballotElections.some(e=>e.office===office))return false;
- const meta=URN_OFFICES[office];if(!meta)return false;
- const e={id:'cargo_'+office,office,label:meta.label,digits:meta.digits,type:meta.type,seats:office==='senador'?Number($('urnSenateSeats')?.value)||2:1,candidates:[]};
- e.candidates=Array.from({length:n},(_,i)=>({number:'',name:'Candidato '+(i+1),party:'',partyNumber:'',photo:'',viceName:'',viceParty:'',vicePhoto:'',suplente1:'',suplente1Photo:'',suplente2:'',suplente2Photo:''}));
- ballotElections.push(e);return true;
-}
-function urnAddElection(){
- const office=$('urnOfficeSelect').value;
- if(!urnAddOfficeCode(office)){ $('urnConfigMessage').textContent='Esse cargo já foi adicionado.';return; }
- urnResizeTallies(false);urnRenderConfig();
- $('urnConfigMessage').textContent=URN_OFFICES[office].label+' adicionado. Escolha os partidos para gerar os números automaticamente.';
-}
-function urnSuggestedOffices(){
- const scope=$('geoScope')?.value||'custom';
- if(scope==='city')return ['prefeito','vereador'];
- if(scope==='presidential')return ['presidente','governador','senador','deputadoFederal','deputadoEstadual'];
- if(scope==='state')return ['governador','senador','deputadoFederal','deputadoEstadual'];
- return [];
-}
-function urnSuggestOffices(){
- if(urnTotalVotes()>0){$('urnConfigMessage').textContent='Zere os votos da urna antes de alterar os cargos.';return;}
- const wanted=urnSuggestedOffices();
- if(!wanted.length){$('urnConfigMessage').textContent='Na simulação personalizada, escolha manualmente os cargos que desejar.';return;}
- const added=[];
- wanted.forEach(office=>{if(urnAddOfficeCode(office))added.push(URN_OFFICES[office].label)});
- const senate=ballotElections.find(e=>e.office==='senador');
- if(senate)senate.seats=Number($('urnSenateSeats')?.value)||2;
- urnResizeTallies(false);urnRenderConfig();urnRenderMachine();urnRenderResults();
- $('urnConfigMessage').textContent=added.length?'Cargos sugeridos adicionados: '+added.join(', ')+'. Você pode remover os que não quiser.':'Os cargos sugeridos já estão na lista. Você pode remover qualquer um.';
-}
-function urnPhotoFields(i,kind,value,title){
- const photo=normalizeCandidatePhoto(value||'');
- return '<div class="urn-photo-editor">'+
-  '<div class="urn-photo-preview" data-urn-photo-preview="'+i+'" data-urn-photo-kind="'+kind+'">'+(photo?'<img src="'+esc(photo)+'" alt="Prévia" onerror="this.hidden=true">':'<span>FOTO<br>INDISPONÍVEL</span>')+'</div>'+
-  '<div class="urn-photo-actions"><label>'+title+'</label>'+
-  '<input type="file" accept="image/*" data-urn-photo-file="'+i+'" data-urn-photo-kind="'+kind+'">'+
-  '<input data-urn-photo-url="'+i+'" data-urn-photo-kind="'+kind+'" value="'+esc(photo)+'" placeholder="ou cole um link HTTPS">'+
-  '<small>Envie uma foto ou use um link HTTPS.</small></div></div>';
-}
-function urnRenderConfig(){
- const root=$('urnElectionEditor');if(!root)return;
- root.innerHTML=ballotElections.map(e=>{
-  const meta=URN_OFFICES[e.office]||{};
-  const candidates=e.candidates.map((c,i)=>{
-   const partyCode=c.partyNumber||urnPartyBySigla(c.party)?.code||'';
-   const viceCode=c.vicePartyNumber||urnPartyBySigla(c.viceParty)?.code||partyCode;
-   const viceFields=meta.vice?
-    '<div class="urn-ticket-block"><div class="urn-ticket-heading">'+meta.vice+' · COMPOSIÇÃO DA CHAPA</div>'+
-    '<div class="field"><label>NOME DO(A) VICE</label><input data-urn-vice="'+i+'" maxlength="80" value="'+esc(c.viceName||'')+'" placeholder="Nome completo do(a) vice"></div>'+
-    '<div class="field"><label>PARTIDO DO(A) VICE</label><select data-urn-vice-party="'+i+'">'+urnPartyOptions(viceCode)+'</select><small>O número da chapa é o do partido da candidatura titular.</small></div>'+
-    urnPhotoFields(i,'vice',c.vicePhoto,'FOTO DO(A) VICE')+'</div>'
-    :'';
-   const senateFields=e.office==='senador'?
-    '<div class="urn-ticket-block"><div class="urn-ticket-heading">SUPLENTES DO SENADO</div>'+
-    '<div class="field"><label>1º SUPLENTE</label><input data-urn-suplente1="'+i+'" maxlength="80" value="'+esc(c.suplente1||'')+'" placeholder="Nome do primeiro suplente"></div>'+
-    urnPhotoFields(i,'suplente1',c.suplente1Photo,'FOTO DO 1º SUPLENTE')+
-    '<div class="field"><label>2º SUPLENTE</label><input data-urn-suplente2="'+i+'" maxlength="80" value="'+esc(c.suplente2||'')+'" placeholder="Nome do segundo suplente"></div>'+
-    urnPhotoFields(i,'suplente2',c.suplente2Photo,'FOTO DO 2º SUPLENTE')+'</div>':'';
-   return '<div class="urn-candidate-editor" data-urn-candidate="'+i+'">'+
-    '<div class="urn-candidate-editor-title"><span class="urn-candidate-index">'+String(i+1).padStart(2,'0')+'</span><b>CANDIDATO(A) '+(i+1)+'</b></div>'+
-    '<div class="urn-candidate-fields">'+
-     '<div class="field"><label>NÚMERO NA URNA · AUTOMÁTICO</label><input data-urn-number="'+i+'" inputmode="numeric" maxlength="'+e.digits+'" value="'+esc(c.number||'')+'" readonly></div>'+
-     '<div class="field"><label>NOME QUE APARECE NA URNA</label><input data-urn-name="'+i+'" maxlength="80" value="'+esc(c.name||'')+'" placeholder="Nome completo"></div>'+
-     '<div class="field"><label>PARTIDO DO(A) TITULAR</label><select data-urn-party="'+i+'">'+urnPartyOptions(partyCode)+'</select></div>'+
-     '<div class="urn-auto-number-hint" data-urn-number-hint="'+i+'"></div>'+
-    '</div>'+
-    urnPhotoFields(i,'candidate',c.photo,'FOTO DO(A) CANDIDATO(A)')+
-    viceFields+senateFields+
-   '</div>';
-  }).join('');
-  return '<article class="urn-election-card" data-urn-election="'+esc(e.id)+'">'+
-   '<div class="urn-election-card-head"><div><div class="section-kicker">CARGO DA ELEIÇÃO</div><h3>'+esc(e.label)+'</h3><small>'+(e.type==='proportional'?'Número de candidatura formado pela legenda e sufixo.':'Chapa majoritária com vice.')+'</small></div>'+
-   '<button type="button" class="btn" data-urn-remove>REMOVER CARGO</button></div>'+
-   '<div class="urn-candidate-editor-list">'+candidates+'</div></article>';
- }).join('');
- [...root.querySelectorAll('[data-urn-election]')].forEach(urnUpdateAutomaticNumbers);
- const senate=ballotElections.find(e=>e.office==='senador');
- if($('urnSenateSeats')&&senate)$('urnSenateSeats').value=String(senate.seats||1);
- $('urnConfigMessage').textContent=ballotElections.length?ballotElections.length+' cargo(s). Selecione os partidos e veja os números aparecerem automaticamente.':'Adicione os cargos desta eleição.';
- const sel=$('urnUnitSelect');if(sel){const old=sel.value;sel.innerHTML=config.units.map((u,i)=>'<option value="'+i+'">'+esc(u.name)+'</option>').join('');if(old!==''&&Number(old)<config.units.length)sel.value=old}
-}
-async function urnHandleEditorPhoto(input){
- const file=input.files?.[0];if(!file)return;
- const card=input.closest('.urn-candidate-editor'),i=input.dataset.urnPhotoFile,kind=input.dataset.urnPhotoKind||'candidate';
- const url=card?.querySelector('[data-urn-photo-url="'+i+'"][data-urn-photo-kind="'+kind+'"]');
- const preview=card?.querySelector('[data-urn-photo-preview="'+i+'"][data-urn-photo-kind="'+kind+'"]');
- if(!file.type.startsWith('image/')){alert('Escolha um arquivo de imagem.');input.value='';return}
- if(file.size>15*1024*1024){alert('A imagem deve ter até 15 MB.');input.value='';return}
- try{
-  const src=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Não foi possível ler a foto.'));reader.readAsDataURL(file)});
-  const img=await new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Arquivo de imagem inválido.'));image.src=src});
-  const scale=Math.min(1,640/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas');
-  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
-  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Não foi possível otimizar a foto.');
-  ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
-  const optimized=canvas.toDataURL('image/jpeg',.76);
-  if(url)url.value=optimized;
-  if(preview)preview.innerHTML='<img src="'+optimized+'" alt="Prévia da foto">';
- }catch(err){alert(err.message||'Falha ao carregar a foto.')}
- input.value='';
-}
-function urnUpdatePhotoPreview(input){
- const card=input.closest('.urn-candidate-editor'),i=input.dataset.urnPhotoUrl,kind=input.dataset.urnPhotoKind||'candidate';
- const preview=card?.querySelector('[data-urn-photo-preview="'+i+'"][data-urn-photo-kind="'+kind+'"]');
- if(!preview)return;
- const photo=normalizeCandidatePhoto(input.value);
- preview.innerHTML=photo?'<img src="'+esc(photo)+'" alt="Prévia da foto" onerror="this.hidden=true">':'<span>FOTO<br>INDISPONÍVEL</span>';
-}
-function urnSaveConfig(){
- if(urnTotalVotes()>0){$('urnConfigMessage').textContent='Zere os votos antes de alterar os candidatos.';return false}
- const cards=[...$('urnElectionEditor').querySelectorAll('[data-urn-election]')],next=[];
- for(const card of cards){
-  const old=ballotElections.find(e=>e.id===card.dataset.urnElection);if(!old)continue;
-  urnUpdateAutomaticNumbers(card);
-  const candidateNodes=[...card.querySelectorAll('[data-urn-candidate]')];
-  const codes=candidateNodes.map(n=>n.querySelector('[data-urn-party]')?.value||'');
-  const candidates=candidateNodes.map((node,i)=>{
-   const value=(attr)=>node.querySelector('['+attr+']');
-   const party=urnPartyByCode(codes[i]),vice=urnPartyByCode(value('data-urn-vice-party')?.value||'');
-   const photo=(kind)=>node.querySelector('[data-urn-photo-url][data-urn-photo-kind="'+kind+'"]')?.value.trim()||'';
-   return {
-    number:node.querySelector('[data-urn-number]')?.value||'',
-    name:node.querySelector('[data-urn-name]')?.value.trim()||'',
-    party:party?.sigla||'',partyNumber:party?.code||'',
-    photo:photo('candidate'),
-    viceName:value('data-urn-vice')?.value.trim()||'',
-    viceParty:vice?.sigla||'',vicePartyNumber:vice?.code||'',
-    vicePhoto:photo('vice'),
-    suplente1:value('data-urn-suplente1')?.value.trim()||'',
-    suplente1Photo:photo('suplente1'),
-    suplente2:value('data-urn-suplente2')?.value.trim()||'',
-    suplente2Photo:photo('suplente2')
-   };
-  });
-  const untouched=candidates.every((c,i)=>{
-   const defaultName='Candidato '+(i+1);
-   return (!c.name||c.name===defaultName)&&!c.party&&!c.photo&&!c.viceName&&!c.viceParty&&!c.vicePhoto&&!c.suplente1&&!c.suplente1Photo&&!c.suplente2&&!c.suplente2Photo;
-  });
-  if(untouched)continue;
-  if(candidates.some(c=>!c.number||c.number.length!==old.digits||!c.name||!c.party)){$('urnConfigMessage').textContent='Preencha nome e partido de todos os candidatos do cargo adicional escolhido, ou deixe o cargo totalmente vazio para ignorá-lo.';return false}
-  if(new Set(candidates.map(c=>c.number)).size!==candidates.length){$('urnConfigMessage').textContent='Há números repetidos. Confira se duas candidaturas do mesmo cargo usam a mesma legenda.';return false}
-  if(old.type==='majority'&&candidates.some(c=>(c.viceName&&!c.viceParty)||(!c.viceName&&c.viceParty))){$('urnConfigMessage').textContent='Para cadastrar o vice, preencha nome e partido. O cadastro do vice é opcional nesta simulação.';return false}
-  if(candidates.some(c=>[c.photo,c.vicePhoto,c.suplente1Photo,c.suplente2Photo].some(p=>p&&!normalizeCandidatePhoto(p)))){$('urnConfigMessage').textContent='Uma foto não é válida. Envie uma imagem ou use link HTTP/HTTPS.';return false}
-  next.push({...old,candidates});
- }
- ballotElections=next;urnResizeTallies(true);urnRenderConfig();urnRenderMachine();urnRenderResults();
- $('urnConfigMessage').textContent=next.length?'Partidos, números automáticos e composição de vice/suplentes salvos.':'Nenhum cargo da urna foi configurado.';
- try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()))}catch(e){}
- return true;
-}
-function urnBallotSteps(){
- return ballotElections.flatMap(e=>Array.from({length:e.office==='senador'?Math.max(1,Math.min(2,Number(e.seats)||1)):1},(_,seatIndex)=>({election:e,seatIndex})));
-}
-function urnCurrentElection(){return urnBallotSteps()[ballotSession.currentIndex]?.election}
-function urnStartBallot(){
- if(!ballotElections.length){$('urnIdleMessage').textContent='Adicione os cargos e cadastre as candidaturas antes de iniciar.';return}
- if(ballotSession.active)return;
- const unit=Number($('urnUnitSelect').value)||0;
- if((urnPeopleByUnit[unit]||0)>=Number(config.units[unit]?.electorate||0)){$('urnIdleMessage').textContent='O limite de eleitores deste local foi atingido.';return}
- ballotSession={active:true,done:false,currentIndex:0,unitIndex:unit,number:'',choiceType:'',selections:[]};urnRenderMachine();
-}
-function urnNextNumber(value){
- if(!ballotSession.active)return;
- const e=urnCurrentElection();if(!e)return;
- ballotSession.number=String(value||'').replace(/\D/g,'').slice(0,e.digits);ballotSession.choiceType='';
- $('urnNumberInput').value=ballotSession.number;
- const c=e.candidates.find(x=>x.number===ballotSession.number);
- const preview=$('urnCandidatePreview'),msg=$('urnVoteMessage'),confirmBtn=$('urnConfirmBtn');
- if(c&&ballotSession.number.length===e.digits){
-  const companion=e.type==='majority'
-   ?'<div class="urn-vice-preview">'+(c.vicePhoto?'<img src="'+esc(c.vicePhoto)+'" alt="Foto do(a) vice">':'<div class="urn-vice-photo-empty">VICE</div>')+'<div><small>'+esc(URN_OFFICES[e.office].vice)+'</small><b>'+esc(c.viceName)+'</b><span>'+esc(c.viceParty)+'</span></div></div>'
-   :e.office==='senador'?'<div class="urn-suplentes-preview"><small>SUPLENTES DA CANDIDATURA</small><div class="urn-suplente-line">'+(c.suplente1Photo?'<img src="'+esc(c.suplente1Photo)+'" alt="Foto do primeiro suplente">':'<span class="urn-suplente-photo-empty">FOTO</span>')+'<div><b>1º SUPLENTE</b><span>'+esc(c.suplente1||'Não cadastrado')+'</span></div></div><div class="urn-suplente-line">'+(c.suplente2Photo?'<img src="'+esc(c.suplente2Photo)+'" alt="Foto do segundo suplente">':'<span class="urn-suplente-photo-empty">FOTO</span>')+'<div><b>2º SUPLENTE</b><span>'+esc(c.suplente2||'Não cadastrado')+'</span></div></div></div>':'';
-  preview.innerHTML='<div class="urn-candidate-card">'+(c.photo?'<img src="'+esc(c.photo)+'" alt="Foto de '+esc(c.name)+'" onerror="this.hidden=true">':'<div class="urn-candidate-photo-empty">SEM FOTO</div>')+'<div class="urn-candidate-data"><small>CANDIDATO(A) · '+esc(c.partyNumber||'')+'</small><strong>'+esc(c.name)+'</strong><span>'+esc(c.party)+'</span><small>NÚMERO '+esc(c.number)+'</small></div></div>'+companion;
-  msg.textContent='CONFIRA FOTO, NOME, PARTIDO E COMPOSIÇÃO DA CHAPA ANTES DE CONFIRMAR.';
-  confirmBtn.disabled=false;
- }else if(ballotSession.number.length===e.digits){
-  preview.innerHTML='<div class="urn-candidate-empty"><b>VOTO NULO</b><br>Número inexistente para este cargo.</div>';
-  msg.textContent='NÚMERO NÃO CADASTRADO. CONFIRME PARA REGISTRAR VOTO NULO OU CORRIJA.';
-  confirmBtn.disabled=false;
- }else{
-  preview.innerHTML='<div class="urn-candidate-empty">Digite '+e.digits+' dígitos para localizar a candidatura.</div>';
-  msg.textContent='CONFIRA SEU VOTO ANTES DE CONFIRMAR.';confirmBtn.disabled=true;
- }
-}
-function urnCorrect(){if(!ballotSession.active)return;ballotSession.number='';ballotSession.choiceType='';$('urnNumberInput').value='';urnNextNumber('');$('urnNumberInput').focus()}
-function urnChooseBlank(){if(!ballotSession.active)return;ballotSession.number='';ballotSession.choiceType='blank';$('urnNumberInput').value='';$('urnCandidatePreview').innerHTML='<div class="urn-candidate-empty"><b>VOTO EM BRANCO</b></div>';$('urnVoteMessage').textContent='VOCÊ ESCOLHEU VOTAR EM BRANCO.';$('urnConfirmBtn').disabled=false}
-function urnConfirmChoice(){
- if(!ballotSession.active)return;
- const e=urnCurrentElection();if(!e)return;
- let choice=ballotSession.choiceType==='blank'?{type:'blank'}:null;
- if(!choice){const i=e.candidates.findIndex(c=>c.number===ballotSession.number);if(i<0){if(ballotSession.number.length!==e.digits){$('urnVoteMessage').textContent='Digite o número completo ou escolha voto em branco.';return}choice={type:'null'};}else choice={type:'candidate',index:i}}
- const currentStep=urnBallotSteps()[ballotSession.currentIndex];
- if(e.office==='senador'&&Number(e.seats)===2&&currentStep?.seatIndex===1&&choice.type==='candidate'&&ballotSession.selections.some(v=>v.electionId===e.id&&v.type==='candidate'&&v.index===choice.index)){
-  $('urnVoteMessage').textContent='Para a segunda vaga, escolha outro candidato. Não é permitido repetir o mesmo nome.';
-  return;
- }
- ballotSession.selections.push({electionId:e.id,...choice});
- ballotSession.currentIndex++;ballotSession.number='';ballotSession.choiceType='';
- const steps=urnBallotSteps();
- if(ballotSession.currentIndex>=steps.length){
-  ballotSession.active=false;ballotSession.done=true;const unit=ballotSession.unitIndex;urnPeopleByUnit[unit]=(urnPeopleByUnit[unit]||0)+1;
-  ballotSession.selections.forEach((v,i)=>{
-   const electionId=v.electionId||ballotElections[i]?.id;
-   const t=urnTallies[electionId];if(!t)return;
-   if(v.type==='blank')t.blank++;else if(v.type==='null')t.null=(Number(t.null)||0)+1;else t.votes[v.index]++;
-  });
- }else{ballotSession.number=''}
- urnRenderMachine();urnRenderResults();
- try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()))}catch(e){}
-}
-function urnRenderMachine(){
- const idle=$('urnIdle'),screen=$('urnVoteScreen'),done=$('urnVoteDone');
- if(!idle||!screen||!done)return;
- idle.classList.toggle('hidden',ballotSession.active||ballotSession.done);screen.classList.toggle('hidden',!ballotSession.active);done.classList.toggle('hidden',!ballotSession.done);
- if(ballotSession.done){$('urnIdleMessage').textContent='Votação concluída. Inicie a próxima pessoa quando estiver pronto.';return}
- if(!ballotSession.active)return;
- const e=urnCurrentElection();if(!e)return;
- const steps=urnBallotSteps();
- $('urnSteps').innerHTML=steps.map((step,i)=>'<span class="urn-step '+(i<ballotSession.currentIndex?'done':i===ballotSession.currentIndex?'active':'')+'">'+(i+1)+'. '+esc(step.election.label)+(step.election.office==='senador'?' · '+(step.seatIndex+1)+'ª vaga':'')+'</span>').join('');
- const currentStep=steps[ballotSession.currentIndex];
- $('urnOfficeHeading').textContent='SEU VOTO PARA '+e.label+(e.office==='senador'?' · '+(currentStep.seatIndex+1)+'ª VAGA':'');
- $('urnNumberInput').maxLength=e.digits;$('urnNumberInput').value=ballotSession.number||'';
- $('urnCandidatePreview').innerHTML='<div class="urn-candidate-empty">Digite o número do candidato no teclado ao lado.</div>';
- $('urnVoteMessage').textContent='CONFIRA FOTO, NOME E PARTIDO ANTES DE CONFIRMAR.';$('urnConfirmBtn').disabled=true;
-}
-function urnRenderResults(){
- const root=$('urnResults');if(!root)return;
- root.innerHTML=ballotElections.map(e=>{
-  const t=urnTallies[e.id]||{votes:e.candidates.map(()=>0),blank:0};
-  const nullVotes=Number(t.null)||0;
-  const total=t.votes.reduce((a,b)=>a+b,0)+t.blank+nullVotes;
-  const ranked=e.candidates.map((c,i)=>({c,i,v:t.votes[i]||0})).sort((a,b)=>b.v-a.v);
-  return '<article class="urn-result-card"><h4>'+esc(e.label)+' · '+fmt(total)+' votos</h4>'+ranked.map(x=>'<div class="urn-result-row">'+(x.c.photo?'<img src="'+esc(x.c.photo)+'" alt="">':'<div class="urn-result-photo-empty">FOTO</div>')+'<div><strong>'+esc(x.c.name)+'</strong><small>'+esc(x.c.party)+' · '+esc(x.c.partyNumber||'')+' · nº '+esc(x.c.number)+'</small>'+(x.c.viceName?'<div class="urn-team-result">'+(x.c.vicePhoto?'<img src="'+esc(x.c.vicePhoto)+'" alt="Foto do vice">':'<span class="urn-team-result-empty">VICE</span>')+'<div><small>VICE · '+esc(x.c.viceParty)+'</small><strong>'+esc(x.c.viceName)+'</strong></div></div>':e.office==='senador'?'<div class="urn-team-result">'+(x.c.suplente1Photo?'<img src="'+esc(x.c.suplente1Photo)+'" alt="Foto do primeiro suplente">':'<span class="urn-team-result-empty">1º</span>')+'<div><small>1º SUPLENTE</small><strong>'+esc(x.c.suplente1||'Não cadastrado')+'</strong></div></div><div class="urn-team-result">'+(x.c.suplente2Photo?'<img src="'+esc(x.c.suplente2Photo)+'" alt="Foto do segundo suplente">':'<span class="urn-team-result-empty">2º</span>')+'<div><small>2º SUPLENTE</small><strong>'+esc(x.c.suplente2||'Não cadastrado')+'</strong></div></div>':'')+'</div><div class="urn-result-votes">'+fmt(x.v)+'</div></div>').join('')+'<div class="urn-result-other"><span>Brancos</span><b>'+fmt(t.blank)+'</b></div><div class="urn-result-other"><span>Nulos</span><b>'+fmt(nullVotes)+'</b></div></article>';
- }).join('');
- const people=urnTotalVotes(),electorate=totalElectorate(),turnout=electorate?people/electorate*100:0;
- $('urnVoterCount').textContent=fmt(people)+' pessoas votaram · '+turnout.toFixed(1).replace('.',',')+'% de comparecimento · '+fmt(Math.max(0,electorate-people))+' ainda não votaram';
-}
-function urnResetVotes(){
- if(urnTotalVotes()&&!confirm('Zerar todos os votos registrados na urna?'))return;
- urnResizeTallies(true);ballotSession={active:false,done:false,currentIndex:0,unitIndex:0,number:'',choiceType:'',selections:[]};urnRenderMachine();urnRenderResults();try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()))}catch(e){}$('urnIdleMessage').textContent='Votos da urna zerados.';
-}
-
 let previousNames=[],previousUnits=[];
 
 function totalElectorate(){return config.units.reduce((s,u)=>s+u.electorate,0)}
@@ -1387,18 +827,7 @@ const partyLogoFiles={
  MOBILIZA:'Logomarca Partido Mobiliza.png'
 };
 function candidatePartyLogo(id){const key=normalizePartyName(candidateParty(id)),file=partyLogoFiles[key];if(file)return 'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file);const old=String(config.candidatePartyLogos?.[id]||'').trim();return /^https?:\/\//i.test(old)?old:''}
-function normalizeCandidatePhoto(value){
- const photo=String(value||'').trim();
- const lower=photo.toLowerCase();
- if(lower.startsWith('https://')||lower.startsWith('http://'))return photo;
- if((lower.startsWith('data:image/jpeg;base64,')||lower.startsWith('data:image/png;base64,')||lower.startsWith('data:image/webp;base64,'))&&photo.length<2500000)return photo;
- return '';
-}
-function candidatePhotoSource(id){return normalizeCandidatePhoto(config.candidatePhotos?.[id]||'')}
-function candidateIdentityHtml(id){
- const logo=candidatePartyLogo(id),party=candidateParty(id),photo=candidatePhotoSource(id);
- return `<div class="candidate-identity" style="background:${candidateColor(id)}22;border-left:5px solid ${candidateColor(id)}"><div class="candidate-identity-main">${photo?`<img class="candidate-photo" src="${esc(photo)}" alt="Foto de ${esc(config.candidates[id]||'candidato')}" loading="lazy" onerror="this.style.display='none'">`:''}${logo?`<img class="party-logo" src="${esc(logo)}" alt="Logo ${esc(party||'do partido')}" onerror="this.style.display='none'">`:''}<div><b>${esc(config.candidates[id]||'Candidato')}</b><div class="candidate-party-label">${party?esc(party):'Partido não informado'}</div></div></div></div>`
-}
+function candidateIdentityHtml(id){const logo=candidatePartyLogo(id),party=candidateParty(id);return `<div class="candidate-identity" style="background:${candidateColor(id)}22;border-left:5px solid ${candidateColor(id)}"><div class="candidate-identity-main">${logo?`<img class="party-logo" src="${esc(logo)}" alt="Logo ${esc(party||'do partido')}" onerror="this.style.display='none'">`:''}<div><b>${esc(config.candidates[id]||'Candidato')}</b><div class="candidate-party-label">${party?esc(party):'Partido não informado'}</div></div></div></div>`}
 function sortedCandidates(vals,ids=vals.map((_,i)=>i)){
  return ids.map(i=>({id:i,v:vals[i]||0})).sort((a,b)=>b.v-a.v||a.id-b.id)
 }
@@ -1412,109 +841,28 @@ function updateElectoratePreview(){
  }
  $('electorateDisplay').textContent=fmt(sum)+' ELEITORES';
 }
-function renderCandidatePhotoPreview(preview,photo){
- if(!preview)return;
- const safe=normalizeCandidatePhoto(photo);
- preview.innerHTML=safe
-  ?`<img src="${esc(safe)}" alt="Prévia da foto" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="candidate-photo-placeholder" style="display:none">FOTO INDISPONÍVEL</div>`
-  :'<div class="candidate-photo-placeholder">SEM FOTO</div>';
-}
-function updateCandidatePhotoPreview(input){
- const card=input.closest('.candidate-editor-card');
- if(!card)return;
- renderCandidatePhotoPreview(card.querySelector('[data-candidate-photo-preview]'),input.value);
-}
-async function loadCandidatePhotoFile(input){
- const file=input.files?.[0];
- if(!file)return;
- const card=input.closest('.candidate-editor-card');
- const message=card?.querySelector('[data-candidate-photo-message]');
- const urlField=card?.querySelector('[data-candidate-photo-url]');
- if(!file.type.startsWith('image/')){
-  if(message)message.textContent='Escolha um arquivo de imagem.';
-  input.value='';
-  return;
- }
- if(file.size>15*1024*1024){
-  if(message)message.textContent='A imagem deve ter até 15 MB.';
-  input.value='';
-  return;
- }
- try{
-  const source=await new Promise((resolve,reject)=>{
-   const reader=new FileReader();
-   reader.onload=()=>resolve(String(reader.result||''));
-   reader.onerror=()=>reject(new Error('Não foi possível ler o arquivo.'));
-   reader.readAsDataURL(file);
-  });
-  const image=await new Promise((resolve,reject)=>{
-   const img=new Image();
-   img.onload=()=>resolve(img);
-   img.onerror=()=>reject(new Error('Não foi possível abrir essa imagem.'));
-   img.src=source;
-  });
-  const maxSide=720,scale=Math.min(1,maxSide/Math.max(image.naturalWidth,image.naturalHeight));
-  const width=Math.max(1,Math.round(image.naturalWidth*scale));
-  const height=Math.max(1,Math.round(image.naturalHeight*scale));
-  const canvas=document.createElement('canvas');
-  canvas.width=width;canvas.height=height;
-  const ctx=canvas.getContext('2d');
-  if(!ctx)throw new Error('Seu navegador não conseguiu preparar a imagem.');
-  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height);
-  ctx.drawImage(image,0,0,width,height);
-  const optimized=canvas.toDataURL('image/jpeg',0.84);
-  if(!urlField)throw new Error('Campo de foto não encontrado.');
-  urlField.value=optimized;
-  updateCandidatePhotoPreview(urlField);
-  if(message)message.textContent='Foto carregada! Clique em Aplicar configurações para salvar.';
- }catch(error){
-  if(message)message.textContent=error.message||'Falha ao carregar a foto.';
-  input.value='';
- }
-}
 function renderCandidateEditor(){
  const count=Math.max(2,Math.min(10,Number($('candidateCount').value)||4));
  const oldNames=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')].map(x=>x.value);
  const oldColors=[...$('candidateEditor').querySelectorAll('[data-candidate-color]')].map(x=>x.value);
  const oldParties=[...$('candidateEditor').querySelectorAll('[data-candidate-party]')].map(x=>x.value);
- const oldPhotos=[...$('candidateEditor').querySelectorAll('[data-candidate-photo-url]')].map(x=>x.value);
  const names=oldNames.length?oldNames:config.candidates;
  const parties=oldParties.length?oldParties:config.candidateParties||[];
  const campaignColors=oldColors.length?oldColors:config.candidateColors||colors;
- const photos=oldPhotos.length?oldPhotos:config.candidatePhotos||[];
  $('candidateEditor').innerHTML=Array.from({length:count},(_,i)=>{
   const color=campaignColors[i]||colors[i%colors.length];
   const party=parties[i]||'';
-  const photo=normalizeCandidatePhoto(photos[i]||'');
   return `<div class="editor-card candidate-editor-card" style="border-top:5px solid ${color};background:${color}12">
    <div class="field"><label for="candidateName${i}">CANDIDATO ${i+1}</label>
     <input id="candidateName${i}" data-candidate-name="${i}" maxlength="45" value="${esc(names[i]??('Candidato '+(i+1)))}">
    </div><div class="field"><label for="candidateParty${i}">PARTIDO / SIGLA</label>
     <input id="candidateParty${i}" data-candidate-party="${i}" list="popularParties" maxlength="35" value="${esc(party)}" placeholder="Ex.: PL, PT, PSD">
-    <small class="candidate-number-preview" data-candidate-ballot-number>O número da urna será gerado pela legenda.</small>
-   </div>
-   <div class="candidate-photo-settings">
-    <div class="candidate-photo-preview" data-candidate-photo-preview>${photo?`<img src="${esc(photo)}" alt="Prévia da foto" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"><div class="candidate-photo-placeholder" style="display:none">FOTO INDISPONÍVEL</div>`:'<div class="candidate-photo-placeholder">SEM FOTO</div>'}</div>
-    <div class="candidate-photo-fields">
-     <label for="candidatePhotoFile${i}">FOTO DO CANDIDATO (OPCIONAL)</label>
-     <input id="candidatePhotoFile${i}" data-candidate-photo-file="${i}" type="file" accept="image/*">
-     <details class="candidate-extra-options">
-      <summary>Personalizar aparência (opcional)</summary>
-      <div class="field"><label for="candidateColor${i}">COR DO CANDIDATO</label>
-       <input id="candidateColor${i}" data-candidate-color="${i}" type="color" value="${color}" aria-label="Escolher cor de fundo do candidato ${i+1}" style="height:39px;padding:4px;cursor:pointer">
-      </div>
-      <input id="candidatePhotoUrl${i}" data-candidate-photo-url="${i}" type="text" maxlength="2500000" value="${esc(photo)}" placeholder="Ou cole o link direto da imagem (https://...)">
-      <div class="candidate-photo-actions">
-       <button type="button" class="candidate-photo-remove" data-remove-candidate-photo="${i}">REMOVER FOTO</button>
-       <span class="help" data-candidate-photo-message>Escolha uma foto do computador ou cole um link direto.</span>
-      </div>
-     </details>
-    </div>
+   </div><div class="field"><label for="candidateColor${i}">COR DE FUNDO DO CANDIDATO</label>
+    <input id="candidateColor${i}" data-candidate-color="${i}" type="color" value="${color}" aria-label="Escolher cor de fundo do candidato ${i+1}" style="height:39px;padding:4px;cursor:pointer">
    </div>
   </div>`;
  }).join('');
  renderAdvantageEditor();
- updatePrimaryBallotNumberPreviews();
 }
 function renderUnitEditor(){
  if($('geoScope')?.value!=='custom'){ $('unitEditor').innerHTML=''; $('unitCount').value=config.units.length; updateElectoratePreview(); return; }
@@ -1569,7 +917,6 @@ function renderAdvantageEditor(){
   const isPlaceholder=value=>/^Candidato\\s+\\d+$/i.test(value);
   return typed&&!isPlaceholder(typed)?typed:(saved&&!isPlaceholder(saved)?saved:'');
  });
- updateBulkAdvantageCandidateOptions(names);
  const rows=getAdvantageUnitsForEditor();
  const previous=new Map([...$('advantageEditor').querySelectorAll('[data-advantage]')].map((select,i)=>[
   select.dataset.advantageUnit||'',
@@ -1601,49 +948,6 @@ function renderAdvantageEditor(){
    '</div>'+
   '</div>';
  }).join('');
-}
-function updateBulkAdvantageCandidateOptions(names){
- const select=$('bulkAdvantageCandidate');
- if(!select)return;
- const previous=select.value;
- const options=names.map((candidate,index)=>candidate?'<option value="'+index+'">'+esc(candidate)+'</option>':'').join('');
- select.innerHTML='<option value="">Selecione um candidato</option>'+options;
- if(previous&&[...select.options].some(option=>option.value===previous))select.value=previous;
- else{
-  const first=[...select.options].find(option=>option.value!=='');
-  select.value=first?first.value:'';
- }
-}
-function applyBulkAdvantage(){
- const selects=[...$('advantageEditor').querySelectorAll('[data-advantage]')];
- const candidateSelect=$('bulkAdvantageCandidate');
- const candidateId=Number(candidateSelect?.value);
- const candidateName=candidateSelect?.selectedOptions?.[0]?.textContent||'';
- const message=$('bulkAdvantageMessage');
- if(!selects.length){message.textContent='Carregue primeiro a lista de unidades para distribuir as vantagens.';return}
- if(!candidateSelect||candidateSelect.value===''||!Number.isInteger(candidateId)||candidateId<0){
-  message.textContent='Selecione um candidato antes de aplicar a vantagem coletiva.';return;
- }
- const strength=$('bulkAdvantageStrength').value||'medium';
- const mode=$('bulkAdvantageScope').value;
- const chosen=new Set();
- if(mode==='half'){
-  const order=Array.from({length:selects.length},(_,index)=>index);
-  for(let i=order.length-1;i>0;i--){
-   const j=Math.floor(Math.random()*(i+1));
-   [order[i],order[j]]=[order[j],order[i]];
-  }
-  order.slice(0,Math.ceil(order.length/2)).forEach(index=>chosen.add(index));
- }else{
-  selects.forEach((_,index)=>chosen.add(index));
- }
- selects.forEach((select,index)=>{
-  select.value=chosen.has(index)?String(candidateId):'-1';
-  const strengthSelect=$('strength'+index);
-  if(strengthSelect)strengthSelect.value=strength;
- });
- const amount=chosen.size;
- message.textContent='Vantagem de '+candidateName+' aplicada em '+amount+' de '+selects.length+' unidade(s). '+(amount<selects.length?'As demais ficaram sem preferência. ':'')+'Agora você pode personalizar qualquer unidade individualmente abaixo.';
 }
 function parseDelimitedLine(line,delimiter){
  const cells=[];let value='',quoted=false;
@@ -1861,15 +1165,12 @@ async function updateGeoElectorate(){
 }
 async function updateGeoFields(){
  const scope=$('geoScope').value,uf=$('geoState').value;
- $('urnPrimaryOfficeField')?.classList.toggle('hidden',scope!=='custom');
  $('geoStateField').classList.toggle('hidden',scope==='custom'||scope==='presidential');
  $('geoRegionField').classList.toggle('hidden',true);
  $('geoCityField').classList.toggle('hidden',scope!=='city');
  $('geoElectorateField').classList.toggle('hidden',scope==='custom');
  $('manualUnitsBlock').classList.toggle('hidden',scope!=='custom');
  $('geoDataPreview').classList.toggle('hidden',scope==='custom');
- $('customElectionNameField')?.classList.toggle('hidden',scope!=='custom');
- $('customUnitLabelField')?.classList.toggle('hidden',scope!=='custom');
  if(scope==='presidential'){
   $('geoCityField').classList.add('hidden');
   $('geoDataPreview').classList.add('hidden');
@@ -1914,54 +1215,9 @@ function updateModeSettings(){
  $('pauseBtn').classList.toggle('hidden',mode!=='time');
  $('nextBulletinBtn').classList.toggle('hidden',mode!=='bulletins');
 }
-let currentSetupStep=1;
-let settingsDraftReady=false;
-function closeSettings(){
- $('settingsPanel').classList.add('hidden');
- document.querySelector('.settings-main-panel')?.classList.remove('entry-setup-mode');
- document.body.style.overflow='';
- $('toggleSettings').textContent='⚙ CONFIGURAR';
- $('newElectionBtn').textContent=settingsDraftReady?'↩ CONTINUAR CONFIGURAÇÃO':'＋ CONFIGURAR NOVA ELEIÇÃO';
-}
-function setSetupStep(step,scroll=true){
- currentSetupStep=Math.max(1,Math.min(3,Number(step)||1));
- document.querySelectorAll('[data-setup-step]').forEach(el=>{
-  let show=Number(el.dataset.setupStep)===currentSetupStep;
-  if(el.id==='manualUnitsBlock'&&$('geoScope')?.value!=='custom')show=false;
-  if(el.id==='timeSettings'&&$('countMode')?.value!=='time')show=false;
-  if(el.id==='bulletinSettings'&&$('countMode')?.value!=='bulletins')show=false;
-  el.classList.toggle('hidden',!show);
- });
- document.querySelectorAll('[data-setup-go]').forEach(button=>{
-  const n=Number(button.dataset.setupGo);
-  button.classList.toggle('active',n===currentSetupStep);
-  button.classList.toggle('done',n<currentSetupStep);
-  if(n===currentSetupStep)button.setAttribute('aria-current','step');
-  else button.removeAttribute('aria-current');
- });
- const back=$('easyStepBack'),next=$('easyStepNext'),help=$('easyStepHelp');
- if(back)back.disabled=currentSetupStep===1;
- if(next){
-  next.classList.toggle('hidden',currentSetupStep===3);
-  next.textContent=currentSetupStep===1?'Continuar: participação →':'Continuar: candidatos →';
- }
- if(help)help.textContent=[
-  'Comece escolhendo o tipo da eleição e o território.',
-  'Confira os locais e escolha como a apuração vai acontecer. Abstenção, brancos e nulos podem ficar em zero.',
-  'Cadastre os candidatos. Partido gera o número automaticamente; os dados serão copiados para a urna. Cargos extras são opcionais.'
- ][currentSetupStep-1];
- updatePrimaryBallotNumberPreviews();
- if(scroll){
-  const target=document.querySelector('[data-setup-step="'+currentSetupStep+'"]:not(.hidden)');
-  target?.scrollIntoView({behavior:'smooth',block:'start'});
- }
-}
 function openSettings(){
- document.querySelector('.settings-main-panel')?.classList.add('entry-setup-mode');
- document.body.style.overflow='hidden';
  $('settingsPanel').classList.remove('hidden');
- $('toggleSettings').textContent='CONFIGURAÇÃO ABERTA';
- if(settingsDraftReady){setSetupStep(currentSetupStep,false);return;}
+ $('toggleSettings').textContent='FECHAR CONFIGURAÇÕES';
  $('electionName').value=config.title;
  $('unitLabel').value=config.unitLabel;
  $('electionFormat').value=config.format;
@@ -1980,13 +1236,11 @@ function openSettings(){
  $('candidateEditor').innerHTML='';
  $('unitEditor').innerHTML='';
  renderCandidateEditor();renderUnitEditor();updateModeSettings();
- setSetupStep(1,false);
- settingsDraftReady=true;
- updateGeoFields().then(()=>{renderAdvantageEditor();setSetupStep(currentSetupStep,false)}).catch(error=>{$('settingsMessage').textContent='Não foi possível carregar os locais para as vantagens: '+error.message;});
+ updateGeoFields().then(()=>renderAdvantageEditor()).catch(error=>{$('settingsMessage').textContent='Não foi possível carregar os locais para as vantagens: '+error.message;});
 }
 async function setSettings(){
- if(timer||state.status==='running'||state.status==='waiting'||matrixCount()>0||state.stage!=='first'||urnTotalVotes()>0){
-  $('settingsMessage').textContent='Reinicie a apuração e zere os votos da urna antes de aplicar novas configurações.';
+ if(timer||state.status==='running'||state.status==='waiting'||matrixCount()>0||state.stage!=='first'){
+  $('settingsMessage').textContent='Reinicie a apuração antes de aplicar novas configurações.';
   return;
  }
  let title=$('electionName').value.trim();
@@ -1997,9 +1251,6 @@ async function setSettings(){
  const candidateNames=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')].map(x=>x.value.trim());
  const candidateColors=[...$('candidateEditor').querySelectorAll('[data-candidate-color]')].map((x,i)=>/^#[0-9a-fA-F]{6}$/.test(x.value)?x.value:colors[i%colors.length]);
  const candidateParties=[...$('candidateEditor').querySelectorAll('[data-candidate-party]')].map(x=>x.value.trim());
- const rawCandidatePhotos=[...$('candidateEditor').querySelectorAll('[data-candidate-photo-url]')].map(x=>x.value.trim());
- if(rawCandidatePhotos.some(photo=>photo&&!normalizeCandidatePhoto(photo))){$('settingsMessage').textContent='Uma das fotos não é válida. Envie uma imagem ou use um link que comece com http:// ou https://.';return;}
- const candidatePhotos=rawCandidatePhotos.map(normalizeCandidatePhoto);
  let unitNames=[...$('unitEditor').querySelectorAll('[data-unit-name]')].map(x=>x.value.trim());
  let capacities=[...$('unitEditor').querySelectorAll('[data-unit-voters]')].map(x=>Number(x.value));
  let geoUnits=null;
@@ -2038,8 +1289,6 @@ async function setSettings(){
  if(Math.round(capacities.reduce((a,b)=>a+b,0)*(1-abstentionPercent/100))<1){$('settingsMessage').textContent='A abstenção está alta demais: pelo menos um eleitor precisa comparecer.';return}
  const advantageByUnit=new Map([...$('advantageEditor').querySelectorAll('[data-advantage]')].map((select,i)=>[select.dataset.advantageUnit||'',{advantage:Number(select.value),strength:$('strength'+i)?.value||'medium'}]));
  const advantages=unitNames.map((name,i)=>advantageByUnit.get(name)||({advantage:-1,strength:'medium'}));
- if(!urnSyncPrimaryBallotFromSetup(geoScope,candidateNames,candidateParties,candidatePhotos))return;
- if(!urnSaveConfig())return;
  if(geoScope!=='custom'&&geoUnits?.length)geoUnits=geoUnits.map((u,i)=>({...u,advantage:advantages[i]?.advantage??u.advantage??-1,strength:advantages[i]?.strength??u.strength??'medium'}));
  unitsGeoUF=geoScope==='state'?geoUF:'';unitsGeoKind='CAPITAL';unitsGeoLetter='TODAS';
  config={
@@ -2048,7 +1297,7 @@ async function setSettings(){
   bulletinCount:mode==='bulletins'?bulletinCount:20,
   abstentionPercent,blankPercent,nullPercent,
   candidates:candidateNames,
-  candidateColors,candidateParties,candidatePhotos,
+  candidateColors,candidateParties,
   geo:{scope:geoScope,uf:geoUF,city:geoCity,year:2026,source:geoScope==='custom'?'manual':'TSE/TRE 2026 + IBGE municipal population allocation',estimated:geoScope!=='custom'},
   units:geoUnits||unitNames.map((name,i)=>({name,electorate:capacities[i],advantage:advantages[i]?.advantage??-1,strength:advantages[i]?.strength??'medium'}))
  };
@@ -2061,16 +1310,11 @@ async function setSettings(){
  if(config.format==='two'&&config.candidates.length===2){
   $('directRunoffQuestion').textContent='Você cadastrou '+config.candidates[0]+' e '+config.candidates[1]+'. Quer começar diretamente pelo segundo turno com esses dois candidatos?';
  }
- urnResizeTallies(true);ballotSession={active:false,done:false,currentIndex:0,unitIndex:0,number:'',choiceType:'',selections:[]};urnRenderConfig();
  $('mainTitle').textContent=config.title.toLocaleUpperCase('pt-BR');
  $('settingsMessage').textContent='Configurações aplicadas: '+config.candidates.length+' candidatos, '+config.units.length+' '+config.unitLabel.toLocaleLowerCase('pt-BR')+' e '+fmt(totalElectorate())+' eleitores.';
  $('electorateDisplay').textContent=fmt(totalElectorate())+' ELEITORES';
- settingsDraftReady=false;
- $('newElectionBtn').textContent='＋ CONFIGURAR NOVA ELEIÇÃO';
- $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ CONFIGURAR';
- document.querySelector('.settings-main-panel')?.classList.remove('entry-setup-mode');document.body.style.overflow='';
- currentPage='overview';lastUnitsRender=0;render();
- try{localStorage.setItem(SAVE_KEY,JSON.stringify(snapshot()));$('continueSavedBtn').disabled=false;}catch(e){}
+ $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES';
+ render();
 }
 function formatClock(ms){
  const sec=Math.ceil(Math.max(0,ms)/1000),h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
@@ -2327,41 +1571,18 @@ function renderWinnerMap(){
   return {u,i,leader,valid,color:leader&&valid>0?candidateColor(leader.id):'#dce5ed'};
  });
  const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city',isPresidential=config.geo?.scope==='presidential';
- const title=isPresidential?(presidentialMapMode==='states'?'MAPA DOS ESTADOS — PRESIDÊNCIA DA REPÚBLICA':'MAPA DOS MUNICÍPIOS — PRESIDÊNCIA DA REPÚBLICA'):isState?'MAPA DOS MUNICÍPIOS — '+(stateNames[config.geo.uf]||config.geo.uf):isCity?'MAPA DAS ZONAS ELEITORAIS — '+(config.geo.city||'Município'):'MAPA GEOGRÁFICO DOS RESULTADOS';
+ const title=isPresidential?'MAPA NACIONAL — PRESIDÊNCIA DA REPÚBLICA':isState?'MAPA DOS MUNICÍPIOS — '+(stateNames[config.geo.uf]||config.geo.uf):isCity?'MAPA DAS ZONAS ELEITORAIS — '+(config.geo.city||'Município'):'MAPA GEOGRÁFICO DOS RESULTADOS';
  const winners={};rows.forEach(r=>{if(r.leader&&r.valid>0)winners[r.leader.id]=(winners[r.leader.id]||0)+1});
- const unitLabel=isPresidential?(presidentialMapMode==='states'?'estados':'municípios'):isState?'municípios':isCity?'zonas':'áreas';
- const legend=ids.map(id=>'<span class="winner-map-legend-item"><i class="winner-map-swatch" style="background:'+candidateColor(id)+'"></i>'+esc(config.candidates[id])+' · '+(winners[id]||0)+' '+unitLabel+'</span>').join('');
- const explanation=isPresidential?(presidentialMapMode==='states'?'Cada estado recebe a cor do candidato que lidera na apuração estadual.':'Cada município recebe a cor do líder do seu estado; o tom claro/escuro representa a margem estadual, não uma apuração municipal independente.'):isState?'Zoom automático no estado selecionado: cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.';
- const presidentialControls=isPresidential?'<div class="presidential-map-controls" role="group" aria-label="Visualização do mapa presidencial"><button type="button" class="btn '+(presidentialMapMode==='states'?'active':'')+'" data-map-mode="states" aria-pressed="'+(presidentialMapMode==='states')+'">🇧🇷 Ver estados</button><button type="button" class="btn '+(presidentialMapMode==='municipalities'?'active':'')+'" data-map-mode="municipalities" aria-pressed="'+(presidentialMapMode==='municipalities')+'">🏙️ Ver municípios</button></div>':'';
- return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">'+explanation+'</div></div><b>'+rows.length+' '+unitLabel+'</b></div>'+presidentialControls+'<div class="winner-map-legend">'+legend+'</div><div class="winner-map-sub" style="margin:0 0 8px">Use o botão +/− ou a rodinha do mouse para dar zoom. Clique e arraste o mapa para navegar; ↺ restaura a visão inicial.</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
+ const legend=ids.map(id=>'<span class="winner-map-legend-item"><i class="winner-map-swatch" style="background:'+candidateColor(id)+'"></i>'+esc(config.candidates[id])+' · '+(winners[id]||0)+' áreas</span>').join('');
+ return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">'+(isPresidential?'Cada estado recebe a cor do candidato que está liderando nele.':isState?'Zoom automático no estado selecionado: cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.')+'</div></div><b>'+rows.length+(isPresidential?' estados':isState?' municípios':' áreas')+'</b></div><div class="winner-map-legend">'+legend+'</div><div class="winner-map-sub" style="margin:0 0 8px">Use o botão +/− ou a rodinha do mouse para dar zoom. Clique e arraste o mapa para navegar; ↺ restaura a visão inicial.</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
 }
-let winnerMapTopoPromise=null,winnerMapZonesPromise=null,winnerMapStatesPromise=null,winnerMapRenderToken=0;
-let presidentialMapMode='states';
-const WINNER_MAP_STATES_URL='./mapa-brasil-estados.svg';
-const WINNER_MAP_TOPO_URL='./brasil.topo.json';
-const WINNER_MAP_ZONES_URL='./zonas.json';
-const WINNER_MAP_TOPO_FALLBACK_URL='https://cdn.jsdelivr.net/gh/bpinheiroms/open-apuracao-brazil@main/public/data/brasil.topo.json';
-const WINNER_MAP_ZONES_FALLBACK_URL='https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/zonas.json';
-const WINNER_MAP_ZONES_CDN_URL='https://cdn.jsdelivr.net/gh/bpinheiroms/open-apuracao-brazil@main/public/data/zonas.json';
+let winnerMapTopoPromise=null,winnerMapZonesPromise=null,winnerMapRenderToken=0;
+const WINNER_MAP_TOPO_URL='https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/brasil.topo.json';
+const WINNER_MAP_ZONES_URL='https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/zonas.json';
 async function winnerMapJson(url){
- const sources=url===WINNER_MAP_TOPO_URL
-  ?[url,WINNER_MAP_TOPO_FALLBACK_URL,'https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/brasil.topo.json']
-  :url===WINNER_MAP_ZONES_URL
-   ?[url,WINNER_MAP_ZONES_FALLBACK_URL,WINNER_MAP_ZONES_CDN_URL]
-   :[url];
- let lastError=null;
- for(const source of sources){
-  try{
-   const response=await fetch(source,{cache:'no-cache'});
-   if(!response.ok)throw new Error('HTTP '+response.status);
-   const data=await response.json();
-   if(!data)throw new Error('Arquivo geográfico inválido');
-   if(url===WINNER_MAP_TOPO_URL&&(!Array.isArray(data.arcs)||!data.objects?.municipios?.geometries))throw new Error('Malha municipal inválida');
-   if(url===WINNER_MAP_ZONES_URL&&(!data.m||typeof data.m!=='object'))throw new Error('Base de zonas eleitorais inválida');
-   return data;
-  }catch(error){lastError=error}
- }
- throw new Error('Não foi possível carregar a malha geográfica. '+(lastError?.message||'Verifique sua conexão.'));
+ const response=await fetch(url,{cache:'force-cache'});
+ if(!response.ok)throw new Error('Falha ao carregar a geometria (HTTP '+response.status+').');
+ return response.json();
 }
 function winnerMapTopology(){
  if(!winnerMapTopoPromise)winnerMapTopoPromise=winnerMapJson(WINNER_MAP_TOPO_URL).then(decodeWinnerMapTopology).catch(error=>{winnerMapTopoPromise=null;throw error});
@@ -2414,27 +1635,13 @@ function winnerMapShapeInfo(index,ids){
  if(!leader)return {color:'#cbd5e1',description:'Sem votos apurados'};
  return {color:candidateColor(leader.id),description:'Liderando: '+config.candidates[leader.id]+' · '+percentage(leader.v,valid)};
 }
-function winnerMapMunicipalityFill(index,ids){
- const info=winnerMapShapeInfo(index,ids);
- if(index==null||index<0||info.color==='#cbd5e1')return info.color;
- const values=unitTotals(index),valid=values.reduce((sum,value)=>sum+value,0),rank=sortedCandidates(values,ids);
- if(!valid||!rank.length)return '#cbd5e1';
- const margin=Math.max(0,(rank[0].v-(rank[1]?.v||0))/valid);
- const strength=Math.max(.24,Math.min(.94,.24+margin*2.2));
- const match=info.color.match(/^#([0-9a-f]{6})$/i);
- if(!match)return info.color;
- const rgb=[0,2,4].map(offset=>parseInt(match[1].slice(offset,offset+2),16));
- return '#'+rgb.map(value=>Math.round(255-(255-value)*strength).toString(16).padStart(2,'0')).join('');
-}
-function winnerMapSvg(pathRows,viewBox,label,shadeByMargin=false){
+function winnerMapSvg(pathRows,viewBox,label){
  const vb=[viewBox.x,viewBox.y,viewBox.w,viewBox.h].join(' ');
  const paths=pathRows.map(row=>{
-  const ids=activeCandidateIds(),info=winnerMapShapeInfo(row.index,ids);
-  const fill=shadeByMargin?winnerMapMunicipalityFill(row.index,ids):info.color;
+  const info=winnerMapShapeInfo(row.index,activeCandidateIds());
   const title=esc(row.name+' — '+info.description);
-  
   const index=row.index==null?'':' data-map-unit="'+row.index+'" tabindex="0" role="button"';
-  return '<path class="winner-map-shape" d="'+row.d+'" fill="'+fill+'" fill-rule="evenodd"'+index+' aria-label="'+title+'"><title>'+title+'</title></path>';
+  return '<path class="winner-map-shape" d="'+row.d+'" fill="'+info.color+'" fill-rule="evenodd"'+index+' aria-label="'+title+'"><title>'+title+'</title></path>';
  }).join('');
  return '<svg class="winner-map-svg" xmlns="http://www.w3.org/2000/svg" viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet" role="group" aria-label="'+esc(label)+'">'+paths+'</svg>';
 }
@@ -2498,70 +1705,10 @@ function attachWinnerMapInteractions(el){
 }
 async function initWinnerGeoMap(){
  const el=$('winnerGeoMap');if(!el)return;
- el.closest('.winner-map-panel')?.querySelectorAll('[data-map-mode]').forEach(button=>button.addEventListener('click',()=>{if(button.dataset.mapMode===presidentialMapMode)return;presidentialMapMode=button.dataset.mapMode;renderUnits();}));
  const token=++winnerMapRenderToken,status=$('winnerGeoStatus');
  const isState=config.geo?.scope==='state',isCity=config.geo?.scope==='city',isPresidential=config.geo?.scope==='presidential';
  if(!isState&&!isCity&&!isPresidential){status.textContent='Escolha um tipo de eleição geográfica nas configurações para abrir o mapa.';return;}
  try{
-  if(isPresidential&&presidentialMapMode==='states'){
-   status.textContent='Carregando o mapa dos 26 estados e do Distrito Federal…';
-   if(!winnerMapStatesPromise){
-    winnerMapStatesPromise=fetch(WINNER_MAP_STATES_URL,{cache:'no-cache'}).then(response=>{
-     if(!response.ok)throw new Error('HTTP '+response.status);
-     return response.text();
-    }).then(source=>{
-     const doc=new DOMParser().parseFromString(source,'image/svg+xml');
-     if(doc.querySelector('parsererror')||doc.documentElement?.localName!=='svg'||doc.querySelectorAll('path[data-uf]').length!==27)throw new Error('O arquivo do mapa estadual está inválido ou incompleto.');
-     return source;
-    }).catch(error=>{winnerMapStatesPromise=null;throw error});
-   }
-   const source=await winnerMapStatesPromise;
-   if(token!==winnerMapRenderToken||!$('winnerGeoMap'))return;
-   const doc=new DOMParser().parseFromString(source,'image/svg+xml');
-   const svg=doc.documentElement;
-   const byUf=new Map();
-   config.units.forEach((unit,index)=>{
-    const uf=String(unit.uf||'').toUpperCase();
-    if(uf)byUf.set(uf,index);
-   });
-   Object.keys(stateNames).forEach(uf=>{
-    if(byUf.has(uf))return;
-    const index=config.units.findIndex(unit=>normalizeCity(unit.name)===normalizeCity(stateNames[uf]));
-    if(index>=0)byUf.set(uf,index);
-   });
-   const ids=activeCandidateIds();
-   const statePaths=[...svg.querySelectorAll('path[data-uf]')];
-   statePaths.forEach(path=>{
-    const uf=String(path.getAttribute('data-uf')||'').toUpperCase();
-    const index=byUf.has(uf)?byUf.get(uf):null;
-    const info=winnerMapShapeInfo(index,ids);
-    const stateName=path.getAttribute('data-nome')||stateNames[uf]||uf;
-    path.setAttribute('fill',info.color);
-    path.setAttribute('class','winner-map-shape');
-    path.setAttribute('stroke','#ffffff');
-    path.setAttribute('stroke-width','2.8');
-    path.setAttribute('vector-effect','non-scaling-stroke');
-    if(index!==null){
-     path.setAttribute('data-map-unit',String(index));
-     path.setAttribute('tabindex','0');
-     path.setAttribute('role','button');
-    }
-    const label=stateName+' ('+uf+') — '+info.description;
-    path.setAttribute('aria-label',label);
-    let tip=path.querySelector('title');
-    if(!tip){tip=doc.createElementNS('http://www.w3.org/2000/svg','title');path.appendChild(tip);}
-    tip.textContent=label;
-   });
-   svg.setAttribute('class','winner-map-svg winner-map-state-svg');
-   svg.setAttribute('preserveAspectRatio','xMidYMid meet');
-   svg.setAttribute('role','group');
-   svg.setAttribute('aria-label','Mapa do Brasil dividido por estados, colorido conforme a liderança da apuração presidencial');
-   el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button><button type="button" data-map-reset aria-label="Voltar ao enquadramento inicial">↺</button></div>'+new XMLSerializer().serializeToString(svg);
-   attachWinnerMapInteractions(el);
-   const linked=statePaths.filter(path=>path.hasAttribute('data-map-unit')).length;
-   status.textContent='Mapa nacional pronto: 26 estados e o Distrito Federal. '+linked+' unidades federativas vinculadas aos resultados; a cor de cada estado acompanha o candidato que lidera nele.';
-   return;
-  }
   status.textContent='Preparando os limites geográficos…';
   const topology=await winnerMapTopology();
   if(token!==winnerMapRenderToken||!$('winnerGeoMap'))return;
@@ -2578,10 +1725,10 @@ async function initWinnerGeoMap(){
    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
    rows.forEach(row=>{const values=row.d.match(/-?[0-9]+(?:\.[0-9]+)?/g)||[];for(let i=0;i<values.length;i+=2){const x=Number(values[i]),y=Number(values[i+1]);minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}});
    const viewBox=winnerMapViewBox(maxX-minX,maxY-minY);viewBox.x+=minX;viewBox.y+=minY;
-   el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button><button type="button" data-map-reset aria-label="Voltar ao enquadramento inicial">↺</button></div>'+winnerMapSvg(rows,viewBox,isPresidential?'Mapa nacional por municípios':'Mapa de municípios do estado selecionado',isPresidential);
+   el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button><button type="button" data-map-reset aria-label="Voltar ao enquadramento inicial">↺</button></div>'+winnerMapSvg(rows,viewBox,isPresidential?'Mapa nacional por estado':'Mapa de municípios do estado selecionado');
    attachWinnerMapInteractions(el);
    const colored=rows.filter(row=>row.index!=null).length;
-   status.textContent=isPresidential?'Mapa municipal do Brasil: '+rows.length.toLocaleString('pt-BR')+' municípios. O líder e a margem são herdados do resultado estadual; tons claros indicam disputa apertada e tons escuros indicam vantagem maior.': 'Zoom automático no estado '+(stateNames[uf]||uf)+': '+rows.length.toLocaleString('pt-BR')+' municípios exibidos, '+colored+' vinculados aos resultados da apuração. Malha municipal baseada no IBGE, via Open Apuração Brazil.';
+   status.textContent=isPresidential?'Mapa do Brasil com '+rows.length.toLocaleString('pt-BR')+' municípios, agrupados pelas 27 unidades da Federação. Cada município recebe a cor do líder no respectivo estado.': 'Zoom automático no estado '+(stateNames[uf]||uf)+': '+rows.length.toLocaleString('pt-BR')+' municípios exibidos, '+colored+' vinculados aos resultados da apuração. Malha municipal baseada no IBGE, via Open Apuração Brazil.';
    return;
   }
   const zones=await winnerMapZones();
@@ -2625,8 +1772,7 @@ async function initWinnerGeoMap(){
   status.innerHTML='Zonas aproximadas a partir dos locais de votação; <b>não são limites oficiais do TSE</b>. Dados geográficos do <a href="https://github.com/bpinheiroms/open-apuracao-brazil" target="_blank" rel="noopener noreferrer">Open Apuração Brazil</a>. Clique em uma zona para destacar o resultado correspondente.';
  }catch(error){
   if(token!==winnerMapRenderToken)return;
-  console.error('Falha ao montar o mapa eleitoral:',error);
-  status.textContent='Erro ao montar o mapa: '+(error?.message||String(error))+' Confira a conexão e atualize a página.';
+  status.textContent='Não foi possível carregar o mapa agora. Confira a conexão e tente novamente.';
  }
 }
 let unitsGeoKind='CAPITAL',unitsGeoLetter='TODAS',unitsGeoUF='';
@@ -2660,10 +1806,7 @@ function renderUnits(){
   </div>`;
  }).join('');
  $('unitResults').innerHTML=filters+renderWinnerMap()+cards;
- initWinnerGeoMap().catch(error=>{
-  const status=$('winnerGeoStatus');
-  if(status)status.textContent='Não foi possível desenhar o mapa: '+(error?.message||'erro desconhecido')+'. Atualize a página e tente novamente.';
- });
+ initWinnerGeoMap();
  $('unitResults').querySelectorAll('[data-map-unit]').forEach(button=>button.addEventListener('click',()=>{const target=$('map-unit-'+button.dataset.mapUnit);target?.scrollIntoView({behavior:'smooth',block:'center'});target?.animate([{outline:'3px solid #4d9ee9'},{outline:'3px solid transparent'}],{duration:1100});}));
  $('unitResults').querySelectorAll('[data-result-kind]').forEach(button=>button.addEventListener('click',()=>{unitsGeoKind=button.dataset.resultKind;unitsGeoLetter='TODAS';renderUnits();}));
  $('unitResults').querySelectorAll('[data-result-letter]').forEach(button=>button.addEventListener('click',()=>{unitsGeoLetter=button.dataset.resultLetter;renderUnits();}));
@@ -2701,14 +1844,14 @@ function renderUnits(){
  }else{$('mathNotice').classList.add('hidden')}
 }
 function render(){
- renderClockAndProgress();renderOverview();urnRenderMachine();urnRenderResults();
+ renderClockAndProgress();renderOverview();
  if(currentPage==='units'&&Date.now()-lastUnitsRender>1000){renderUnits();lastUnitsRender=Date.now();}
  document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===currentPage));
  $('page-overview').classList.toggle('hidden',currentPage!=='overview');
  $('page-units').classList.toggle('hidden',currentPage!=='units');
 }
 function snapshot(){
- return {version:1,savedAt:new Date().toISOString(),config,state:{...state,status:state.status==='running'?'paused':state.status,matrix:state.matrix.map(r=>r.slice()),finalists:state.finalists.slice(),firstResult:state.firstResult?.slice()??null,directRunoff:!!state.directRunoff},ballotElections,urnTallies,urnPeopleByUnit};
+ return {version:1,savedAt:new Date().toISOString(),config,state:{...state,status:state.status==='running'?'paused':state.status,matrix:state.matrix.map(r=>r.slice()),finalists:state.finalists.slice(),firstResult:state.firstResult?.slice()??null,directRunoff:!!state.directRunoff}};
 }
 function saveGame(){
  const data=snapshot(),json=JSON.stringify(data,null,2);
@@ -2731,7 +1874,6 @@ function validateLoaded(data){
  if(!Number.isFinite(abst)||abst<0||abst>99.9||!Number.isFinite(blank)||blank<0||blank>100||!Number.isFinite(nul)||nul<0||nul>100||blank+nul>100)throw new Error('Percentuais de abstenção, brancos ou nulos inválidos.');
  if(Math.round(sum*(1-abst/100))<1)throw new Error('A porcentagem de abstenção deixa a eleição sem eleitores participantes.');
  if(!Array.isArray(s.matrix)||s.matrix.length!==c.candidates.length||s.matrix.some(r=>!Array.isArray(r)||r.length!==c.units.length))throw new Error('Resultados salvos inválidos.');
- if(data.ballotElections!==undefined&&(!Array.isArray(data.ballotElections)||data.ballotElections.some(e=>!URN_OFFICES[e.office]||!Array.isArray(e.candidates)||e.candidates.length<2||e.candidates.length>10)))throw new Error('Dados das eleições da urna inválidos.');
 }
 function applyLoaded(data){
  validateLoaded(data);stopTimer();
@@ -2739,51 +1881,26 @@ function applyLoaded(data){
  if(!Array.isArray(config.candidateColors)||config.candidateColors.length!==config.candidates.length){
   config.candidateColors=config.candidates.map((_,i)=>colors[i%colors.length]);
  }
- if(!Array.isArray(config.candidatePhotos))config.candidatePhotos=config.candidates.map(()=> '');
- config.candidatePhotos=config.candidates.map((_,i)=>normalizeCandidatePhoto(config.candidatePhotos[i]||''));
  config.abstentionPercent=Number(config.abstentionPercent)||0;
  config.blankPercent=Number(config.blankPercent)||0;
  config.nullPercent=Number(config.nullPercent)||0;
  state=JSON.parse(JSON.stringify(data.state));
- ballotElections=Array.isArray(data.ballotElections)?JSON.parse(JSON.stringify(data.ballotElections)):[];
- urnTallies=data.urnTallies&&typeof data.urnTallies==='object'?JSON.parse(JSON.stringify(data.urnTallies)):{};urnPeopleByUnit=data.urnPeopleByUnit&&typeof data.urnPeopleByUnit==='object'?JSON.parse(JSON.stringify(data.urnPeopleByUnit)):{};
- ballotElections.forEach(e=>{const meta=URN_OFFICES[e.office];e.digits=meta.digits;e.label=meta.label;e.type=meta.type;e.candidates.forEach(c=>{const p=urnPartyBySigla(c.party);c.partyNumber=c.partyNumber||p?.code||'';c.party=p?.sigla||c.party||'';c.photo=normalizeCandidatePhoto(c.photo||'');c.vicePartyNumber=c.vicePartyNumber||urnPartyBySigla(c.viceParty)?.code||'';c.vicePhoto=normalizeCandidatePhoto(c.vicePhoto||'');c.suplente1Photo=normalizeCandidatePhoto(c.suplente1Photo||'');c.suplente2Photo=normalizeCandidatePhoto(c.suplente2Photo||'')})});
- urnResizeTallies(false);ballotSession={active:false,done:false,currentIndex:0,unitIndex:0,number:'',choiceType:'',selections:[]};
  if(!Array.isArray(state.processedByUnit))state.processedByUnit=config.units.map((u,i)=>state.matrix.reduce((sum,row)=>sum+(row[i]||0),0));
  if(!Array.isArray(state.blankByUnit))state.blankByUnit=config.units.map(()=>0);
  if(!Array.isArray(state.nullByUnit))state.nullByUnit=config.units.map(()=>0);
  if(state.status==='running')state.status='paused';
- settingsDraftReady=false;
- $('newElectionBtn').textContent='＋ CONFIGURAR NOVA ELEIÇÃO';
- $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ CONFIGURAR';
- document.querySelector('.settings-main-panel')?.classList.remove('entry-setup-mode');document.body.style.overflow='';
+ $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES';
  $('saveMessage').textContent='Jogo carregado. A apuração foi recuperada e está pausada; clique em retomar ou no próximo boletim.';
+ openSettings();$('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES';
  render();
 }
 function bindEvents(){
- $('newElectionBtn').addEventListener('click',()=>{
-  if(settingsDraftReady){openSettings();return}
-  const hasProgress=!!timer||matrixCount()>0||urnTotalVotes()>0||state.status!=='ready';
-  if(hasProgress&&!confirm('Começar uma nova eleição? O andamento e os votos atuais serão zerados.'))return;
-  stopTimer();resetElection();urnResizeTallies(true);settingsDraftReady=false;
-  $('newElectionBtn').textContent='＋ CONFIGURAR NOVA ELEIÇÃO';
-  ballotSession={active:false,done:false,currentIndex:0,unitIndex:0,number:'',choiceType:'',selections:[]};
-  urnRenderMachine();urnRenderResults();openSettings();
+ $('toggleSettings').addEventListener('click',()=>{
+  if($('settingsPanel').classList.contains('hidden'))openSettings();
+  else{$('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES'}
  });
- $('toggleSettings').addEventListener('click',()=>openSettings());
- $('closeSetupBtn').addEventListener('click',closeSettings);
- $('toggleUrnPanel').addEventListener('click',()=>{
-  const panel=$('urnPanel'),opening=panel.classList.contains('hidden');
-  panel.classList.toggle('hidden',!opening);
-  $('toggleUrnPanel').textContent=opening?'✕ FECHAR URNA ELETRÔNICA':'🗳 ABRIR URNA ELETRÔNICA';
-  if(opening)panel.scrollIntoView({behavior:'smooth',block:'start'});
- });
- document.querySelectorAll('[data-setup-go]').forEach(button=>button.addEventListener('click',()=>setSetupStep(button.dataset.setupGo)));
- $('easyStepBack').addEventListener('click',()=>setSetupStep(currentSetupStep-1));
- $('easyStepNext').addEventListener('click',()=>setSetupStep(currentSetupStep+1));
- $('countMode').addEventListener('change',()=>{updateModeSettings();setSetupStep(currentSetupStep,false)});
- $('geoScope').addEventListener('change',async()=>{geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';await updateGeoFields();renderUnitEditor();renderAdvantageEditor();updatePrimaryBallotNumberPreviews();setSetupStep(currentSetupStep,false);});
- $('urnPrimaryOfficeSelect').addEventListener('change',updatePrimaryBallotNumberPreviews);
+ $('countMode').addEventListener('change',updateModeSettings);
+ $('geoScope').addEventListener('change',async()=>{geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';await updateGeoFields();renderUnitEditor();renderAdvantageEditor();});
  $('geoState').addEventListener('change',async()=>{
   geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';
   if($('geoScope').value==='city')await loadMunicipalities($('geoState').value);
@@ -2792,7 +1909,7 @@ function bindEvents(){
  });
  $('geoRegion').addEventListener('change',updateGeoElectorate);
  $('geoCity').addEventListener('change',async()=>{await updateGeoElectorate();renderAdvantageEditor();});
- $('applyBulkAdvantageBtn').addEventListener('click',applyBulkAdvantage);
+ $('applyAdvantagesLiveBtn').addEventListener('click',applyLiveAdvantages);
  $('candidateCount').addEventListener('change',()=>{
   const n=Number($('candidateCount').value);
   if(Number.isInteger(n)&&n>=2&&n<=10)renderCandidateEditor();
@@ -2801,25 +1918,7 @@ function bindEvents(){
   const n=Number($('unitCount').value);
   if(Number.isInteger(n)&&n>=1&&n<=50)renderUnitEditor();
  });
- $('candidateEditor').addEventListener('input',e=>{
-  if(e.target.matches('[data-candidate-photo-url]'))updateCandidatePhotoPreview(e.target);
-  updatePrimaryBallotNumberPreviews();
-  renderAdvantageEditor();
- });
- $('candidateEditor').addEventListener('change',e=>{
-  if(e.target.matches('[data-candidate-photo-file]'))loadCandidatePhotoFile(e.target);
- });
- $('candidateEditor').addEventListener('click',e=>{
-  const remove=e.target.closest('[data-remove-candidate-photo]');
-  if(!remove)return;
-  const card=remove.closest('.candidate-editor-card');
-  const url=card?.querySelector('[data-candidate-photo-url]');
-  const file=card?.querySelector('[data-candidate-photo-file]');
-  const message=card?.querySelector('[data-candidate-photo-message]');
-  if(url){url.value='';updateCandidatePhotoPreview(url);}
-  if(file)file.value='';
-  if(message)message.textContent='Foto removida. Clique em Aplicar configurações para confirmar.';
- });
+ $('candidateEditor').addEventListener('input',renderAdvantageEditor);
  $('unitEditor').addEventListener('input',e=>{
   if(e.target.matches('[data-unit-voters]'))updateElectoratePreview();
   if(e.target.matches('[data-unit-name]'))renderAdvantageEditor();
@@ -2829,28 +1928,6 @@ function bindEvents(){
   $('toggleAdvantages').textContent=$('advantagesPanel').classList.contains('hidden')?'＋ PREFERÊNCIAS POR LOCAL (OPCIONAL)':'－ OCULTAR PREFERÊNCIAS';
  });
  $('applyBtn').addEventListener('click',setSettings);
-
- $('urnAddOffice').addEventListener('click',urnAddElection);
- $('urnSuggestOffices').addEventListener('click',urnSuggestOffices);
- $('urnSenateSeats').addEventListener('change',()=>{
-  const senate=ballotElections.find(e=>e.office==='senador');
-  if(senate&&urnTotalVotes()===0){senate.seats=Number($('urnSenateSeats').value)||1;urnRenderMachine();}
- });
- $('urnSaveConfig').addEventListener('click',urnSaveConfig);
- $('urnResetVotes').addEventListener('click',urnResetVotes);
- $('urnElectionEditor').addEventListener('change',e=>{if(e.target.matches('[data-urn-photo-file]'))urnHandleEditorPhoto(e.target);if(e.target.matches('[data-urn-party]'))urnUpdateAutomaticNumbers(e.target.closest('[data-urn-election]'));});
- $('urnElectionEditor').addEventListener('input',e=>{if(e.target.matches('[data-urn-photo-url]'))urnUpdatePhotoPreview(e.target)});
- $('urnElectionEditor').addEventListener('click',e=>{const remove=e.target.closest('[data-urn-remove]');if(!remove||urnTotalVotes()>0)return;const card=remove.closest('[data-urn-election]');ballotElections=ballotElections.filter(x=>x.id!==card.dataset.urnElection);urnRenderConfig();render()});
- $('urnStartBtn').addEventListener('click',()=>{if(urnTotalVotes()>0)urnStartBallot();else if(urnSaveConfig())urnStartBallot()});
- $('urnNextBtn').addEventListener('click',()=>{ballotSession={active:false,done:false,currentIndex:0,unitIndex:ballotSession.unitIndex,number:'',choiceType:'',selections:[]};urnRenderMachine()});
- $('urnUnitSelect').addEventListener('change',e=>{ballotSession.unitIndex=Number(e.target.value)||0});
- $('urnNumberInput').addEventListener('input',e=>urnNextNumber(e.target.value));
- $('urnNumberInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();urnConfirmChoice()}});
- $('urnKeyboard').addEventListener('click',e=>{const b=e.target.closest('[data-urn-key]');if(!b)return;urnNextNumber(ballotSession.number+b.dataset.urnKey)});
- $('urnCorrectBtn').addEventListener('click',urnCorrect);
- $('urnBlankBtn').addEventListener('click',urnChooseBlank);
- $('urnConfirmBtn').addEventListener('click',urnConfirmChoice);
-
  $('startBtn').addEventListener('click',startTimed);
  $('pauseBtn').addEventListener('click',pauseTimed);
  $('nextBulletinBtn').addEventListener('click',nextBulletin);
@@ -2878,34 +1955,11 @@ function bindEvents(){
   currentPage=b.dataset.page;lastUnitsRender=0;render();
  }));
 }
-function moveUrnSetupIntoEntry(){
- const slot=$('entryUrnConfigSlot'),panel=$('urnPanel');
- if(!slot||!panel)return;
- const top=panel.querySelector('.urn-config-top');
- const message=$('urnConfigMessage'),editor=$('urnElectionEditor');
- const actions=panel.querySelector('.urn-config-actions');
- const save=$('urnSaveConfig'),reset=$('urnResetVotes');
- const optional=document.createElement('details');
- optional.className='simple-extra-offices';
- optional.id='extraUrnOffices';
- const summary=document.createElement('summary');
- summary.textContent='Adicionar outros cargos à urna (opcional)';
- optional.appendChild(summary);
- [top,message,editor,save].forEach(node=>{if(node)optional.appendChild(node)});
- slot.appendChild(optional);
- const resultsRow=panel.querySelector('.urn-results-head .row');
- if(reset&&resultsRow)resultsRow.appendChild(reset);
- if(actions)actions.remove();
- panel.querySelector('.urn-divider')?.remove();
- if(save)save.textContent='SALVAR CARGOS DA URNA';
-}
 function initialize(){
- moveUrnSetupIntoEntry();
  resetRoundTallies();
  $('mainTitle').textContent=config.title;
  $('unitCount').value=config.units.length;
  $('candidateCount').value=config.candidates.length;
- urnRenderConfig();
  render();
  bindEvents();
  try{$('continueSavedBtn').disabled=!localStorage.getItem(SAVE_KEY)}catch(e){$('continueSavedBtn').disabled=true}
@@ -2913,240 +1967,5 @@ function initialize(){
 initialize();
 })();
 </script>
-
-<script id="welcome-screen-behavior">
-(()=>{
- const screen=document.getElementById('welcomeScreen');
- if(!screen)return;
- const close=()=>{
-  screen.hidden=true;
-  screen.style.display='none';
-  screen.setAttribute('aria-hidden','true');
-  document.body.style.overflow='';
- };
- const enterSetup=()=>{
-  close();
-  const settings=document.getElementById('settingsPanel');
-  const toggle=document.getElementById('toggleSettings');
-  if(settings&&settings.classList.contains('hidden')&&toggle)toggle.click();
-  document.querySelector('.settings-main-panel')?.scrollIntoView({behavior:'smooth',block:'start'});
- };
- const activate=(event)=>{
-  const button=event.target.closest&&event.target.closest('#welcomeStart,#welcomeContinue');
-  if(!button)return;
-  event.preventDefault();
-  event.stopPropagation();
-  if(button.id==='welcomeStart'){enterSetup();return;}
-  const saved=document.getElementById('continueSavedBtn');
-  if(button.disabled||!saved||saved.disabled)return;
-  close();
-  saved.click();
- };
- const resume=document.getElementById('welcomeContinue');
- const saved=document.getElementById('continueSavedBtn');
- if(resume&&saved){
-  resume.disabled=!!saved.disabled;
-  if(resume.disabled)resume.title='Nenhum jogo salvo encontrado neste navegador.';
- }
- document.body.style.overflow='hidden';
- screen.style.pointerEvents='auto';
- screen.style.zIndex='2147483000';
- screen.addEventListener('pointerup',activate,true);
- screen.addEventListener('click',activate,true);
- screen.addEventListener('keydown',event=>{
-  if(event.key==='Enter'||event.key===' '){
-   const button=event.target.closest&&event.target.closest('#welcomeStart,#welcomeContinue');
-   if(button){event.preventDefault();activate(event);}
-  }
- },true);
-})();
-</script>
-<style>
-.urn-panel{overflow:hidden}.urn-live-label{font-size:11px;font-weight:900;color:#276c55;background:#e7f6ef;border-radius:30px;padding:8px 11px;white-space:nowrap}.urn-config-top{display:grid;grid-template-columns:minmax(150px,1fr) minmax(130px,.6fr) auto;gap:10px;align-items:end;margin:16px 0 8px}.urn-config-top .btn{min-height:42px}.urn-election-list{display:grid;gap:12px;margin-top:12px}.urn-election-card{border:1px solid #d8e3f0;border-radius:15px;padding:13px;background:#f8fbff}.urn-election-card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}.urn-election-card-head h3{margin:0;font-size:15px}.urn-candidate-editor-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.urn-candidate-editor{background:#fff;border:1px solid #e0e8f2;border-radius:12px;padding:11px;display:grid;gap:8px;min-width:0}.urn-candidate-editor .field{margin:0}.urn-candidate-editor .field label{font-size:10px}.urn-candidate-editor input{min-width:0}.urn-candidate-editor .candidate-photo-settings{margin-top:2px}.urn-candidate-editor .candidate-photo-preview{width:66px;height:66px;flex:0 0 66px}.urn-config-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.urn-config-actions .btn{flex:1;min-width:190px}.urn-divider{height:1px;background:#dce6f1;margin:22px 0}.urn-machine{background:#eaf0f6;border:1px solid #bdcbd9;border-radius:18px;padding:15px;box-shadow:inset 0 1px 0 #fff}.urn-machine-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.urn-machine-head h3{margin:2px 0 0;font-size:15px;letter-spacing:.3px}.urn-screen-led{display:flex;align-items:center;gap:7px;border-radius:30px;background:#182b3b;color:#e4f1fb;padding:7px 10px;font-size:10px;font-weight:900;letter-spacing:.6px}.urn-screen-led i{width:7px;height:7px;background:#56d49b;border-radius:50%;box-shadow:0 0 8px #56d49b}.urn-start-row{display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:12px;align-items:end}.urn-start-row .field{margin:0}.urn-body{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(230px,.8fr);gap:14px;align-items:stretch}.urn-display{min-height:340px;background:#f5f1e7;border:8px solid #344b5f;border-radius:13px;padding:15px;color:#1c2c3b;box-shadow:inset 0 0 0 1px #b9b29f;display:flex;flex-direction:column}.urn-display-brand{display:flex;justify-content:space-between;gap:8px;font-size:9px;font-weight:900;letter-spacing:.5px;color:#52606d;border-bottom:1px solid #d6d0c3;padding-bottom:8px}.urn-display-brand b{color:#277052}.urn-office-title{font-weight:950;font-size:16px;text-align:center;margin:12px 0 2px;letter-spacing:.4px}.urn-number-label{font-size:10px;font-weight:900;color:#5c6670;text-align:center}.urn-number-input{width:100%;border:0!important;border-bottom:2px solid #9ca8b1!important;border-radius:0!important;background:transparent!important;text-align:center;font-size:34px!important;font-weight:900;letter-spacing:8px;color:#10283c;padding:7px 4px!important;outline:none}.urn-number-input:focus{border-bottom-color:#2879ba!important;box-shadow:none!important}.urn-number-input::placeholder{font-size:20px;letter-spacing:1px;color:#9aa2a7}.urn-candidate-preview{flex:1;min-height:130px;display:flex;align-items:center;justify-content:center;margin-top:9px}.urn-candidate-empty{text-align:center;color:#64717c;font-size:13px;max-width:240px;line-height:1.5}.urn-candidate-card{width:100%;display:grid;grid-template-columns:104px 1fr;gap:12px;align-items:center}.urn-candidate-card img{width:104px;height:118px;object-fit:cover;border:2px solid #d1d8d8;background:#fff;border-radius:4px}.urn-candidate-photo-empty{width:104px;height:118px;background:#e2e5e2;border:1px solid #c8ceca;border-radius:4px;display:grid;place-items:center;text-align:center;font-size:10px;color:#69736f;padding:8px}.urn-candidate-data small{font-size:10px;font-weight:900;letter-spacing:.6px;color:#5a6871}.urn-candidate-data strong{display:block;font-size:19px;line-height:1.18;margin:4px 0;color:#172a39;overflow-wrap:anywhere}.urn-candidate-data span{display:block;font-size:13px;font-weight:850;color:#344d60}.urn-vote-message{text-align:center;font-size:10px;font-weight:950;letter-spacing:.5px;color:#354e61;border-top:1px solid #d6d0c3;padding-top:8px;margin-top:8px;min-height:26px}.urn-keyboard-wrap{display:flex;flex-direction:column;justify-content:center;gap:10px}.urn-keyboard{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;width:100%;margin:0 auto}.urn-keyboard button{height:57px;border:1px solid #9aaab8;border-radius:8px;background:linear-gradient(#fff,#e7edf2);box-shadow:0 3px 0 #9baab7;color:#182d40;font-size:25px;font-weight:900}.urn-keyboard button:active{transform:translateY(2px);box-shadow:0 1px 0 #9baab7}.urn-keyboard .urn-zero{grid-column:2}.urn-machine-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.urn-machine-actions button{min-height:47px;border:0;border-radius:7px;color:white;font-size:11px;font-weight:950;letter-spacing:.4px;box-shadow:0 3px 0 #0002}.urn-correct{background:#d6a52e}.urn-blank{background:#596b7d}.urn-confirm{grid-column:1/-1;background:#168a55;min-height:55px!important}.urn-confirm:disabled{opacity:.42;box-shadow:none}.urn-key-help{font-size:11px;color:#607285;line-height:1.4;margin:0;text-align:center}.urn-progress{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}.urn-step{background:#d7e0e8;color:#4a5a69;border-radius:30px;padding:6px 10px;font-size:10px;font-weight:900}.urn-step.active{background:#1b6397;color:#fff}.urn-step.done{background:#d9f1e5;color:#246c4c}.urn-done{text-align:center;padding:34px 12px 27px;background:#f8fcf9;border-radius:12px;border:1px solid #cce6d7}.urn-done-symbol{width:64px;height:64px;border-radius:50%;background:#d9f2e3;color:#16734a;font-size:40px;font-weight:900;line-height:64px;margin:0 auto 12px}.urn-done-title{font-size:25px;font-weight:950;letter-spacing:1px;color:#176d49}.urn-done p{color:#536b60;font-size:13px}.urn-results-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 10px}.urn-results-head h3{margin:0;font-size:15px}.urn-total-pill{font-size:11px;font-weight:900;color:#234b6f;background:#eaf2fa;border-radius:30px;padding:8px 11px}.urn-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.urn-result-card{border:1px solid #dbe5ef;border-radius:13px;padding:12px;background:#fff;min-width:0}.urn-result-card h4{margin:0 0 9px;font-size:13px}.urn-result-row{display:grid;grid-template-columns:42px 1fr auto;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #edf1f5}.urn-result-row img,.urn-result-photo-empty{width:40px;height:44px;border-radius:4px;object-fit:cover;background:#e8edf1}.urn-result-photo-empty{display:grid;place-items:center;font-size:8px;color:#667}.urn-result-row strong{display:block;font-size:12px;overflow-wrap:anywhere}.urn-result-row small{display:block;color:#68798a;font-size:10px}.urn-result-votes{text-align:right;font-size:12px;font-weight:900;white-space:nowrap}.urn-result-other{display:flex;justify-content:space-between;border-top:1px solid #edf1f5;padding-top:8px;margin-top:4px;color:#66798a;font-size:11px}.urn-disclaimer{font-size:10px;line-height:1.5;color:#76889a;margin:13px 0 0}@media(max-width:700px){.urn-config-top{grid-template-columns:1fr 1fr}.urn-config-top .btn{grid-column:1/-1}.urn-body{grid-template-columns:1fr}.urn-display{min-height:300px}.urn-keyboard{max-width:none}.urn-start-row{grid-template-columns:1fr}.urn-start-row .btn{width:100%}}@media(max-width:420px){.urn-machine{padding:9px}.urn-display{padding:10px;border-width:6px}.urn-candidate-card{grid-template-columns:80px 1fr}.urn-candidate-card img,.urn-candidate-photo-empty{width:80px;height:100px}.urn-candidate-data strong{font-size:16px}.urn-keyboard button{height:52px}}
-</style>
-<style id="brazil-democracy-theme">
-:root{--bg:#f3f0e5;--card:#fffdf7;--panel:#f8f5eb;--text:#193a37;--muted:#64766d;--line:#d9e0d2;--green:#176b4b;--gold:#dba93d;--red:#b85f4c}
-body{background:radial-gradient(ellipse at 4% 0%,rgba(36,119,83,.14),transparent 32%),radial-gradient(ellipse at 96% 8%,rgba(39,98,145,.13),transparent 30%),linear-gradient(145deg,#f2efe3 0%,#f8f6ef 48%,#eaf2e9 100%);color:var(--text)}
-body:before{opacity:.17;background-image:radial-gradient(circle,#9eaf9e 1px,transparent 1.2px),linear-gradient(45deg,transparent 48%,rgba(22,100,72,.07) 49%,rgba(22,100,72,.07) 51%,transparent 52%);background-size:22px 22px,72px 72px}
-main{max-width:1320px;gap:16px}
-.panel{background:rgba(255,253,247,.97);border-color:#dfe5d8;box-shadow:0 10px 28px rgba(36,68,53,.075)}
-h2{color:#1d493c}h3{color:#386a50}
-.btn.primary{background:linear-gradient(135deg,#16734f,#1d8b70);border-color:#176c51;box-shadow:0 3px 0 #0e563f}
-.btn.gold{background:linear-gradient(135deg,#f5cf79,#e5b44a);border-color:#d5a13c;color:#594112;box-shadow:0 3px 0 #c28d2b}
-.btn.danger{background:linear-gradient(135deg,#c8735d,#ad5548);border-color:#a74f42;box-shadow:0 3px 0 #8d4037}
-input,select{background:#fffef9;border-color:#d3ddcf;color:#23473b}label{color:#62796a}
-header.panel{background:linear-gradient(112deg,#124f3e 0%,#1e6c53 47%,#235d7c 100%)!important;border-top:4px solid #e6bd56!important;box-shadow:0 16px 36px rgba(25,79,61,.2)}
-header.panel:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.2;background:repeating-linear-gradient(45deg,transparent 0 21px,rgba(255,255,255,.16) 21px 22px,transparent 22px 44px),radial-gradient(circle at 78% 50%,transparent 0 54px,rgba(255,255,255,.35) 55px 56px,transparent 57px 82px,rgba(255,255,255,.2) 83px 84px,transparent 85px)}
-header.panel:after{content:"✳";right:8%;top:-16px;font-size:180px;color:#f4d16f;opacity:.16;transform:rotate(12deg)}
-.header-kicker{color:#f5dc94;letter-spacing:.18em}.header-subtitle{color:rgba(255,255,255,.92)}
-.democracy-banner{display:flex;align-items:center;gap:12px;padding:10px 14px;margin-bottom:-3px;border:1px solid #d7dfd0;border-radius:16px;background:linear-gradient(100deg,#fffdf7,#f0f4e9);box-shadow:0 5px 15px rgba(42,71,51,.045)}
-.democracy-seal{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#176b4b,#245c7a);color:#f4d16f;font-size:24px;box-shadow:0 3px 0 #d5e0d2}
-.democracy-brand{display:grid;gap:1px}.democracy-brand strong{font-size:11px;letter-spacing:.13em;color:#1a5d43}.democracy-brand span{font-size:9px;letter-spacing:.1em;font-weight:850;color:#7a8878}
-.democracy-edition{margin-left:auto;border-radius:99px;padding:7px 10px;background:#e8f0e4;color:#38664a;font-size:9px;font-weight:950;letter-spacing:.08em}
-.control-live-tag{background:#e7f2e9;color:#1b684d;border-color:#cfe1d1}.result-live-label{background:#edf1e7;color:#446d50;border-color:#d8e3d4}
-.tab.active{background:linear-gradient(135deg,#176b4b,#286d80);border-color:#246c5a}
-.progress-fill{background:linear-gradient(90deg,#1a855b,#dfb54f,#397e9b)}
-#statusText{background:#f1f5ec;border-color:#d9e5d5;color:#38634c}
-.setup-intro{padding:18px 19px;margin:10px 0 16px;border-radius:16px;border:1px solid #d9e4d5;background:linear-gradient(110deg,#f4f7ec,#fbf6e7)}
-.setup-step-label{font-size:10px;font-weight:950;letter-spacing:.14em;color:#9a7430;margin-bottom:5px}
-.setup-intro h3{font-size:19px;color:#24533e;margin-bottom:5px}.setup-intro p{max-width:800px;color:#60756a;font-size:13px}
-.setup-flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:13px}.setup-flow span{border-radius:99px;padding:7px 11px;background:#e4eee1;color:#38644b;font-size:10px;font-weight:950;letter-spacing:.03em}.setup-flow i{font-style:normal;color:#bb9141;font-weight:900}
-.settings-main-panel:not(.entry-setup-mode){display:none!important}
-.settings-main-panel.entry-setup-mode{position:fixed!important;inset:0!important;z-index:100000!important;display:block!important;width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;overflow-y:auto!important;overscroll-behavior:contain;background:#f1f0e6!important;border:0!important;border-radius:0!important;margin:0!important;padding:clamp(10px,2.5vw,28px)!important;box-sizing:border-box!important}
-.settings-main-panel.entry-setup-mode>.section-head,.settings-main-panel.entry-setup-mode>#settingsPanel{width:min(1120px,100%);margin-left:auto;margin-right:auto}
-.settings-main-panel.entry-setup-mode>.section-head{padding:12px 4px 14px}.settings-main-panel.entry-setup-mode>.section-head h2{font-family:Georgia,serif;font-size:clamp(25px,3vw,34px);color:#164d3b}
-.settings-main-panel.entry-setup-mode #toggleSettings{display:none!important}
-.settings-main-panel.entry-setup-mode #settingsPanel{display:block!important;background:#fffdf7;border:1px solid #d9e2d4;border-radius:20px;padding:clamp(12px,2vw,22px);box-shadow:0 14px 34px rgba(36,68,53,.09)}
-.settings-main-panel.entry-setup-mode #entryUrnConfigSlot{background:#f8f8ef;border:1px solid #dbe4d5;border-radius:16px;padding:14px}
-.settings-main-panel.entry-setup-mode #entryUrnConfigSlot h3{color:#1e684c}.settings-main-panel.entry-setup-mode #applyBtn{min-height:54px;font-size:14px;letter-spacing:.05em}
-.urn-machine{background:#eef2e9;border-color:#d1ddce}.urn-display{border-color:#254b42;background:#f5f1e4}.urn-keyboard button{border-color:#b8c8b7;box-shadow:0 3px 0 #a9b9a7;color:#244537}.urn-confirm{background:#16734f}.urn-correct{background:#d7a83d}.urn-blank{background:#526b70}
-.urn-results-head .row{align-items:center}.urn-results-head #urnResetVotes{padding:7px 10px;font-size:10px}
-@media(max-width:600px){.democracy-edition{display:none}.democracy-banner{padding:9px 10px}.settings-main-panel.entry-setup-mode{padding:7px!important}.settings-main-panel.entry-setup-mode #settingsPanel{padding:10px;border-radius:13px}}
-</style>
-<style id="urn-party-vice-upgrade">
-.urn-candidate-editor{padding:14px;border:1px solid #d6e2d4;border-radius:15px;background:linear-gradient(145deg,#fffef9,#f4f7ee);display:grid;gap:10px}
-.urn-candidate-editor-title{display:flex;gap:9px;align-items:center;color:#1f553e;font-size:13px}
-.urn-candidate-index{width:28px;height:28px;border-radius:9px;background:#e5efe2;display:grid;place-items:center;color:#1b6a4a;font-size:10px;font-weight:950}
-.urn-candidate-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
-.urn-candidate-fields .field{min-width:0}.urn-candidate-fields label{font-size:10px}
-.urn-candidate-fields input,.urn-candidate-fields select{width:100%;min-width:0}
-.urn-candidate-fields input[readonly]{background:#eaf1e7;color:#1c6547;font-size:17px;font-weight:950;letter-spacing:.1em}
-.urn-auto-number-hint{grid-column:1/-1;margin-top:-4px;color:#27734f;font-size:10px;font-weight:850}
-.urn-photo-editor{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center;padding:10px;border-radius:12px;background:#f0f4eb;border:1px solid #e0e9dc}
-.urn-photo-preview{width:76px;height:84px;border-radius:9px;overflow:hidden;background:#e0e8dc;display:grid;place-items:center;color:#778878;font-size:9px;text-align:center;font-weight:950}
-.urn-photo-preview img{width:100%;height:100%;object-fit:cover}
-.urn-photo-actions{display:grid;gap:6px;min-width:0}.urn-photo-actions label{font-size:10px}
-.urn-photo-actions input[type=file]{font-size:10px;max-width:100%;padding:7px}
-.urn-photo-actions small{font-size:9px;color:#748474}
-.urn-ticket-block{padding:11px;border-radius:12px;border:1px dashed #d1ddcb;background:#fbfbf4;display:grid;gap:9px}
-.urn-ticket-heading{font-size:10px;font-weight:950;letter-spacing:.08em;color:#936f2c}
-.urn-ticket-block>.field small{display:block;font-size:9px;color:#7f8b7a;margin-top:4px}
-.urn-election-card-head small{display:block;color:#728273;font-size:10px;margin-top:3px}
-.urn-candidate-card{grid-template-columns:100px minmax(0,1fr)}
-.urn-candidate-card img,.urn-candidate-photo-empty{width:100px;height:116px}
-.urn-vice-preview{display:grid;grid-template-columns:58px minmax(0,1fr);gap:9px;align-items:center;width:100%;max-width:360px;margin:9px auto 0;padding:8px;background:#eaf2e7;border:1px solid #d4e3d0;border-radius:10px}
-.urn-vice-preview img,.urn-vice-photo-empty{width:58px;height:62px;object-fit:cover;border-radius:7px;background:#dce5d8}
-.urn-vice-photo-empty{display:grid;place-items:center;font-size:10px;font-weight:950;color:#738270}
-.urn-vice-preview small,.urn-vice-preview span{display:block;font-size:9px;color:#708171}
-.urn-vice-preview b{display:block;color:#245c42;font-size:13px}
-.urn-suplentes-preview{width:100%;max-width:360px;margin:8px auto 0;padding:8px;background:#edf2e7;border-radius:9px;color:#42654d}
-.urn-suplentes-preview small,.urn-suplentes-preview span{display:block;font-size:10px}
-.urn-candidate-data small{font-weight:950;letter-spacing:.05em}
-@media(max-width:520px){.urn-candidate-fields{grid-template-columns:1fr}.urn-photo-editor{grid-template-columns:64px minmax(0,1fr)}.urn-photo-preview{width:64px;height:72px}.urn-candidate-card{grid-template-columns:76px minmax(0,1fr)}.urn-candidate-card img,.urn-candidate-photo-empty{width:76px;height:96px}}
-</style>
-<style id="urn-vice-photo-finish">
-.urn-vice-preview{display:grid;grid-template-columns:68px minmax(0,1fr);gap:10px;align-items:center;margin-top:8px;padding:8px;border-radius:10px;background:#edf4e9;border:1px solid #d7e5d0}
-.urn-vice-preview img,.urn-vice-photo-empty{width:66px;height:72px;object-fit:cover;border-radius:7px;background:#dce8d8}
-.urn-vice-photo-empty{display:grid;place-items:center;font-size:10px;font-weight:900;color:#71836f}
-.urn-vice-preview small,.urn-vice-preview span{display:block;color:#6b806d;font-size:9px}
-.urn-vice-preview b{display:block;color:#22533a;font-size:13px}
-.urn-suplentes-preview{display:grid;gap:7px;margin-top:9px;padding:9px;border-radius:10px;background:#f2f5eb;border:1px solid #dfe7d7}
-.urn-suplentes-preview>small{color:#71836e;font-size:9px;font-weight:950;letter-spacing:.1em}
-.urn-suplente-line{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;align-items:center}
-.urn-suplente-line img,.urn-suplente-photo-empty{width:40px;height:44px;object-fit:cover;border-radius:6px;background:#e0e9dc}
-.urn-suplente-photo-empty{display:grid;place-items:center;font-size:7px;color:#70816f}
-.urn-suplente-line b{display:block;font-size:8px;letter-spacing:.08em;color:#788873}
-.urn-suplente-line span:not(.urn-suplente-photo-empty){display:block;font-size:11px;color:#28523b;font-weight:800}
-.urn-team-result{display:grid;grid-template-columns:34px minmax(0,1fr);gap:7px;align-items:center;margin-top:5px}
-.urn-team-result img,.urn-team-result-empty{width:32px;height:34px;object-fit:cover;border-radius:5px;background:#e4ecdf}
-.urn-team-result-empty{display:grid;place-items:center;font-size:8px;color:#748372;font-weight:900}
-.urn-team-result small{display:block!important;font-size:8px!important;color:#849183!important}
-.urn-team-result strong{display:block!important;font-size:10px!important;color:#3a6349!important}
-@media(max-width:560px){.urn-vice-preview{grid-template-columns:56px minmax(0,1fr)}.urn-vice-preview img,.urn-vice-photo-empty{width:54px;height:62px}}
-</style>
-<style id="easy-use-styles">
-.easy-setup-progress{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:18px}
-.easy-step{display:grid;grid-template-columns:34px minmax(0,1fr);grid-template-rows:auto auto;column-gap:9px;align-items:center;text-align:left;padding:11px;border:1px solid #dce6f1;border-radius:14px;background:#f7f9fc;color:#37516c;cursor:pointer;min-width:0}
-.easy-step>span{grid-row:1/3;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#e5edf6;color:#496782;font-weight:950}
-.easy-step b{font-size:12px;line-height:1.2}.easy-step small{font-size:10px;color:#71849b;margin-top:3px}
-.easy-step.active{border:2px solid #26835b;background:#eff9f3;box-shadow:0 3px 10px rgba(28,117,77,.08)}
-.easy-step.active>span,.easy-step.done>span{background:#218052;color:#fff}
-.easy-step.done{border-color:#a7d3ba;background:#f4fbf6}
-.easy-step-guidance{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;margin-top:10px;background:#f2f7fb;border:1px solid #dce8f4;border-radius:13px;color:#45617f;font-size:12px;font-weight:750}
-.easy-step-controls{display:flex;gap:7px;align-items:center}.easy-step-controls .btn{min-height:38px;padding:8px 12px}
-.easy-step-controls button:disabled{opacity:.42;cursor:not-allowed}
-#applyBtn{min-height:52px;font-size:15px;font-weight:950;box-shadow:0 5px 0 #155d3e}
-#applyBtn:active{transform:translateY(2px);box-shadow:0 3px 0 #155d3e}
-#settingsPanel [data-setup-step]{scroll-margin-top:16px}
-@media(max-width:560px){
- .easy-setup-progress{gap:5px}
- .easy-step{grid-template-columns:27px minmax(0,1fr);padding:8px 6px;column-gap:6px}
- .easy-step>span{width:26px;height:26px;font-size:11px}
- .easy-step b{font-size:10px}.easy-step small{font-size:9px}
- .easy-step-guidance{align-items:stretch}
- .easy-step-controls{width:100%}.easy-step-controls .btn{flex:1}
-}
-</style>
-<style id="easy-use-close-styles">
-.settings-main-panel:not(.entry-setup-mode) #closeSetupBtn{display:none!important}
-.settings-main-panel.entry-setup-mode #closeSetupBtn{display:inline-flex!important;min-height:40px;align-items:center}
-.settings-main-panel.entry-setup-mode .section-head .row{justify-content:flex-end}
-@media(max-width:560px){.settings-main-panel.entry-setup-mode>.section-head{align-items:flex-start;gap:8px}.settings-main-panel.entry-setup-mode #closeSetupBtn{font-size:10px;padding:8px}}
-</style>
-<style id="simple-interface-styles">
-.simple-more-options,.simple-extra-offices,.simple-optional-settings{margin-top:10px;padding:10px 12px;border:1px solid #dce7dc;border-radius:12px;background:#f7faf6}
-.simple-more-options>summary,.simple-extra-offices>summary,.simple-optional-settings>summary{cursor:pointer;list-style:none;font-size:12px;font-weight:850;color:#315b45}
-.simple-more-options>summary::-webkit-details-marker,.simple-extra-offices>summary::-webkit-details-marker,.simple-optional-settings>summary::-webkit-details-marker{display:none}
-.simple-more-options>summary:after,.simple-extra-offices>summary:after,.simple-optional-settings>summary:after{content:"＋";float:right;color:#22784a;font-weight:950}
-.simple-more-options[open]>summary:after,.simple-extra-offices[open]>summary:after,.simple-optional-settings[open]>summary:after{content:"−"}
-.simple-extra-offices>*:not(summary),.simple-optional-settings>*:not(summary){margin-top:12px}
-.simple-extra-offices .urn-election-card{margin-top:10px}
-.urn-panel{scroll-margin-top:14px}
-#toggleUrnPanel{border-color:#c9decf!important;background:#eff7ef!important;color:#1d6840!important}
-.save-tip{font-size:10px}
-@media(min-width:800px){.save-panel{justify-content:flex-start}.save-panel .save-tip{margin-top:12px}}
-</style>
-<style id="clean-candidate-options">
-.candidate-extra-options{margin-top:7px;padding:7px 9px;border:1px solid #dce7dc;border-radius:10px;background:#f8fbf7}
-.candidate-extra-options>summary{font-size:11px;font-weight:800;color:#42634d;cursor:pointer;list-style:none}
-.candidate-extra-options>summary::-webkit-details-marker{display:none}
-.candidate-extra-options>summary:after{content:"＋";float:right}
-.candidate-extra-options[open]>summary:after{content:"−"}
-.candidate-extra-options>*:not(summary){margin-top:8px}
-.geo-method-details{margin-top:9px!important}
-</style>
-<style id="simple-layout-tweaks">
-.easy-custom-fields{margin-top:12px}
-.easy-counting-options{padding:13px;background:#f8fbf7;border:1px solid #e0eade;border-radius:14px}
-.easy-counting-options h3{margin-bottom:10px}
-.easy-counting-options .help{margin-top:8px}
-.simple-optional-settings[open],.simple-extra-offices[open]{background:#fff}
-</style>
-<style id="brazil-culture-theme">
-:root{color-scheme:light;--bg:#f1f6f0;--card:#ffffff;--panel:#f8fbf7;--text:#173c2d;--muted:#5d7567;--line:#d8e5d8;--green:#147a48;--gold:#e3b943}
-body{background:radial-gradient(ellipse at 8% 0%,rgba(22,132,76,.09),transparent 34%),radial-gradient(ellipse at 92% 8%,rgba(31,92,151,.08),transparent 32%),linear-gradient(180deg,#f6f8f1 0%,#edf3ec 100%)!important;color:#173c2d!important}
-body:before{opacity:.035!important;background-image:linear-gradient(155deg,transparent 35%,#f2cf4b 35%,#f2cf4b 65%,transparent 65%) center/min(76vw,980px) min(47vw,560px) no-repeat,radial-gradient(circle at center,#002776 0 18%,transparent 18.5%) center/min(76vw,980px) min(47vw,560px) no-repeat,linear-gradient(#009b3a,#009b3a) center/min(76vw,980px) min(47vw,560px) no-repeat!important}
-main{max-width:1240px!important;gap:16px!important}
-.democracy-banner{position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:18px;background:linear-gradient(105deg,#075d3b 0%,#147a49 55%,#174e79 100%)!important;color:#fff!important;box-shadow:0 9px 24px rgba(16,83,54,.18)}
-.democracy-banner:after{content:"";position:absolute;right:8%;top:-52px;width:150px;height:150px;border:18px solid rgba(243,201,70,.65);transform:rotate(45deg);border-radius:22px;pointer-events:none}
-.democracy-seal{width:42px;height:42px;display:grid;place-items:center;flex:none;border-radius:50%;background:#f4d25c;color:#145c3b;font-size:23px;box-shadow:0 0 0 5px rgba(255,255,255,.14)}
-.democracy-brand strong{display:block;font-size:14px;letter-spacing:.13em}.democracy-brand span{display:block;margin-top:3px;color:#e6f4e9;font-size:10px;font-weight:750;letter-spacing:.09em}
-.democracy-edition{margin-left:auto;padding:7px 10px;border:1px solid rgba(255,255,255,.35);border-radius:99px;font-size:9px;font-weight:900;letter-spacing:.12em;background:rgba(255,255,255,.1)}
-.panel{background:rgba(255,255,255,.96)!important;border:1px solid #dce7dc!important;border-radius:18px!important;box-shadow:0 7px 22px rgba(30,67,45,.07)!important;color:#173c2d!important}
-.panel .muted,.panel .help{color:#617569!important}
-h1,h2,h3{color:#194b35!important}
-.section-kicker,.header-kicker{color:#6b8b71!important}
-.header-subtitle{color:#62786b!important}
-.btn{border:1px solid #d2dfd4!important;border-radius:11px!important;background:#f5f8f4!important;color:#315b45!important;font-weight:850!important;transition:transform .14s ease,box-shadow .14s ease,background .14s ease}
-.btn:hover{transform:translateY(-1px);box-shadow:0 4px 10px rgba(25,79,49,.1)}
-.btn.primary{background:linear-gradient(115deg,#0d7545,#218a53)!important;border-color:#0d7545!important;color:#fff!important}
-.btn.gold{background:linear-gradient(115deg,#f0d36e,#dfb53f)!important;border-color:#d6ae39!important;color:#4a411d!important}
-.btn.danger{background:#fff1ed!important;border-color:#efc6bb!important;color:#a34635!important}
-input,select,textarea{border:1px solid #cfddd1!important;border-radius:10px!important;background:#fff!important;color:#1b3e2c!important}
-input:focus,select:focus,textarea:focus{outline:3px solid rgba(29,130,75,.15)!important;border-color:#278253!important}
-.counting-panel{border-top:4px solid #19804d!important}.save-panel{border-top:4px solid #e2bd4d!important}
-#statusText{color:#225c3d!important}
-.progress{background:#e3ede3!important;border-radius:99px!important;overflow:hidden}
-.progress-fill{background:linear-gradient(90deg,#19804d,#e0bd48,#2778a9)!important}
-.tabs .tab.active{background:#147a48!important;border-color:#147a48!important;color:#fff!important}
-.result-live-label,.control-live-tag{background:#eff8f0!important;border-color:#d2e8d5!important;color:#267047!important}
-.setting-block{border-color:#dfe9df!important}
-.editor-card,.unit-card{background:#f8fbf7!important;border-color:#dce8dc!important}
-.candidate-number-preview{display:block;margin-top:6px;padding:7px 9px;border-radius:8px;background:#eff7ef;color:#246b42;font-size:11px;font-weight:800}
-.setup-intro{background:linear-gradient(115deg,#f1f8ef,#f4f7fb)!important;border:1px solid #dce8dc!important;border-radius:16px!important}
-.urn-panel{border-top:4px solid #e1bd4b!important}
-.urn-live-label{background:#edf8ef!important;color:#277449!important}
-@media(max-width:560px){.democracy-banner{padding:13px 12px;gap:9px}.democracy-brand strong{font-size:11px}.democracy-brand span{font-size:8px}.democracy-edition{font-size:8px;padding:6px 7px}.democracy-banner:after{right:-45px}}
-</style>
 </body>
 </html>
