@@ -549,6 +549,14 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
             <option value="SP">São Paulo</option><option value="SE">Sergipe</option><option value="TO">Tocantins</option>
           </select>
         </div>
+        <div class="field hidden" id="stateOfficeField">
+          <label for="stateOffice">CARGO EM DISPUTA NO ESTADO</label>
+          <select id="stateOffice">
+            <option value="governor">Governador do estado</option>
+            <option value="senator">Senador do estado — 2 vagas</option>
+          </select>
+          <small class="help">No Senado, cada eleitor tem dois votos para candidatos diferentes. Os dois mais votados ocupam as duas vagas.</small>
+        </div>
         <div class="field hidden" id="geoRegionField">
           <label for="geoRegion">ÁREA DO ESTADO</label>
           <select id="geoRegion"><option value="whole">Estado inteiro — todos os municípios</option></select>
@@ -578,7 +586,7 @@ footer.footer{padding:8px 4px;max-width:1000px;margin-inline:auto;opacity:.78}
         <label for="unitLabel">COMO CHAMAR OS LOCAIS?</label>
         <input id="unitLabel" maxlength="30" value="Locais" placeholder="Ex.: Bairros, turmas, zonas, seções">
       </div>
-      <div class="field">
+      <div class="field" id="electionFormatField">
         <label for="electionFormat">FORMATO DA ELEIÇÃO</label>
         <select id="electionFormat">
           <option value="two">1º turno + 2º turno se ninguém passar de 50%</option>
@@ -781,6 +789,8 @@ let timer=null,lastTick=0,currentPage='overview',lastUnitsRender=0;
 let previousNames=[],previousUnits=[];
 
 function totalElectorate(){return config.units.reduce((s,u)=>s+u.electorate,0)}
+function isSenateElection(){return config.geo?.scope==='state'&&config.geo?.office==='senator'}
+function voteSlotsPerVoter(){return isSenateElection()?2:1}
 function allocateExact(total,weights){
  const sum=weights.reduce((a,b)=>a+b,0);if(total<=0||sum<=0)return weights.map(()=>0);
  const raw=weights.map(w=>total*w/sum),out=raw.map(Math.floor);
@@ -792,13 +802,14 @@ function allocateExact(total,weights){
 function electionQuotas(){
  const electorate=totalElectorate();
  const turnout=Math.max(0,Math.min(electorate,Math.round(electorate*(1-(Number(config.abstentionPercent)||0)/100))));
- const blank=Math.min(turnout,Math.round(turnout*(Number(config.blankPercent)||0)/100));
- const nul=Math.min(turnout-blank,Math.round(turnout*(Number(config.nullPercent)||0)/100));
+ const slots=voteSlotsPerVoter(),ballots=turnout*slots;
+ const blank=Math.min(ballots,Math.round(ballots*(Number(config.blankPercent)||0)/100));
+ const nul=Math.min(ballots-blank,Math.round((ballots-blank)*(Number(config.nullPercent)||0)/100));
  const present=allocateExact(turnout,config.units.map(u=>u.electorate));
  const blankByUnit=allocateExact(blank,present);
- const nullByUnit=allocateExact(nul,present.map((v,i)=>v-blankByUnit[i]));
- const validByUnit=present.map((v,i)=>v-blankByUnit[i]-nullByUnit[i]);
- return {electorate,turnout,abstentions:electorate-turnout,blank,nullVotes:nul,valid:turnout-blank-nul,present,blankByUnit,nullByUnit,validByUnit};
+ const nullByUnit=allocateExact(nul,present.map((v,i)=>Math.max(0,v*slots-blankByUnit[i])));
+ const validByUnit=present.map((v,i)=>Math.max(0,v*slots-blankByUnit[i]-nullByUnit[i]));
+ return {electorate,turnout,ballots,slots,abstentions:electorate-turnout,blank,nullVotes:nul,valid:ballots-blank-nul,present,blankByUnit,nullByUnit,validByUnit};
 }
 function totalBallotsCast(){return electionQuotas().turnout}
 function matrixCount(){return Array.isArray(state.processedByUnit)?state.processedByUnit.reduce((a,b)=>a+b,0):state.matrix.reduce((a,row)=>a+row.reduce((x,v)=>x+v,0),0)}
@@ -1144,9 +1155,10 @@ async function updateGeoElectorate(){
  }else if(scope==='state'){
   try{
    const data=await ensureApproxStateData(uf);if($('geoState').value!==uf)return;
+   const senate=$('stateOffice')?.value==='senator';
    field.value=data.electorate;renderGeoDataPreview(data.cityList,'state');
-   setGeoNote(stateNames[uf]+': '+fmt(data.municipalitiesCount)+' de '+fmt(data.municipalitiesCount)+' municípios carregados ('+data.municipalitySource+'), '+fmt(data.electorate)+' eleitores (referência TSE 2026), cerca de '+fmt(data.zonesCount)+' zonas e '+fmt(data.locationsCount)+' locais. Eleitorado municipal: '+data.electorateDistribution+'.');
-   $('electionName').value='GOVERNO DO '+stateNames[uf].toLocaleUpperCase('pt-BR');
+   setGeoNote(stateNames[uf]+': '+fmt(data.municipalitiesCount)+' de '+fmt(data.municipalitiesCount)+' municípios carregados ('+data.municipalitySource+'), '+fmt(data.electorate)+' eleitores (referência TSE 2026), cerca de '+fmt(data.zonesCount)+' zonas e '+fmt(data.locationsCount)+' locais. '+(senate?'Disputa para o Senado: duas vagas; cada eleitor terá dois votos para candidatos diferentes e os dois mais votados serão eleitos.':'Disputa para governador. ')+'Eleitorado municipal: '+data.electorateDistribution+'.');
+   $('electionName').value=senate?'SENADO DO ESTADO DE '+stateNames[uf].toLocaleUpperCase('pt-BR'):'GOVERNO DO '+stateNames[uf].toLocaleUpperCase('pt-BR');
   }catch(error){field.value='';renderGeoDataPreview([],'state');setGeoNote('Não consegui carregar os municípios: '+error.message);}
  }else if(scope==='city'){
   const city=$('geoCity').value;
@@ -1166,6 +1178,10 @@ async function updateGeoElectorate(){
 async function updateGeoFields(){
  const scope=$('geoScope').value,uf=$('geoState').value;
  $('geoStateField').classList.toggle('hidden',scope==='custom'||scope==='presidential');
+ $('stateOfficeField').classList.toggle('hidden',scope!=='state');
+ const senateSelection=scope==='state'&&$('stateOffice')?.value==='senator';
+ $('electionFormatField').classList.toggle('hidden',senateSelection);
+ if(senateSelection)$('electionFormat').value='single';
  $('geoRegionField').classList.toggle('hidden',true);
  $('geoCityField').classList.toggle('hidden',scope!=='city');
  $('geoElectorateField').classList.toggle('hidden',scope==='custom');
@@ -1230,6 +1246,7 @@ function openSettings(){
  $('nullPercent').value=config.nullPercent??0;
  $('geoScope').value=config.geo?.scope||'custom';
  $('geoState').value=config.geo?.uf||'CE';
+ $('stateOffice').value=config.geo?.office||'governor';
  $('geoRegion').value='whole';
  $('candidateCount').value=config.candidates.length;
  $('unitCount').value=config.units.length;
@@ -1246,7 +1263,9 @@ async function setSettings(){
  let title=$('electionName').value.trim();
  let unitLabel=$('unitLabel').value.trim()||'Locais';
  const geoScope=$('geoScope').value,geoUF=$('geoState').value,geoCity=$('geoCity').value;
- const format=$('electionFormat').value;
+ const stateOffice=geoScope==='state'?($('stateOffice').value||'governor'):'governor';
+ const senateSelection=geoScope==='state'&&stateOffice==='senator';
+ const format=senateSelection?'single':$('electionFormat').value;
  const mode=$('countMode').value;
  const candidateNames=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')].map(x=>x.value.trim());
  const candidateColors=[...$('candidateEditor').querySelectorAll('[data-candidate-color]')].map((x,i)=>/^#[0-9a-fA-F]{6}$/.test(x.value)?x.value:colors[i%colors.length]);
@@ -1264,7 +1283,7 @@ async function setSettings(){
   if(!rows.length){$('settingsMessage').textContent='Não foi possível obter os municípios deste estado.';return}
   geoUnits=rows.map(c=>({name:c.name,electorate:c.electorate,locationsCount:c.locationsCount||0,sectionsCount:c.sectionsCount||0,zonesCount:c.zonesCount||0,advantage:-1,strength:'medium',estimate:true}));
   unitLabel='Municípios';unitNames=geoUnits.map(u=>u.name);capacities=geoUnits.map(u=>u.electorate);
-  title='GOVERNO DO '+stateNames[geoUF].toLocaleUpperCase('pt-BR');
+  title=stateOffice==='senator'?'SENADO DO ESTADO DE '+stateNames[geoUF].toLocaleUpperCase('pt-BR'):'GOVERNO DO '+stateNames[geoUF].toLocaleUpperCase('pt-BR');
  }else if(geoScope==='city'){
   if(!geoCity){$('settingsMessage').textContent='Escolha um município.';return}
   const stateData=approximateStateGeoCache[geoUF]||await ensureApproxStateData(geoUF);
@@ -1298,12 +1317,12 @@ async function setSettings(){
   abstentionPercent,blankPercent,nullPercent,
   candidates:candidateNames,
   candidateColors,candidateParties,
-  geo:{scope:geoScope,uf:geoUF,city:geoCity,year:2026,source:geoScope==='custom'?'manual':'TSE/TRE 2026 + IBGE municipal population allocation',estimated:geoScope!=='custom'},
+  geo:{scope:geoScope,uf:geoUF,city:geoCity,office:geoScope==='state'?stateOffice:'',year:2026,source:geoScope==='custom'?'manual':'TSE/TRE 2026 + IBGE municipal population allocation',estimated:geoScope!=='custom'},
   units:geoUnits||unitNames.map((name,i)=>({name,electorate:capacities[i],advantage:advantages[i]?.advantage??-1,strength:advantages[i]?.strength??'medium'}))
  };
  state={
   stage:'first',
-  status:(config.format==='two'&&config.candidates.length===2)?'choose-direct':'ready',
+  status:(!isSenateElection()&&config.format==='two'&&config.candidates.length===2)?'choose-direct':'ready',
   elapsedMs:0,bulletinsDone:0,matrix:blankMatrix(),processedByUnit:config.units.map(()=>0),blankByUnit:config.units.map(()=>0),nullByUnit:config.units.map(()=>0),finalists:[],
   firstResult:null,runoffDecision:null,directRunoff:false
  };
@@ -1349,6 +1368,26 @@ function allocateCapped(total,caps){
  }
  return result;
 }
+function allocateCappedWeighted(total,caps,baseWeights){
+ const result=caps.map(()=>0);let left=Math.min(total,caps.reduce((a,b)=>a+b,0));
+ while(left>0){
+  const active=caps.map((cap,i)=>({i,remaining:cap-result[i]})).filter(x=>x.remaining>0);
+  if(!active.length)break;
+  const weights=active.map(x=>Math.max(.0001,Number(baseWeights[x.i])||1)*(.88+Math.random()*.24));
+  const weightTotal=weights.reduce((a,b)=>a+b,0);
+  let saturated=false;
+  active.forEach((x,j)=>{
+   const share=left*weights[j]/weightTotal;
+   if(share>=x.remaining){result[x.i]+=x.remaining;left-=x.remaining;saturated=true}
+  });
+  if(!saturated){
+   const portions=allocateLargest(left,weights);
+   active.forEach((x,j)=>result[x.i]+=portions[j]);
+   left=0;
+  }
+ }
+ return result;
+}
 function candidateWeights(unitIndex,ids){
  return ids.map(id=>{
   let w=1;
@@ -1361,25 +1400,27 @@ function candidateWeights(unitIndex,ids){
 }
 function addBatch(amount){
  if(amount<=0)return;
- const quotas=electionQuotas();
+ const quotas=electionQuotas(),slots=quotas.slots;
  if(!Array.isArray(state.processedByUnit))state.processedByUnit=config.units.map((u,i)=>state.matrix.reduce((sum,row)=>sum+(row[i]||0),0));
  if(!Array.isArray(state.blankByUnit))state.blankByUnit=config.units.map(()=>0);
  if(!Array.isArray(state.nullByUnit))state.nullByUnit=config.units.map(()=>0);
  const unitRemaining=quotas.present.map((cap,i)=>Math.max(0,cap-(state.processedByUnit[i]||0)));
  const unitAlloc=allocateCapped(Math.min(amount,unitRemaining.reduce((a,b)=>a+b,0)),unitRemaining);
  const ids=activeCandidateIds();
- unitAlloc.forEach((unitVotes,u)=>{
-  if(!unitVotes)return;
+ unitAlloc.forEach((unitVoters,u)=>{
+  if(!unitVoters)return;
+  const batchBallots=unitVoters*slots;
   const blankLeft=Math.max(0,quotas.blankByUnit[u]-(state.blankByUnit[u]||0));
   const nullLeft=Math.max(0,quotas.nullByUnit[u]-(state.nullByUnit[u]||0));
   const validLeft=Math.max(0,quotas.validByUnit[u]-(state.matrix.reduce((sum,row)=>sum+(row[u]||0),0)));
-  const category=allocateCapped(unitVotes,[validLeft,blankLeft,nullLeft]);
+  const category=allocateCapped(batchBallots,[validLeft,blankLeft,nullLeft]);
   const validVotes=category[0];
   state.blankByUnit[u]=(state.blankByUnit[u]||0)+category[1];
   state.nullByUnit[u]=(state.nullByUnit[u]||0)+category[2];
-  state.processedByUnit[u]=(state.processedByUnit[u]||0)+unitVotes;
+  state.processedByUnit[u]=(state.processedByUnit[u]||0)+unitVoters;
   if(validVotes>0){
-   const portions=allocateLargest(validVotes,candidateWeights(u,ids));
+   // Cada eleitor pode dar no máximo um voto a cada candidato; no Senado, os dois votos são para pessoas diferentes.
+   const portions=allocateCappedWeighted(validVotes,ids.map(()=>unitVoters),candidateWeights(u,ids));
    portions.forEach((v,j)=>state.matrix[ids[j]][u]+=v);
   }
  });
@@ -1389,19 +1430,23 @@ function progressInfo(){
  return {n,total,remaining:Math.max(0,total-n),pct:total?n/total*100:100};
 }
 function currentMajorityWinner(){
+ if(isSenateElection())return -1;
  const vals=candidateTotals(),total=electionQuotas().valid;
  const ids=activeCandidateIds();
  return ids.find(id=>vals[id]>total/2)??-1;
 }
 function completeRound(){
  if(state.stage==='first'){
-  state.firstResult=candidateTotals().slice();
-  if(config.format==='two'&&currentMajorityWinner()<0){
-   const sorted=sortedCandidates(state.firstResult);
-   state.finalists=sorted.slice(0,2).map(x=>x.id);
-   state.status='waiting';
-   $('runoffQuestion').textContent='Ninguém passou de 50%. Os dois mais votados foram '+config.candidates[state.finalists[0]]+' e '+config.candidates[state.finalists[1]]+'. Quer realizar o segundo turno com esses dois candidatos?';
-  }else state.status='finished';
+  if(isSenateElection()){state.status='finished';}
+  else{
+   state.firstResult=candidateTotals().slice();
+   if(config.format==='two'&&currentMajorityWinner()<0){
+    const sorted=sortedCandidates(state.firstResult);
+    state.finalists=sorted.slice(0,2).map(x=>x.id);
+    state.status='waiting';
+    $('runoffQuestion').textContent='Ninguém passou de 50%. Os dois mais votados foram '+config.candidates[state.finalists[0]]+' e '+config.candidates[state.finalists[1]]+'. Quer realizar o segundo turno com esses dois candidatos?';
+   }else state.status='finished';
+  }
  }else state.status='finished';
  stopTimer();render();
 }
@@ -1439,7 +1484,7 @@ function resetElection(){
  stopTimer();
  state={
   stage:'first',
-  status:(config.format==='two'&&config.candidates.length===2)?'choose-direct':'ready',
+  status:(!isSenateElection()&&config.format==='two'&&config.candidates.length===2)?'choose-direct':'ready',
   elapsedMs:0,bulletinsDone:0,matrix:blankMatrix(),processedByUnit:config.units.map(()=>0),blankByUnit:config.units.map(()=>0),nullByUnit:config.units.map(()=>0),finalists:[],
   firstResult:null,runoffDecision:null,directRunoff:false
  };
@@ -1486,13 +1531,14 @@ function rankingHtml(vals,ids){
   const previous=index>0?sorted[index-1].v-item.v:0;
   const next=index<sorted.length-1?item.v-sorted[index+1].v:0;
   let elected=false;
-  if(state.stage==='first'&&state.status==='finished'&&config.format==='two'&&state.firstResult&&state.firstResult.some(value=>value>electionQuotas().valid/2)){
+  if(isSenateElection()&&state.status==='finished')elected=index<2;
+  else if(state.stage==='first'&&state.status==='finished'&&config.format==='two'&&state.firstResult&&state.firstResult.some(value=>value>electionQuotas().valid/2)){
    elected=item.v>electionQuotas().valid/2;
   }
-  if(state.stage==='second'&&state.status==='finished'){
+  if(!isSenateElection()&&state.stage==='second'&&state.status==='finished'){
    elected=index===0&&item.v>electionQuotas().valid/2;
   }
-  const label=elected?'ELEITO':index===0?'LÍDER':index===1?'VICE-LÍDER':(index+1)+'º COLOCADO';
+  const label=isSenateElection()&&elected?'ELEITO · '+(index+1)+'ª VAGA':elected?'ELEITO':index===0?'LÍDER':index===1?'VICE-LÍDER':(index+1)+'º COLOCADO';
   const delta=index===0
    ?(sorted.length>1?(next===0?'Empate na liderança':fmt(next)+' votos à frente'):'')
    :(fmt(previous)+' votos atrás do anterior');
@@ -1512,7 +1558,7 @@ function renderTurnoutSummary(){
  const q=electionQuotas();
  const blankNow=(state.blankByUnit||[]).reduce((a,b)=>a+b,0),nullNow=(state.nullByUnit||[]).reduce((a,b)=>a+b,0);
  const validNow=candidateTotals().reduce((a,b)=>a+b,0);
- const ballotsNow=matrixCount();
+ const ballotsNow=matrixCount()*voteSlotsPerVoter();
  $('turnoutSummary').innerHTML=[
   ['ELEITORADO',fmt(q.electorate),'eleitores aptos'],
   ['ABSTENÇÕES',fmt(q.abstentions),percentage(q.abstentions,q.electorate)+' do eleitorado'],
@@ -1524,9 +1570,9 @@ function renderTurnoutSummary(){
 function renderOverview(){
  const vals=candidateTotals(),ids=activeCandidateIds(),p=progressInfo();
  renderTurnoutSummary();
- const title=state.stage==='first'?'CLASSIFICAÇÃO GERAL — 1º TURNO':'CLASSIFICAÇÃO GERAL — 2º TURNO';
+ const title=isSenateElection()?'DISPUTA PARA O SENADO — 2 VAGAS':state.stage==='first'?'CLASSIFICAÇÃO GERAL — 1º TURNO':'CLASSIFICAÇÃO GERAL — 2º TURNO';
  $('resultHeading').textContent=title;
- $('resultSubheading').textContent=state.stage==='first'?'Votos de todos os locais somados. Percentuais dos candidatos calculados somente sobre os votos válidos.':'Somente os dois candidatos classificados disputam este turno. Percentuais calculados somente sobre os votos válidos.';
+ $('resultSubheading').textContent=isSenateElection()?'Cada eleitor tem dois votos, destinados a candidatos diferentes. Os dois mais votados ocupam as duas vagas. Percentuais calculados sobre todos os votos válidos.':state.stage==='first'?'Votos de todos os locais somados. Percentuais dos candidatos calculados somente sobre os votos válidos.':'Somente os dois candidatos classificados disputam este turno. Percentuais calculados somente sobre os votos válidos.';
  $('ranking').innerHTML=rankingHtml(vals,ids);
  const sortedNow=sortedCandidates(vals,ids),validVotes=ids.reduce((sum,id)=>sum+(vals[id]||0),0);
  const pulse=$('racePulse');
@@ -1813,7 +1859,7 @@ function renderUnits(){
 }function renderClockAndProgress(){
  const p=progressInfo(),done=state.status==='finished'||state.status==='waiting';
  $('mainTitle').textContent=config.title.toLocaleUpperCase('pt-BR');
- $('roundBadge').textContent=state.stage==='first'?'1º TURNO':'2º TURNO';
+ $('roundBadge').textContent=isSenateElection()?'SENADO · 2 VAGAS':state.stage==='first'?'1º TURNO':'2º TURNO';
  $('electorateDisplay').textContent=fmt(totalElectorate())+' ELEITORES';
  $('progressText').textContent=p.pct.toFixed(2).replace('.',',')+'%';
  $('progressBar').style.width=p.pct+'%';
@@ -1901,6 +1947,7 @@ function bindEvents(){
  });
  $('countMode').addEventListener('change',updateModeSettings);
  $('geoScope').addEventListener('change',async()=>{geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';await updateGeoFields();renderUnitEditor();renderAdvantageEditor();});
+ $('stateOffice').addEventListener('change',async()=>{await updateGeoFields();});
  $('geoState').addEventListener('change',async()=>{
   geoPreviewKind='CAPITAL';geoPreviewLetter='TODAS';geoPreviewUF='';
   if($('geoScope').value==='city')await loadMunicipalities($('geoState').value);
