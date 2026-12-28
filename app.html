@@ -513,15 +513,15 @@ input,select{min-height:39px!important;background:white!important;color:#263849!
 <main>
 <header class="panel">
   <div class="header-brand">
-    <div class="header-kicker">RESULTADOS ELEITORAIS · SIMULAÇÃO INDEPENDENTE</div>
+    <div class="results-brandline"><span class="results-brandmark" aria-hidden="true">R</span><span class="results-brandname">RESULTADOS</span><span class="results-brand-caption">SIMULAÇÃO INDEPENDENTE</span></div><div class="header-kicker">PORTAL DE RESULTADOS ELEITORAIS</div>
     <h1 id="mainTitle">SIMULADOR DE ELEIÇÃO</h1>
     <p class="header-subtitle">Acompanhe a totalização simulada por cargo, estado, município e zona eleitoral.</p>
-    <div id="roundBadge" class="round-label">1º TURNO</div>
+    
   </div>
   <div class="header-metrics">
     <div id="clockCaption" class="muted">TEMPO RESTANTE</div>
     <div id="clock" class="clock">10:00:00</div>
-    <div id="electorateDisplay" class="electorate-pill">1.027 ELEITORES</div>
+    <div id="electorateDisplay" class="electorate-pill">1.027 ELEITORES</div><div id="roundBadge" class="round-label">1º TURNO</div>
   </div>
 </header>
 
@@ -529,8 +529,8 @@ input,select{min-height:39px!important;background:white!important;color:#263849!
 
 <section class="panel settings-main-panel">
   <div class="section-head">
-    <h2>Configurações da simulação</h2>
-    <button id="toggleSettings" class="btn">⚙ FILTROS E CONFIGURAÇÃO</button>
+    <h2>Escolher eleição e filtros</h2>
+    <button id="toggleSettings" class="btn">ESCOLHER ELEIÇÃO</button>
   </div>
   <div id="settingsPanel" class="hidden">
     <p class="muted" style="margin-bottom:12px">Personalize candidatos e apuração. Escolha o estado ou município; a lista de cidades e as estimativas de eleitorado, zonas e locais são preenchidas automaticamente.</p>
@@ -728,10 +728,20 @@ input,select{min-height:39px!important;background:white!important;color:#263849!
     <span class="result-live-label">● APURAÇÃO SIMULADA</span>
   </div>
   <p id="resultSubheading" class="muted" style="margin:4px 0 9px">Votos de todos os locais somados.</p>
-  <div class="candidate-search-row"><label for="candidateSearch">PESQUISAR CANDIDATO OU PARTIDO</label><input id="candidateSearch" type="search" placeholder="Digite o nome ou a sigla do partido"></div>
-  <div id="turnoutSummary" class="summary-grid" style="margin:10px 0"></div>
-  <div id="racePulse" class="race-pulse idle" aria-live="polite"></div>
-  <div id="ranking"></div>
+  <div class="tse-results-layout">
+    <aside class="tse-general-column">
+      <div class="tse-column-heading">DADOS GERAIS</div>
+      <div id="turnoutSummary" class="summary-grid"></div>
+      <div id="racePulse" class="race-pulse idle" aria-live="polite"></div>
+    </aside>
+    <section class="tse-nominal-column">
+      <div class="tse-nominal-header">
+        <div class="tse-column-heading">VOTAÇÃO NOMINAL</div>
+        <div class="candidate-search-row"><label for="candidateSearch">PESQUISAR CANDIDATO OU PARTIDO</label><input id="candidateSearch" type="search" placeholder="Digite o nome ou a sigla do partido"></div>
+      </div>
+      <div id="ranking"></div>
+    </section>
+  </div>
   <div id="roundHistory" style="margin-top:12px"></div>
 </section>
 <section id="page-units" class="panel hidden">
