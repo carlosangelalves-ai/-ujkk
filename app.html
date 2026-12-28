@@ -972,6 +972,14 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
 .tse-office-row #officeChip{font-size:10px!important}
 #page-units.hidden,#page-overview.hidden{display:none!important}
 </style>
+<style id="tse-final-polish-v7">
+.tse-brand-eyebrow{font-size:8px!important;color:#a28c37!important;letter-spacing:.07em!important}
+.tse-app-brand h1{font-size:15px!important;font-weight:700!important}
+.candidate-status-pill.not-elected{background:#eceeef!important;color:#657078!important}
+.candidate-status-pill.elected{background:#83a638!important;color:#fff!important}
+.candidate-identity .candidate-party-label{margin-top:1px!important}
+.ranking-person>.candidate-status-pill{margin-top:9px!important}
+</style>
 </head>
 <body>
 <main class="tse-portal-shell">
@@ -982,7 +990,7 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
  <header class="tse-app-header">
   <div class="tse-app-brand">
    <div class="tse-brand-icon" aria-hidden="true">S</div>
-   <div><div class="tse-brand-eyebrow">ELEIÇÕES · SIMULAÇÃO</div><h1 id="mainTitle">SIMULADOR DE ELEIÇÃO</h1><span>RESULTADOS ELEITORAIS INDEPENDENTES</span></div>
+   <div><div class="tse-brand-eyebrow" id="queryElection">ELEIÇÕES SIMULADAS 2026</div><h1 id="mainTitle">SIMULADOR DE ELEIÇÃO</h1><span>RESULTADOS ELEITORAIS INDEPENDENTES</span></div>
   </div>
   <nav class="tse-main-nav" aria-label="Navegação principal">
    <button type="button" class="active" data-page="overview">RESULTADOS</button>
@@ -1152,7 +1160,7 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
     <p class="help" style="margin-top:7px">Para alterar os dados de uma eleição territorial, carregue a base oficial do TSE e selecione novamente o estado ou município. O botão de salvar jogo guarda o andamento atual e os eleitorados carregados.</p>
   </div>
 </section>
- <div class="tse-hidden-query-data" aria-hidden="true"><span id="queryElection"></span><span id="queryScope"></span><span id="queryOffice"></span><span id="queryRound"></span><span id="queryStatus"></span><span id="resultHeading"></span><span id="resultSubheading"></span><button type="button" id="openQuerySettings">Abrir configurações</button></div>
+ <div class="tse-hidden-query-data" aria-hidden="true"><span id="queryScope"></span><span id="queryOffice"></span><span id="queryRound"></span><span id="queryStatus"></span><span id="resultHeading"></span><span id="resultSubheading"></span><button type="button" id="openQuerySettings">Abrir configurações</button></div>
  <section id="directRunoffPrompt" class="panel notice warn hidden">
   <h2>Você quer fazer segundo turno direto?</h2>
   <p id="directRunoffQuestion" style="margin:5px 0 10px">Você cadastrou dois candidatos. Deseja iniciar diretamente o segundo turno com eles?</p>
@@ -2060,16 +2068,19 @@ function rankingHtml(vals,ids,markElected=true){
   const pct=total?item.v/total*100:0;
   let elected=false;
   if(markElected&&isSenateElection()&&state.status==='finished')elected=index<2;
+  else if(markElected&&state.stage==='first'&&state.status==='finished'&&config.format==='single')elected=index===0;
   else if(markElected&&state.stage==='first'&&state.status==='finished'&&config.format==='two'&&state.firstResult&&state.firstResult.some(value=>value>electionQuotas().valid/2)){
    elected=item.v>electionQuotas().valid/2;
   }
   if(markElected&&!isSenateElection()&&state.stage==='second'&&state.status==='finished'){
    elected=index===0&&item.v>electionQuotas().valid/2;
   }
-  const status=elected?'<span class="candidate-status-pill">ELEITO</span>':'';
+  const isFinal=state.status==='finished';
+  const statusText=elected?'ELEITO':isFinal?'NÃO ELEITO':'';
+  const status=statusText?'<span class="candidate-status-pill '+(elected?'elected':'not-elected')+'">'+statusText+'</span>':'';
   return '<article class="ranking-entry '+(elected?'is-elected':'')+'" style="--candidate-color:'+candidateColor(item.id)+'">'+
    '<div class="candidate-card-top">'+
-    '<div class="ranking-person">'+status+candidateIdentityHtml(item.id,pct)+'</div>'+
+    '<div class="ranking-person">'+candidateIdentityHtml(item.id,pct)+status+'</div>'+
     '<div class="ranking-votes"><small>'+percentage(item.v,total)+'</small><strong>'+fmt(item.v)+' votos</strong></div>'+
    '</div>'+
   '</article>';
@@ -2548,7 +2559,7 @@ function applyLoaded(data){
  if(state.status==='running')state.status='paused';
  $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='ABRIR CONFIGURAÇÕES';
  $('saveMessage').textContent='Jogo carregado. A apuração foi recuperada e está pausada; clique em retomar ou no próximo boletim.';
- openSettings();$('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES';
+ openSettings();$('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='ABRIR CONFIGURAÇÕES';
  render();
 }
 function bindEvents(){
@@ -2567,9 +2578,6 @@ function bindEvents(){
  $('tseNavChoose').addEventListener('click',()=>{
   if($('settingsPanel').classList.contains('hidden'))openSettings();
   $('settingsPanel').scrollIntoView({behavior:'smooth',block:'start'});
- });
- $('tseNavProfiles').addEventListener('click',()=>{
-  currentPage='units';lastUnitsRender=0;render();
  });
  let portalZoom=1;
  $('tseZoomIn').addEventListener('click',()=>{portalZoom=Math.min(1.15,portalZoom+0.05);document.documentElement.style.setProperty('--tse-page-zoom',String(portalZoom));document.body.style.zoom=String(portalZoom);});
