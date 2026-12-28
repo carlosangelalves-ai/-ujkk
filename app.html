@@ -3024,6 +3024,45 @@ function bindEvents(){
    $('settingsMessage').textContent='Não consegui ler essa imagem arrastada. Tente Copiar imagem no Google e use Ctrl + V dentro do cartão.';
   }
  });
+ // Captura global de fotos: alguns navegadores iniciam o arraste do Google fora do editor.
+ const photoDropCard=target=>target instanceof Element?target.closest('.candidate-editor-card[data-candidate-card-index]'):null;
+ document.addEventListener('dragover',e=>{
+  const card=photoDropCard(e.target);if(!card)return;
+  e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='copy';
+  card.classList.add('is-photo-drop-target');
+ },true);
+ document.addEventListener('dragenter',e=>{
+  const card=photoDropCard(e.target);if(card){e.preventDefault();card.classList.add('is-photo-drop-target');}
+ },true);
+ document.addEventListener('dragleave',e=>{
+  const card=photoDropCard(e.target);
+  if(card&&!card.contains(e.relatedTarget))card.classList.remove('is-photo-drop-target');
+ },true);
+ document.addEventListener('drop',e=>{
+  const card=photoDropCard(e.target);if(!card)return;
+  e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();
+  card.classList.remove('is-photo-drop-target');
+  const index=Number(card.dataset.candidateCardIndex),transfer=e.dataTransfer;
+  const file=[...(transfer?.files||[])].find(item=>item.type&&item.type.startsWith('image/'))
+   ||[...(transfer?.items||[])].filter(item=>item.kind==='file').map(item=>{try{return item.getAsFile()}catch(error){return null}}).find(item=>item&&item.type&&item.type.startsWith('image/'));
+  if(file){processCandidatePhotoFile(index,file,12*1024*1024);return;}
+  let url=pastedPhotoUrl(transfer);
+  if(!url&&transfer){
+   for(const type of ['text/x-moz-url','application/x-moz-url','text/plain']){
+    try{
+     const raw=transfer.getData(type)||'';
+     const candidate=String(raw).split(/\\r?\\n|\\s+/).find(value=>value.startsWith('https://')||value.startsWith('http://'));
+     if(candidate){url=normalizeCandidatePhotoUrl(candidate);if(url)break;}
+    }catch(error){}
+   }
+  }
+  if(url){
+   setCandidatePhotoUrl(index,url);
+   $('settingsMessage').textContent='Foto recebida! Confira a prévia e clique em APLICAR CONFIGURAÇÕES para guardar.';
+  }else{
+   $('settingsMessage').textContent='O navegador não entregou o arquivo da imagem. No Google, use Copiar imagem e depois Ctrl + V na foto do candidato.';
+  }
+ },true);
  $('unitEditor').addEventListener('input',e=>{
   if(e.target.matches('[data-unit-voters]'))updateElectoratePreview();
   if(e.target.matches('[data-unit-name]'))renderAdvantageEditor();
