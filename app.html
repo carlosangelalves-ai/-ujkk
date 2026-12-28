@@ -2726,6 +2726,8 @@ function bindEvents(){
      context.fillStyle='#ffffff';context.fillRect(0,0,side,side);context.drawImage(image,x,y,width,height);
      hidden.value=canvas.toDataURL('image/jpeg',.84);
     }catch(error){hidden.value=source;}
+    const linkField=fileInput.closest('.candidate-editor-card')?.querySelector('[data-candidate-photo-link]');
+    if(linkField)linkField.value='';
     const preview=fileInput.closest('.candidate-editor-card')?.querySelector('.candidate-editor-photo');
     if(preview)preview.innerHTML='<img class="candidate-photo-preview" src="'+hidden.value+'" alt="Prévia da foto do candidato">';
     $('settingsMessage').textContent='Foto ajustada para o cartão do candidato. Aplique as configurações para guardar a alteração.';
