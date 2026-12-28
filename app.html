@@ -543,9 +543,168 @@ input,select{min-height:37px!important;background:#fff!important;color:#293b49!i
 .candidate-avatar{display:grid;place-items:center;flex:0 0 48px;width:48px;height:48px;border:3px solid #cbd7df;border-radius:50%;font-size:14px;font-weight:900;letter-spacing:.02em;box-shadow:inset 0 0 0 2px #ffffffaa}
 @media(max-width:700px){.candidate-avatar{width:42px;height:42px;flex-basis:42px}}
 </style>
+<style id="tse-results-portal-v4">
+/* TSE 2026-inspired portal composition; independent simulator branding retained */
+:root{--tse-yellow:#f0c400;--tse-green:#789b2d;--tse-blue:#5e7794;--tse-gray:#f2f2f2;--tse-border:#e6e6e6;--tse-ink:#30343a}
+html,body{background:var(--tse-gray)!important;color:var(--tse-ink)!important;font-family:Arial,Helvetica,sans-serif!important}
+body:before{display:none!important}
+main{max-width:1280px!important;padding:0 18px 32px!important;gap:10px!important}
+.tse-utility-bar{height:25px;margin:0 -18px;padding:0 clamp(18px,3vw,36px);display:flex;align-items:center;justify-content:flex-end;gap:18px;background:var(--tse-yellow);color:#fff;font-size:9px;font-weight:800;letter-spacing:.04em}
+header.panel{margin:0 -18px!important;padding:12px clamp(18px,3vw,36px)!important;min-height:76px!important;border:0!important;border-radius:0!important;background:#fff!important;box-shadow:0 2px 4px #0000000c!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:16px!important}
+header.panel:before,header.panel:after{display:none!important;content:none!important}
+.header-brand{display:flex!important;flex-direction:column!important;gap:2px!important;min-width:0}
+.results-brandline{display:flex;align-items:center;gap:7px;margin-bottom:2px}
+.results-brandmark{width:28px!important;height:28px!important;border-radius:4px!important;background:linear-gradient(145deg,#e8bd00 0 48%,#789b2d 49% 100%)!important;color:white!important;font-size:15px!important}
+.results-brandname{color:#536b82!important;font-size:14px!important;font-weight:900!important;letter-spacing:.02em!important}
+.results-brand-caption{border-left-color:#d9dfe3!important;color:#77828a!important;font-size:8px!important}
+.header-kicker{display:none!important}
+header h1{font-size:clamp(16px,2vw,20px)!important;color:#303b45!important;font-weight:700!important;text-shadow:none!important;letter-spacing:0!important}
+.header-subtitle{font-size:10px!important;color:#737d85!important;margin:1px 0 0!important}
+header .header-metrics{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-end!important;gap:8px!important;min-width:0!important}
+.header-metrics #clockCaption{font-size:8px!important;color:#7b858d!important;max-width:65px}
+#clock{font-size:15px!important;color:#5d6f7f!important;font-weight:800!important;text-shadow:none!important}
+.electorate-pill{padding:5px 8px!important;border:1px solid #e4e8eb!important;border-radius:4px!important;background:#f7f8f8!important;color:#5d6d78!important;font-size:9px!important;font-weight:800!important}
+header .round-label{margin:0!important;padding:7px 9px!important;border:1px solid #e3c83e!important;border-radius:4px!important;background:#fff8d6!important;color:#65551c!important;font-size:9px!important;font-weight:900!important;white-space:nowrap}
+.panel{background:#fff!important;border:1px solid var(--tse-border)!important;border-radius:8px!important;box-shadow:0 2px 6px #00000009!important;backdrop-filter:none!important}
+.panel:hover{box-shadow:0 2px 6px #00000009!important}
+h2{font-size:16px!important;color:#3c4852!important;font-weight:700!important;letter-spacing:0!important}
+h3{font-size:12px!important;color:#52616b!important}
+.muted,.help{color:#77818a!important}
+.section-kicker{font-size:8px!important;color:#8a9399!important;letter-spacing:.1em!important;font-weight:800!important}
+.btn{min-height:34px!important;padding:7px 11px!important;border-radius:4px!important;border:1px solid #dfe3e6!important;background:#fafbfb!important;color:#596b78!important;box-shadow:none!important;font-weight:700!important;font-size:10px!important}
+.btn:hover:not(:disabled){transform:none!important;filter:brightness(.98)!important;box-shadow:none!important}
+.btn.primary{background:var(--tse-green)!important;border-color:var(--tse-green)!important;color:#fff!important;box-shadow:none!important}
+.btn.gold{background:#f7e8a4!important;border-color:#e9d36b!important;color:#69591d!important}
+.btn.danger{background:#a84b4b!important;border-color:#a84b4b!important;color:#fff!important}
+input,select{min-height:36px!important;background:#fff!important;color:#38454e!important;border:1px solid #d9dfe3!important;border-radius:4px!important;box-shadow:none!important;font-size:11px!important}
+input:focus,select:focus{box-shadow:0 0 0 2px #789b2d22!important;border-color:#9db16e!important}
+label{color:#78838b!important;font-size:9px!important;letter-spacing:.04em!important}
+.results-query-panel{padding:0!important;overflow:hidden!important;border:0!important;border-radius:0 0 9px 9px!important;background:#fff!important;box-shadow:0 2px 6px #0000000b!important}
+.results-query-header{padding:8px 14px 5px!important;border-bottom:1px solid #f0f0f0!important;align-items:center!important}
+.results-query-header h2{font-size:12px!important;margin:1px 0!important}
+.results-query-header p{font-size:9px!important}
+.results-query-header .section-kicker{display:none!important}
+.simulation-stamp{padding:4px 7px!important;border-radius:3px!important;background:#fff8d7!important;border:1px solid #eadb93!important;color:#78651d!important;font-size:8px!important;font-weight:900!important}
+.results-query-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+.results-query-item{padding:8px 12px!important;border-right:1px solid #f0f0f0!important}
+.results-query-item span{font-size:8px!important;color:#8a9298!important;letter-spacing:.06em!important}
+.results-query-item strong{font-size:11px!important;color:#46545e!important;font-weight:700!important}
+.results-query-footer{padding:6px 12px!important;background:#fafafa!important;border-top:1px solid #efefef!important}
+#queryStatus{font-size:8px!important;color:#858d92!important}
+.query-edit-btn{min-height:27px!important;padding:4px 8px!important;font-size:8px!important}
+.settings-main-panel{margin-top:0!important;padding:8px 12px!important;border:1px solid #e6e8e9!important;border-radius:6px!important;background:#fff!important}
+.settings-main-panel>.section-head{margin:0!important;align-items:center!important}
+.settings-main-panel>.section-head h2{font-size:10px!important;color:#727d84!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.04em!important}
+#toggleSettings{min-height:28px!important;padding:5px 10px!important;background:#f8f9f9!important;border:1px solid #dce1e4!important;color:#5a6c77!important;font-size:9px!important}
+#settingsPanel{margin-top:12px!important;padding-top:10px!important}
+.config-grid{gap:10px!important}
+.setting-block{border-top:1px solid #eceff0!important;padding-top:12px!important}
+.tabs{position:static!important;display:flex!important;gap:22px!important;padding:0 12px!important;border:0!important;border-bottom:1px solid #dfe3e5!important;border-radius:0!important;background:#fff!important;box-shadow:0 1px 4px #00000008!important}
+.tabs .tab{min-width:0!important;flex:0 0 auto!important;padding:12px 3px 10px!important;border:0!important;border-bottom:3px solid transparent!important;border-radius:0!important;background:transparent!important;color:#606e77!important;box-shadow:none!important;font-size:10px!important;letter-spacing:.04em!important}
+.tabs .tab.active{background:transparent!important;border:0!important;border-bottom:3px solid var(--tse-yellow)!important;color:#3c4b55!important;box-shadow:none!important;margin:0!important}
+.results-main-panel{padding:14px!important;border:0!important;border-radius:0 0 8px 8px!important;box-shadow:0 2px 6px #00000008!important}
+.tse-office-chip{display:inline-flex;align-items:center;min-height:26px;margin:0 0 9px;padding:5px 11px;border-radius:3px;background:var(--tse-green);color:#fff;font-size:10px;font-weight:900;letter-spacing:.04em}
+.results-main-panel>.section-head{padding-bottom:7px!important;border-bottom:1px solid #eceeef!important;align-items:center!important}
+#resultHeading{font-size:14px!important;color:#4b5860!important}
+#resultSubheading{margin:5px 0 9px!important;font-size:9px!important;color:#838c91!important}
+.result-live-label{padding:4px 7px!important;border:1px solid #eadf9e!important;border-radius:3px!important;background:#fff9df!important;color:#78671f!important;font-size:8px!important;font-weight:900!important}
+.tse-results-layout{display:grid!important;grid-template-columns:minmax(230px,285px) minmax(0,1fr)!important;gap:13px!important;align-items:start!important}
+.tse-general-column,.tse-nominal-column{min-width:0!important}
+.tse-general-column>.tse-column-heading,.tse-nominal-header>.tse-column-heading{min-height:0!important;padding:7px 4px 9px!important;background:#fff!important;color:#606b71!important;border:0!important;border-radius:0!important;border-bottom:2px solid #e5bd00!important;font-size:10px!important;font-weight:900!important;letter-spacing:.07em!important}
+.tse-general-column #turnoutSummary{display:block!important;margin:0!important;padding:0!important;border:1px solid #eceeef!important;border-top:0!important;border-radius:0 0 7px 7px!important;background:#fff!important;overflow:hidden!important}
+.tse-inner-heading{padding:9px 10px 6px!important;color:#57656d!important;font-size:11px!important;font-weight:800!important}
+.tse-voting-heading{border-top:1px solid #eceeef!important;margin-top:5px}
+.tse-info-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:5px 10px!important;align-items:center!important;padding:6px 10px!important;border-bottom:1px solid #f1f2f3!important;color:#6f7a80!important;font-size:9px!important}
+.tse-info-row strong{color:#343f47!important;font-size:10px!important;font-weight:800!important;text-align:right!important}
+.tse-info-row small{grid-column:1/-1!important;font-size:8px!important;color:#8a9297!important;margin-top:-3px!important}
+.tse-progress-track{height:8px!important;margin:2px 10px 8px!important;border-radius:8px!important;background:#eef0eb!important;overflow:hidden!important}
+.tse-progress-track>div{height:100%!important;border-radius:8px!important;background:var(--tse-green)!important}
+.tse-vote-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto!important;gap:8px!important;align-items:center!important;padding:7px 10px!important;border-bottom:1px solid #f1f2f3!important;color:#737d83!important;font-size:9px!important}
+.tse-vote-row strong{color:#3e4b53!important;font-size:10px!important;font-weight:800!important;text-align:right!important}
+.tse-vote-row small{color:#858f94!important;font-size:8px!important;text-align:right!important}
+.tse-general-column .race-pulse{margin:9px 0 0!important;padding:10px!important;border:1px solid #e7eaeb!important;border-radius:6px!important;background:#fff!important;box-shadow:none!important}
+.race-pulse-kicker{font-size:8px!important;color:#8b9498!important;letter-spacing:.06em!important}.race-pulse-title{font-size:11px!important;color:#48565e!important;font-weight:800!important}.race-pulse-detail{font-size:8px!important;color:#818b90!important}.race-pulse-number{font-size:14px!important;color:#6b8b2d!important;font-weight:900!important;text-align:left!important}.race-pulse-number small{font-size:7px!important;color:#90989b!important}
+.tse-nominal-header{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin-bottom:9px!important}
+.tse-nominal-header>.tse-column-heading{flex:0 0 auto!important;border-bottom:2px solid #e5bd00!important}
+.candidate-search-row{display:flex!important;align-items:center!important;gap:6px!important;margin:0!important;min-width:0!important}
+.candidate-search-row label{font-size:8px!important;white-space:nowrap!important}
+.candidate-search-row input{min-height:29px!important;width:min(245px,34vw)!important;min-width:120px!important;padding:5px 8px!important;font-size:9px!important}
+#ranking{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;border:0!important;border-radius:0!important;overflow:visible!important;background:transparent!important}
+.ranking-entry{position:relative!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:9px!important;min-height:158px!important;margin:0!important;padding:12px!important;border:1px solid #e6e9ea!important;border-radius:9px!important;background:#fff!important;box-shadow:0 2px 7px #0000000b!important;transition:none!important}
+.ranking-entry:last-child{border-bottom:1px solid #e6e9ea!important}
+.ranking-entry:hover{transform:none!important;box-shadow:0 2px 7px #0000000b!important}
+.ranking-entry.is-leading,.ranking-entry.is-elected{background:#fff!important;border-color:#e2c83c!important;box-shadow:0 2px 7px #0000000b!important}
+.ranking-entry .rank-row{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:start!important;gap:8px!important;min-width:0!important}
+.ranking-candidate{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important}
+.rank-position{display:none!important}
+.ranking-person{min-width:0!important;display:block!important}
+.ranking-place-label{display:inline-block!important;margin:0 0 5px!important;padding:3px 6px!important;border-radius:3px!important;background:#f2f4f4!important;color:#7c878c!important;font-size:7px!important;font-weight:900!important;letter-spacing:.04em!important}
+.candidate-identity{display:flex!important;align-items:center!important;gap:8px!important;padding:0!important;border:0!important;background:transparent!important;min-width:0!important}
+.candidate-avatar{display:grid!important;place-items:center!important;flex:0 0 46px!important;width:46px!important;height:46px!important;border:3px solid #e7ecee!important;border-radius:50%!important;font-size:12px!important;font-weight:900!important;letter-spacing:.02em!important}
+.candidate-identity-main{display:flex!important;align-items:center!important;gap:5px!important;min-width:0!important}
+.candidate-identity-main>div{min-width:0!important}
+.candidate-identity b{display:block!important;color:#323c43!important;font-size:12px!important;font-weight:900!important;line-height:1.16!important;overflow-wrap:anywhere!important;text-transform:uppercase!important}
+.candidate-party-label{margin-top:4px!important;color:#778187!important;font-size:8px!important;font-weight:800!important}
+.party-logo{width:18px!important;height:18px!important;object-fit:contain!important}
+.ranking-votes{display:flex!important;flex-direction:column!important;align-items:flex-end!important;gap:2px!important;min-width:88px!important;text-align:right!important}
+.ranking-votes strong{order:2!important;font-size:8px!important;color:#7a858a!important;font-weight:600!important}
+.ranking-votes small:not(.ranking-delta){order:1!important;font-size:22px!important;color:#d2ad00!important;font-weight:900!important;line-height:1.05!important}
+.ranking-votes .ranking-delta{order:3!important;font-size:7px!important;color:#929a9e!important}
+.ranking-entry .bar{width:100%!important;height:7px!important;overflow:hidden!important;border-radius:8px!important;background:#eef0ef!important;margin-top:auto!important}
+.ranking-entry .bar>div{height:100%!important;border-radius:8px!important}
+#page-units{padding:14px!important;background:#fff!important;border:0!important;border-radius:0 0 8px 8px!important}
+#page-units h2{font-size:14px!important;color:#4d5b63!important}
+#unitResults{gap:10px!important}
+.winner-map-panel{padding:12px!important;border:1px solid #e4e8e9!important;border-radius:8px!important;background:#fff!important}
+.winner-map-title{font-size:13px!important;color:#55646b!important;font-weight:900!important}
+.winner-map-sub,.winner-map-note{font-size:9px!important;color:#858f94!important}
+.winner-map-legend-item{font-size:8px!important;color:#6e7a80!important}
+#winnerGeoMap{border-radius:6px!important;border-color:#e1e7e9!important;background:#f1f3f3!important}
+.unit-card{padding:11px!important;border:1px solid #e6eaec!important;border-radius:7px!important;background:#fff!important;box-shadow:none!important}
+.simulator-control-details{border:1px solid #e2e6e8!important;border-radius:7px!important;background:#fff!important}
+.simulator-control-details>summary{padding:12px 14px!important;color:#55656f!important;font-size:10px!important}
+.simulator-control-details>summary small{color:#879196!important}
+footer.footer{margin:0 -18px!important;max-width:none!important;padding:20px clamp(18px,3vw,36px)!important;background:#586f8f!important;color:#fff!important;border-top:6px solid transparent!important;border-image:linear-gradient(90deg,#efc400 0 12%,#789b2d 12% 22%,#e5a43c 22% 34%,#6f9c43 34% 45%,#e4bd00 45% 60%,#789b2d 60% 72%,#efc400 72% 86%,#789b2d 86% 100%) 1!important;font-size:9px!important;opacity:1!important}
+@media(max-width:900px){.tse-results-layout{grid-template-columns:minmax(200px,250px) minmax(0,1fr)!important}#ranking{grid-template-columns:1fr!important}}
+@media(max-width:680px){
+ main{padding:0 9px 22px!important;gap:8px!important}
+ .tse-utility-bar{margin:0 -9px!important;padding:0 10px!important;font-size:8px!important}
+ header.panel{margin:0 -9px!important;padding:10px!important;gap:8px!important}
+ header .header-metrics{flex-wrap:wrap!important;gap:4px!important;min-width:80px!important}
+ header .header-metrics #clockCaption{display:none!important}
+ #clock{font-size:12px!important}
+ .header-subtitle{max-width:235px!important}
+ .results-brand-caption{display:none!important}
+ .results-query-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .results-query-item{padding:7px 9px!important}
+ .results-query-item:nth-child(2n){border-right:0!important}
+ .results-query-item:nth-child(n+3){border-top:1px solid #f0f1f1!important}
+ .settings-main-panel>.section-head h2{font-size:9px!important}
+ .tabs{gap:12px!important;padding:0 8px!important}
+ .tabs .tab{font-size:8px!important;padding:10px 2px 8px!important}
+ .results-main-panel{padding:10px!important}
+ .tse-results-layout{grid-template-columns:1fr!important;gap:13px!important}
+ .tse-nominal-header{align-items:flex-start!important;flex-direction:column!important}
+ .candidate-search-row{width:100%!important;align-items:stretch!important;flex-direction:column!important}
+ .candidate-search-row input{width:100%!important;max-width:none!important}
+ #ranking{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .ranking-entry{min-height:145px!important;padding:9px!important}
+ .ranking-votes{min-width:70px!important}
+ .ranking-votes small:not(.ranking-delta){font-size:18px!important}
+ .candidate-avatar{width:39px!important;height:39px!important;flex-basis:39px!important}
+ .candidate-identity b{font-size:10px!important}
+ .tse-vote-row{grid-template-columns:minmax(0,1fr) auto!important;gap:4px!important}
+ .tse-vote-row small{grid-column:1/-1!important;text-align:left!important}
+ footer.footer{margin:0 -9px!important}
+}
+@media(max-width:420px){#ranking{grid-template-columns:1fr!important}.ranking-entry{min-height:125px!important}.results-query-header{align-items:flex-start!important;flex-direction:column!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <main>
+<div class="tse-utility-bar"><span>PORTAL DE RESULTADOS · SIMULAÇÃO INDEPENDENTE</span><span>CONSULTA NÃO OFICIAL</span></div>
+
 <header class="panel">
   <div class="header-brand">
     <div class="results-brandline"><span class="results-brandmark" aria-hidden="true">R</span><span class="results-brandname">RESULTADOS</span><span class="results-brand-caption">SIMULAÇÃO INDEPENDENTE</span></div><div class="header-kicker">PORTAL DE RESULTADOS ELEITORAIS</div>
@@ -559,9 +718,20 @@ input,select{min-height:37px!important;background:#fff!important;color:#293b49!i
     <div id="electorateDisplay" class="electorate-pill">1.027 ELEITORES</div><div id="roundBadge" class="round-label">1º TURNO</div>
   </div>
 </header>
-
-
-
+<section class="panel results-query-panel" aria-label="Consulta dos resultados simulados">
+ <div class="results-query-header">
+  <div><div class="section-kicker">CONSULTA DE RESULTADOS</div><h2>Eleição selecionada</h2><p class="muted">Resumo dos filtros aplicados à simulação.</p></div>
+  <span class="simulation-stamp">SIMULAÇÃO · NÃO OFICIAL</span>
+ </div>
+ <div class="results-query-grid">
+  <div class="results-query-item"><span>ELEIÇÃO</span><strong id="queryElection">Eleições simuladas</strong></div>
+  <div class="results-query-item"><span>ABRANGÊNCIA</span><strong id="queryScope">—</strong></div>
+  <div class="results-query-item"><span>LOCALIDADE</span><strong id="queryPlace">—</strong></div>
+  <div class="results-query-item"><span>CARGO</span><strong id="queryOffice">—</strong></div>
+  <div class="results-query-item"><span>TURNO / VAGAS</span><strong id="queryRound">—</strong></div>
+ </div>
+ <div class="results-query-footer"><span id="queryStatus">PRONTO PARA INICIAR</span><button type="button" class="btn query-edit-btn" id="openQuerySettings">ALTERAR CONSULTA</button></div>
+</section>
 <section class="panel settings-main-panel">
   <div class="section-head">
     <h2>Escolher eleição e filtros</h2>
@@ -719,6 +889,11 @@ input,select{min-height:37px!important;background:#fff!important;color:#293b49!i
   </div>
 </section>
 
+
+
+
+
+
 <section id="directRunoffPrompt" class="panel notice warn hidden">
   <h2>Você quer fazer segundo turno direto?</h2>
   <p id="directRunoffQuestion" style="margin:5px 0 10px">Você cadastrou dois candidatos. Deseja iniciar diretamente o segundo turno com eles?</p>
@@ -739,27 +914,15 @@ input,select{min-height:37px!important;background:#fff!important;color:#293b49!i
 
 <section id="mathNotice" class="panel notice success hidden"></section>
 
-<section class="panel results-query-panel" aria-label="Consulta dos resultados simulados">
- <div class="results-query-header">
-  <div><div class="section-kicker">CONSULTA DE RESULTADOS</div><h2>Eleição selecionada</h2><p class="muted">Resumo dos filtros aplicados à simulação.</p></div>
-  <span class="simulation-stamp">SIMULAÇÃO · NÃO OFICIAL</span>
- </div>
- <div class="results-query-grid">
-  <div class="results-query-item"><span>ELEIÇÃO</span><strong id="queryElection">Eleições simuladas</strong></div>
-  <div class="results-query-item"><span>ABRANGÊNCIA</span><strong id="queryScope">—</strong></div>
-  <div class="results-query-item"><span>LOCALIDADE</span><strong id="queryPlace">—</strong></div>
-  <div class="results-query-item"><span>CARGO</span><strong id="queryOffice">—</strong></div>
-  <div class="results-query-item"><span>TURNO / VAGAS</span><strong id="queryRound">—</strong></div>
- </div>
- <div class="results-query-footer"><span id="queryStatus">PRONTO PARA INICIAR</span><button type="button" class="btn query-edit-btn" id="openQuerySettings">ALTERAR CONSULTA</button></div>
-</section>
+
 <nav class="tabs">
-  <button class="btn tab active" data-page="overview">VOTAÇÃO NOMINAL</button>
-  <button class="btn tab" data-page="units">MUNICÍPIOS / ZONAS</button>
+  <button class="btn tab active" data-page="overview">RESULTADOS</button>
+  <button class="btn tab" data-page="units">MAPA DO BRASIL / ESTADOS</button>
 </nav>
 <section id="page-overview" class="panel results-main-panel">
+  <div class="tse-office-chip" id="officeChip">PRESIDENTE</div>
   <div class="section-head">
-    <div><div class="section-kicker">PLACAR DA DISPUTA</div><h2 id="resultHeading">CLASSIFICAÇÃO GERAL</h2></div>
+    <div><div class="section-kicker">RESULTADOS DA VOTAÇÃO</div><h2 id="resultHeading">CLASSIFICAÇÃO GERAL</h2></div>
     <span class="result-live-label">● APURAÇÃO SIMULADA</span>
   </div>
   <p id="resultSubheading" class="muted" style="margin:4px 0 9px">Votos de todos os locais somados.</p>
@@ -1661,13 +1824,25 @@ function renderTurnoutSummary(){
  const blankNow=(state.blankByUnit||[]).reduce((a,b)=>a+b,0),nullNow=(state.nullByUnit||[]).reduce((a,b)=>a+b,0);
  const validNow=candidateTotals().reduce((a,b)=>a+b,0);
  const ballotsNow=matrixCount()*voteSlotsPerVoter();
- $('turnoutSummary').innerHTML=[
-  ['ELEITORADO',fmt(q.electorate),'eleitores aptos'],
-  ['ABSTENÇÕES',fmt(q.abstentions),percentage(q.abstentions,q.electorate)+' do eleitorado'],
-  ['VOTOS BRANCOS',fmt(blankNow)+' / '+fmt(q.blank),`${config.blankPercent}% previsto · apurados / total`],
-  ['VOTOS NULOS',fmt(nullNow)+' / '+fmt(q.nullVotes),`${config.nullPercent}% previsto · apurados / total`],
-  ['VOTOS VÁLIDOS',fmt(validNow)+' / '+fmt(q.valid),percentage(validNow,ballotsNow)+' dos votos apurados']
- ].map(([label,value,sub])=>`<div class="turnout-stat"><b>${value}</b><span>${label} · ${sub}</span></div>`).join('');
+ const p=progressInfo();
+ const totalized=(state.processedByUnit||[]).reduce((count,value,index)=>count+(q.present[index]>0&&value>=q.present[index]?1:0),0);
+ const officeVacancies=isSenateElection()?2:1;
+ const pct=p.pct.toFixed(2).replace('.',',')+'%';
+ const infoRow=(label,value,sub='')=>'<div class="tse-info-row"><span>'+label+'</span><strong>'+value+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
+ const voteRow=(label,value,sub)=>'<div class="tse-vote-row"><span>'+label+'</span><strong>'+value+'</strong><small>'+sub+'</small></div>';
+ $('turnoutSummary').innerHTML=
+  '<div class="tse-inner-heading">Dados Gerais</div>'+
+  infoRow('Número de vagas',fmt(officeVacancies))+
+  infoRow('Locais simulados',fmt(config.units.length))+
+  infoRow('Locais concluídos',fmt(totalized)+' / '+fmt(config.units.length))+
+  infoRow('Votos contabilizados',fmt(p.n)+' / '+fmt(p.total),pct+' totalizado')+
+  '<div class="tse-progress-track"><div style="width:'+Math.max(0,Math.min(100,p.pct))+'%"></div></div>'+
+  '<div class="tse-inner-heading tse-voting-heading">Votação</div>'+
+  voteRow('Válidos',fmt(validNow),percentage(validNow,q.valid))+
+  voteRow('Em branco',fmt(blankNow)+' / '+fmt(q.blank),percentage(blankNow,q.blank))+
+  voteRow('Nulos',fmt(nullNow)+' / '+fmt(q.nullVotes),percentage(nullNow,q.nullVotes))+
+  voteRow('Abstenções',fmt(q.abstentions),percentage(q.abstentions,q.electorate))+
+  voteRow('Eleitorado apto',fmt(q.electorate),'');
 }
 function updateResultsQueryPanel(){
  const scope=config.geo?.scope||'custom',uf=config.geo?.uf||'',city=config.geo?.city||'';
@@ -1692,6 +1867,8 @@ function filterCandidateRanking(){
 function renderOverview(){
  const vals=candidateTotals(),ids=activeCandidateIds(),p=progressInfo();
  updateResultsQueryPanel();
+ const officeLabel=isSenateElection()?'SENADOR':config.geo?.scope==='presidential'?'PRESIDENTE':config.geo?.scope==='state'?'GOVERNADOR':config.geo?.scope==='city'?'PREFEITO':'SIMULAÇÃO PERSONALIZADA';
+ $('officeChip').textContent=officeLabel;
  renderTurnoutSummary();
  const title=isSenateElection()?'DISPUTA PARA O SENADO — 2 VAGAS':state.stage==='first'?'CLASSIFICAÇÃO GERAL — 1º TURNO':'CLASSIFICAÇÃO GERAL — 2º TURNO';
  $('resultHeading').textContent=title;
