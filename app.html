@@ -965,6 +965,13 @@ body.tse-high-contrast{background:#fff!important;color:#111!important}
 body.tse-high-contrast .panel,body.tse-high-contrast .ranking-entry,body.tse-high-contrast .tse-data-section{background:#fff!important;border:2px solid #111!important;color:#111!important}
 body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast strong,body.tse-high-contrast b{color:#000!important}
 </style>
+<style id="tse-pixel-layout-fixes">
+.tse-vote-stack{display:flex!important;height:7px!important;margin:2px 11px 6px!important;overflow:hidden!important;border-radius:2px!important;background:#eef0ed!important}
+.tse-vote-stack i{display:block!important;height:100%!important;min-width:0!important}
+.tse-hidden-query-data{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
+.tse-office-row #officeChip{font-size:10px!important}
+#page-units.hidden,#page-overview.hidden{display:none!important}
+</style>
 </head>
 <body>
 <main class="tse-portal-shell">
@@ -1145,7 +1152,7 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
     <p class="help" style="margin-top:7px">Para alterar os dados de uma eleição territorial, carregue a base oficial do TSE e selecione novamente o estado ou município. O botão de salvar jogo guarda o andamento atual e os eleitorados carregados.</p>
   </div>
 </section>
- <div class="tse-hidden-query-data" aria-hidden="true"><span id="queryElection"></span><span id="queryScope"></span><span id="queryOffice"></span><span id="queryRound"></span><span id="queryStatus"></span><button type="button" id="openQuerySettings">Abrir configurações</button></div>
+ <div class="tse-hidden-query-data" aria-hidden="true"><span id="queryElection"></span><span id="queryScope"></span><span id="queryOffice"></span><span id="queryRound"></span><span id="queryStatus"></span><span id="resultHeading"></span><span id="resultSubheading"></span><button type="button" id="openQuerySettings">Abrir configurações</button></div>
  <section id="directRunoffPrompt" class="panel notice warn hidden">
   <h2>Você quer fazer segundo turno direto?</h2>
   <p id="directRunoffQuestion" style="margin:5px 0 10px">Você cadastrou dois candidatos. Deseja iniciar diretamente o segundo turno com eles?</p>
@@ -2095,19 +2102,22 @@ function renderTurnoutSummary(){
  const totalVotes=validNow+blankNow+nullNow;
  const processed=matrixCount();
  const sectionsKnown=config.units.length>0&&config.units.every(u=>Number(u.sectionsCount)>0);
+ const areaLabel=config.geo?.scope==='presidential'?'estados':config.geo?.scope==='state'?'municípios':config.geo?.scope==='city'?'zonas eleitorais':'locais';
+ const countLabel=sectionsKnown?'seções':areaLabel;
  const totalSections=sectionsKnown?config.units.reduce((sum,u)=>sum+Number(u.sectionsCount||0),0):config.units.length;
  const completedSections=sectionsKnown
   ?config.units.reduce((sum,u,i)=>sum+Math.round(Number(u.sectionsCount||0)*(q.present[i]?Math.min(1,(state.processedByUnit?.[i]||0)/q.present[i]):0)),0)
-  :(state.processedByUnit||[]).reduce((sum,value,i)=>sum+(q.present[i]>0&&value>=q.present[i]?1:0),0);
- const sectionPercent=totalSections?Math.max(0,Math.min(100,completedSections/totalSections*100)):p.pct;
+  :Math.round(totalSections*p.pct/100);
+ const sectionPercent=sectionsKnown&&totalSections?Math.max(0,Math.min(100,completedSections/totalSections*100)):p.pct;
  const vacancyCount=isSenateElection()?2:1;
- const unitLabel=config.geo?.scope==='presidential'?'estados':config.geo?.scope==='state'?'municípios':config.geo?.scope==='city'?'zonas eleitorais':'locais';
- const countLabel=sectionsKnown?'seções':unitLabel;
  const now=new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});
  const row=(name,value,sub='')=>'<div class="tse-metric-row"><span>'+name+'</span><strong>'+value+'</strong>'+(sub?'<small>'+sub+'</small>':'')+'</div>';
  const voteRow=(name,value,share,color)=>'<div class="tse-vote-row"><span><i style="background:'+color+'"></i>'+name+'</span><strong>'+value+'</strong><small>'+share+'</small></div>';
- const attendancePercent=percentage(processed,q.turnout);
+ const pct=(value)=>totalVotes?Math.max(0,Math.min(100,value/totalVotes*100)):0;
+ const turnoutPercent=percentage(q.turnout,q.electorate);
  const abstentionPercent=percentage(q.abstentions,q.electorate);
+ const nominalShare=percentage(validNow,totalVotes);
+ const voteBar='<div class="tse-vote-stack"><i style="width:'+pct(validNow)+'%;background:#8cae37"></i><i style="width:'+pct(blankNow)+'%;background:#6589a8"></i><i style="width:'+pct(nullNow)+'%;background:#d2b8e9"></i></div>';
  $('turnoutSummary').innerHTML=
   '<div class="tse-data-section">'+
    '<div class="tse-data-title">Dados Gerais</div>'+
@@ -2120,17 +2130,20 @@ function renderTurnoutSummary(){
   '</div>'+
   '<div class="tse-data-section">'+
    '<div class="tse-data-title">Votação</div>'+
-   '<div class="tse-vote-total">'+fmt(totalVotes)+' <small>votos contabilizados</small></div>'+
-   '<div class="tse-nominal-share">Nominais <strong>'+percentage(validNow,totalVotes)+'</strong></div>'+
-   voteRow('Válidos',fmt(validNow),percentage(validNow,totalVotes),'#8cad32')+
-   voteRow('Em branco',fmt(blankNow),percentage(blankNow,totalVotes),'#6286a5')+
-   voteRow('Nulos',fmt(nullNow),percentage(nullNow,totalVotes),'#ceb8e7')+
+   '<div class="tse-vote-total">'+fmt(totalVotes)+' <small>Votos</small></div>'+
+   voteBar+
+   '<div class="tse-nominal-share">Nominais <strong>'+nominalShare+'</strong></div>'+
+   voteRow('Válidos',fmt(validNow),nominalShare,'#8cae37')+
+   voteRow('Anulados','0','0,00%','#e06b68')+
+   voteRow('Anulados sub judice','0','0,00%','#eacb42')+
+   voteRow('Em branco',fmt(blankNow),percentage(blankNow,totalVotes),'#6589a8')+
+   voteRow('Nulos',fmt(nullNow),percentage(nullNow,totalVotes),'#d2b8e9')+
   '</div>'+
   '<div class="tse-data-section">'+
-   '<div class="tse-data-title">Eleitorado</div>'+
+   '<div class="tse-data-title">Eleitorado apto</div>'+
    row('Eleitorado apto',fmt(q.electorate))+
-   row('Eleitores processados',fmt(processed),attendancePercent+' do comparecimento previsto')+
-   '<div class="tse-attendance-split"><div><span>Comparecimento</span><strong>'+fmt(processed)+'</strong><b>'+attendancePercent+'</b></div><div><span>Abstenção prevista</span><strong>'+fmt(q.abstentions)+'</strong><b>'+abstentionPercent+'</b></div></div>'+
+   row('Comparecimento',fmt(processed),turnoutPercent)+
+   row('Abstenção prevista',fmt(q.abstentions),abstentionPercent)+
    '<div class="tse-attendance-track"><div style="width:'+Math.min(100,(q.electorate?processed/q.electorate*100:0)).toFixed(2)+'%"></div></div>'+
   '</div>';
 }
@@ -2533,7 +2546,7 @@ function applyLoaded(data){
  if(!Array.isArray(state.blankByUnit))state.blankByUnit=config.units.map(()=>0);
  if(!Array.isArray(state.nullByUnit))state.nullByUnit=config.units.map(()=>0);
  if(state.status==='running')state.status='paused';
- $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES';
+ $('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='ABRIR CONFIGURAÇÕES';
  $('saveMessage').textContent='Jogo carregado. A apuração foi recuperada e está pausada; clique em retomar ou no próximo boletim.';
  openSettings();$('settingsPanel').classList.add('hidden');$('toggleSettings').textContent='⚙ ABRIR CONFIGURAÇÕES';
  render();
