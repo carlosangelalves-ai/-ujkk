@@ -1412,7 +1412,7 @@ function normalizeCandidatePhotoUrl(raw){
  try{
   let url=new URL(value);
   if(url.protocol!=='https:')return '';
-  if(/(^|\\.)google\\.[a-z.]+$/i.test(url.hostname)){
+  if(url.hostname.toLowerCase().includes('google.')){
    const imageUrl=url.searchParams.get('imgurl')||url.searchParams.get('mediaurl');
    if(imageUrl)url=new URL(imageUrl);
   }
@@ -1487,7 +1487,7 @@ function processCandidatePhotoFile(index,file,maxBytes=2*1024*1024){
   image.onerror=()=>{$('settingsMessage').textContent='O navegador não conseguiu ler essa imagem. Tente copiar a imagem novamente.';};
   image.src=source;
  };
- reader.onerror=()=>{$('settingsMessage').textContent='Não foi possível ler a imagem da área de transferência.';};
+ reader.onerror=()=>$('settingsMessage').textContent='Não foi possível ler a imagem da área de transferência.';
  reader.readAsDataURL(file);
  return true;
 }
@@ -1504,7 +1504,7 @@ function pastedPhotoUrl(clipboard){
   }
  }
  for(const raw of [uri,plain]){
-  const line=String(raw||'').split(/\\r?\\n/).map(x=>x.trim()).find(x=>x&&!x.startsWith('#'));
+  const line=String(raw||'').split(/\r?\n/).map(x=>x.trim()).find(x=>x&&!x.startsWith('#'));
   if(!line)continue;
   try{
    const parsed=new URL(line);
