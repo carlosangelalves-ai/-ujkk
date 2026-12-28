@@ -1200,15 +1200,30 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
     <div class="setting-block" style="margin-top:14px">
       <button id="toggleAdvantages" class="btn" style="width:100%">＋ PREFERÊNCIAS POR LOCAL (OPCIONAL)</button>
       <div id="advantagesPanel" class="hidden" style="margin-top:10px">
-        <p class="help">Configure uma vantagem coletiva para um candidato em todos os estados/locais ou escolha cada estado e defina, candidato por candidato, vantagens diferentes. Vários candidatos podem receber vantagem forte ao mesmo tempo; isso influencia os votos, mas não determina a classificação.</p>
+        <p class="help">Configure cinco posições coletivas de referência, escolhendo um candidato e uma intensidade em cada uma. Aplique a todos os estados/locais e depois personalize cada estado, se desejar. As posições influenciam a distribuição dos votos, mas não garantem a classificação.</p>
         <div class="editor-card collective-advantage-card">
-         <b>VANTAGEM COLETIVA — TODOS OS LOCAIS</b>
-         <div class="config-grid" style="margin-top:9px">
-          <div class="field"><label for="collectiveAdvantageCandidate">CANDIDATO</label><select id="collectiveAdvantageCandidate"><option value="-1">Escolha um candidato</option></select></div>
-          <div class="field"><label for="collectiveAdvantageStrength">INTENSIDADE</label><select id="collectiveAdvantageStrength"><option value="light">Leve</option><option value="medium" selected>Moderada</option><option value="strong">Forte</option></select></div>
+         <b>VANTAGEM COLETIVA — CINCO POSIÇÕES DE REFERÊNCIA</b>
+         <p class="help" style="margin:7px 0 10px">Escolha um candidato e uma intensidade para cada posição. A posição serve como referência de influência, não garante a colocação real do candidato.</p>
+         <div id="collectiveAdvantageSlots" class="editor-list">
+          <div class="editor-card collective-advantage-slot" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,165px);gap:10px;align-items:end;padding:10px;margin-top:8px">
+           <div class="field" style="margin:0"><label for="collectiveAdvantageCandidate0">1º LUGAR — CANDIDATO</label><select id="collectiveAdvantageCandidate0" data-collective-candidate="0"><option value="-1">Escolha um candidato</option></select></div>
+           <div class="field" style="margin:0"><label for="collectiveAdvantageStrength0">INTENSIDADE</label><select id="collectiveAdvantageStrength0" data-collective-strength="0"><option value="light">Leve</option><option value="medium" selected>Moderada</option><option value="strong">Forte</option></select></div>
+          </div><div class="editor-card collective-advantage-slot" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,165px);gap:10px;align-items:end;padding:10px;margin-top:8px">
+           <div class="field" style="margin:0"><label for="collectiveAdvantageCandidate1">2º LUGAR — CANDIDATO</label><select id="collectiveAdvantageCandidate1" data-collective-candidate="1"><option value="-1">Escolha um candidato</option></select></div>
+           <div class="field" style="margin:0"><label for="collectiveAdvantageStrength1">INTENSIDADE</label><select id="collectiveAdvantageStrength1" data-collective-strength="1"><option value="light">Leve</option><option value="medium" selected>Moderada</option><option value="strong">Forte</option></select></div>
+          </div><div class="editor-card collective-advantage-slot" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,165px);gap:10px;align-items:end;padding:10px;margin-top:8px">
+           <div class="field" style="margin:0"><label for="collectiveAdvantageCandidate2">3º LUGAR — CANDIDATO</label><select id="collectiveAdvantageCandidate2" data-collective-candidate="2"><option value="-1">Escolha um candidato</option></select></div>
+           <div class="field" style="margin:0"><label for="collectiveAdvantageStrength2">INTENSIDADE</label><select id="collectiveAdvantageStrength2" data-collective-strength="2"><option value="light">Leve</option><option value="medium" selected>Moderada</option><option value="strong">Forte</option></select></div>
+          </div><div class="editor-card collective-advantage-slot" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,165px);gap:10px;align-items:end;padding:10px;margin-top:8px">
+           <div class="field" style="margin:0"><label for="collectiveAdvantageCandidate3">4º LUGAR — CANDIDATO</label><select id="collectiveAdvantageCandidate3" data-collective-candidate="3"><option value="-1">Escolha um candidato</option></select></div>
+           <div class="field" style="margin:0"><label for="collectiveAdvantageStrength3">INTENSIDADE</label><select id="collectiveAdvantageStrength3" data-collective-strength="3"><option value="light">Leve</option><option value="medium" selected>Moderada</option><option value="strong">Forte</option></select></div>
+          </div><div class="editor-card collective-advantage-slot" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(125px,165px);gap:10px;align-items:end;padding:10px;margin-top:8px">
+           <div class="field" style="margin:0"><label for="collectiveAdvantageCandidate4">5º LUGAR — CANDIDATO</label><select id="collectiveAdvantageCandidate4" data-collective-candidate="4"><option value="-1">Escolha um candidato</option></select></div>
+           <div class="field" style="margin:0"><label for="collectiveAdvantageStrength4">INTENSIDADE</label><select id="collectiveAdvantageStrength4" data-collective-strength="4"><option value="light">Leve</option><option value="medium" selected>Moderada</option><option value="strong">Forte</option></select></div>
+          </div>
          </div>
-         <button type="button" id="applyCollectiveAdvantageBtn" class="btn gold" style="width:100%;margin-top:8px">APLICAR A TODOS OS LOCAIS</button>
-         <p class="help" style="margin:7px 0 0">Depois de aplicar, você pode trocar o candidato ou a intensidade em qualquer local abaixo, sem alterar os demais.</p>
+         <button type="button" id="applyCollectiveAdvantageBtn" class="btn gold" style="width:100%;margin-top:10px">APLICAR AS CINCO POSIÇÕES A TODOS OS ESTADOS/LOCAIS</button>
+         <p class="help" style="margin:7px 0 0">A influência pode ajudar o candidato a liderar, mas não obriga o resultado a seguir essas posições. Depois você pode ajustar cada estado individualmente.</p>
         </div>
         <div class="section-kicker" style="margin:13px 0 7px">VANTAGENS POR ESTADO / LOCAL E POR CANDIDATO</div>
         <div id="advantageEditor" class="editor-list"></div>
@@ -1770,8 +1785,9 @@ function renderAdvantageEditor(skipCapture=false){
   const typed=input.value.trim(),saved=String(config.candidates[i]||'').trim();
   return typed||saved||('Candidato '+(i+1));
  });
- const collectiveSelect=$('collectiveAdvantageCandidate');
- if(collectiveSelect){
+ for(let slot=0;slot<5;slot++){
+  const collectiveSelect=$('collectiveAdvantageCandidate'+slot);
+  if(!collectiveSelect)continue;
   const previousCollective=collectiveSelect.value;
   collectiveSelect.innerHTML='<option value="-1">Escolha um candidato</option>'+names.map((candidate,k)=>'<option value="'+k+'">'+esc(candidate)+'</option>').join('');
   if([...collectiveSelect.options].some(option=>option.value===previousCollective))collectiveSelect.value=previousCollective;
@@ -2051,12 +2067,26 @@ async function updateGeoFields(){
 }
 function applyCollectiveAdvantage(){
  captureVisibleAdvantageDraft();
- const candidateSelect=$('collectiveAdvantageCandidate');
- const strengthSelect=$('collectiveAdvantageStrength');
- const candidateId=Number(candidateSelect?.value);
  const names=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')].map((input,i)=>input.value.trim()||config.candidates[i]||('Candidato '+(i+1)));
- if(!Number.isInteger(candidateId)||candidateId<0||candidateId>=names.length){
-  $('settingsMessage').textContent='Escolha um candidato para aplicar a vantagem coletiva.';
+ const selections=[];
+ for(let slot=0;slot<5;slot++){
+  const candidateSelect=$('collectiveAdvantageCandidate'+slot);
+  const strengthSelect=$('collectiveAdvantageStrength'+slot);
+  const candidateId=Number(candidateSelect?.value??-1);
+  if(!Number.isInteger(candidateId)||candidateId<0)continue;
+  if(candidateId>=names.length){
+   $('settingsMessage').textContent='Confira os candidatos escolhidos nas cinco posições.';
+   return;
+  }
+  selections.push({slot,candidateId,strength:strengthSelect?.value||'medium'});
+ }
+ if(!selections.length){
+  $('settingsMessage').textContent='Escolha pelo menos um candidato entre o 1º e o 5º lugar.';
+  return;
+ }
+ const distinct=new Set(selections.map(item=>item.candidateId));
+ if(distinct.size!==selections.length){
+  $('settingsMessage').textContent='Escolha candidatos diferentes nas posições coletivas para evitar configurações duplicadas.';
   return;
  }
  const rows=getAdvantageUnitsForEditor();
@@ -2064,16 +2094,20 @@ function applyCollectiveAdvantage(){
   $('settingsMessage').textContent='A lista de estados/locais ainda não está disponível. Selecione a abrangência da eleição primeiro.';
   return;
  }
- const context=currentAdvantageContextKey(),strength=strengthSelect?.value||'medium';
+ const context=currentAdvantageContextKey();
  rows.forEach(row=>{
   const key=advantageDraftKey(context,row.name);
-  if(!advantageDraft[key])advantageDraft[key]=Object.create(null);
-  advantageDraft[key][String(candidateId)]=strength;
+  const profile=Object.create(null);
+  for(let candidateId=0;candidateId<names.length;candidateId++)profile[String(candidateId)]='none';
+  selections.forEach(item=>{profile[String(item.candidateId)]=item.strength;});
+  advantageDraft[key]=profile;
  });
  advantageSelectedUnitName=$('advantageUnitPicker')?.value||advantageSelectedUnitName;
  renderAdvantageEditor(true);
- $('settingsMessage').textContent='Vantagem '+({light:'leve',medium:'moderada',strong:'forte'}[strength]||'moderada')+' aplicada para '+names[candidateId]+' em '+rows.length+' estado(s)/local(is). As vantagens dos outros candidatos foram mantidas.';
+ const summary=selections.map(item=>(item.slot+1)+'º '+names[item.candidateId]+' ('+({light:'leve',medium:'moderada',strong:'forte'}[item.strength]||'moderada')+')').join('; ');
+ $('settingsMessage').textContent='Vantagem coletiva aplicada a '+rows.length+' estado(s)/local(is): '+summary+'. Você ainda pode personalizar cada estado individualmente.';
 }
+
 function applyLiveAdvantages(){
  captureVisibleAdvantageDraft();
  const context=currentAdvantageContextKey();
