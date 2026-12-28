@@ -1024,6 +1024,13 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
 .collective-advantage-card .config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 @media(max-width:540px){.collective-advantage-card .config-grid{grid-template-columns:1fr}}
 </style>
+<style id="candidate-photo-google-drag-styles">
+.candidate-editor-card.is-photo-drop-target{
+ outline:3px solid #1d77ad!important;outline-offset:2px!important;background:#f0f8fd!important;
+}
+.candidate-photo-paste-help{line-height:1.45!important}
+[data-google-photo-search]{min-height:34px!important;font-size:10px!important}
+</style>
 </head>
 <body>
 <main class="tse-portal-shell">
@@ -1443,7 +1450,7 @@ function showCandidatePhotoPreview(index,src){
  const card=candidatePhotoCard(index);
  const preview=card?.querySelector('.candidate-editor-photo');
  if(!hidden||!preview)return false;
- preview.innerHTML='<img class="candidate-photo-preview" data-candidate-preview src="'+esc(src)+'" alt="Prévia da foto do candidato" referrerpolicy="no-referrer">';
+ preview.innerHTML='<img class="candidate-photo-preview" data-candidate-preview src="'+esc(src)+'" alt="Prévia da foto do candidato">';
  const image=preview.querySelector('img');
  image.addEventListener('load',()=>{
   $('settingsMessage').textContent='Foto carregada na prévia. Clique em APLICAR CONFIGURAÇÕES para guardar.';
@@ -1508,29 +1515,43 @@ function processCandidatePhotoFile(index,file,maxBytes=2*1024*1024){
  return true;
 }
 function pastedPhotoUrl(clipboard){
- const uri=clipboard.getData('text/uri-list');
- const plain=clipboard.getData('text/plain');
- const html=clipboard.getData('text/html');
- if(html){
-  const wrapper=document.createElement('div');wrapper.innerHTML=html;
-  const img=wrapper.querySelector('img[src]');
-  if(img?.getAttribute('src')){
-   const candidate=normalizeCandidatePhotoUrl(img.getAttribute('src'));
-   if(candidate)return candidate;
-  }
- }
- for(const raw of [uri,plain]){
-  const line=String(raw||'').split(/\r?\n/).map(x=>x.trim()).find(x=>x&&!x.startsWith('#'));
-  if(!line)continue;
+ if(!clipboard)return '';
+ const candidates=[];
+ for(const type of ['text/uri-list','text/plain','URL']){
   try{
-   const parsed=new URL(line);
-   const googleImage=parsed.searchParams.get('imgurl')||parsed.searchParams.get('mediaurl');
-   const candidate=normalizeCandidatePhotoUrl(googleImage||line);
-   if(candidate)return candidate;
+   const raw=clipboard.getData(type);
+   String(raw||'').split(/\r?\n/).map(value=>value.trim()).filter(value=>value&&!value.startsWith('#')).forEach(value=>candidates.push(value));
+  }catch(error){}
+ }
+ try{
+  const html=clipboard.getData('text/html');
+  if(html){
+   const wrapper=document.createElement('div');wrapper.innerHTML=html;
+   wrapper.querySelectorAll('img').forEach(img=>{
+    for(const attr of ['src','data-src','data-iurl','data-original']){
+     const value=img.getAttribute(attr);if(value)candidates.push(value);
+    }
+    const srcset=img.getAttribute('srcset');
+    if(srcset)candidates.push(srcset.split(',')[0].trim().split(/\s+/)[0]);
+   });
+   wrapper.querySelectorAll('a[href]').forEach(anchor=>candidates.push(anchor.getAttribute('href')));
+  }
+ }catch(error){}
+ for(const raw of candidates){
+  if(!raw)continue;
+  try{
+   let value=raw;
+   if(value.startsWith('//'))value='https:'+value;
+   const parsed=new URL(value);
+   const embedded=parsed.searchParams.get('imgurl')||parsed.searchParams.get('mediaurl')||parsed.searchParams.get('url');
+   if(embedded)value=embedded;
+   const normalized=normalizeCandidatePhotoUrl(value);
+   if(normalized)return normalized;
   }catch(error){}
  }
  return '';
 }
+
 
 function candidateIdentityHtml(id,pct=0){
  const logo=candidatePartyLogo(id),party=candidateParty(id),number=config.candidateNumbers?.[id]||'';
@@ -1573,13 +1594,13 @@ function renderCandidateEditor(){
   const party=parties[i]||'',number=numbers[i]||'',photo=photos[i]||'';
   const photoLink=/^https:\/\//i.test(photo)?photo:'';
   const photoPreview=photo?'<img class="candidate-photo-preview" src="'+esc(photo)+'" alt="Prévia da foto do candidato '+(i+1)+'" referrerpolicy="no-referrer" onerror="this.parentNode.innerHTML=\'<span class=\\\'candidate-photo-placeholder\\\'>FOTO NÃO CARREGADA</span>\'">':'<span class="candidate-photo-placeholder">FOTO</span>';
-  return '<div class="editor-card candidate-editor-card" style="border-top:4px solid '+color+'">'+
+  return '<div class="editor-card candidate-editor-card" data-candidate-card-index="'+i+'" style="border-top:4px solid '+color+'">'+
    '<div class="candidate-editor-photo" data-candidate-photo-paste="'+i+'" tabindex="0" role="button" aria-label="Cole ou arraste a foto do candidato '+(i+1)+' aqui">'+photoPreview+'</div>'+
-   '<div class="candidate-photo-paste-help">CLIQUE AQUI E PRESSIONE CTRL + V · OU ARRASTE A FOTO</div>'+
+   '<div class="candidate-photo-paste-help">CLIQUE NA FOTO E PRESSIONE CTRL + V · OU ARRASTE A IMAGEM PARA QUALQUER PARTE DESTE CARTÃO</div>'+
    '<div class="field"><label for="candidateName'+i+'">NOME DO CANDIDATO '+(i+1)+'</label><input id="candidateName'+i+'" data-candidate-name="'+i+'" maxlength="45" value="'+esc(names[i]??('Candidato '+(i+1)))+'"></div>'+
    '<div class="grid2"><div class="field"><label for="candidateParty'+i+'">PARTIDO / SIGLA</label><input id="candidateParty'+i+'" data-candidate-party="'+i+'" list="popularParties" maxlength="35" value="'+esc(party)+'" placeholder="Ex.: PL, PT, PSD"></div>'+
    '<div class="field"><label for="candidateNumber'+i+'">NÚMERO</label><input id="candidateNumber'+i+'" data-candidate-number="'+i+'" inputmode="numeric" maxlength="8" value="'+esc(number)+'" placeholder="Ex.: 13"></div></div>'+
-   '<div class="field"><label for="candidatePhoto'+i+'">ENVIAR FOTO DO ARQUIVO</label><input id="candidatePhoto'+i+'" data-candidate-photo-file="'+i+'" type="file" accept="image/png,image/jpeg,image/webp"></div>'+
+   '<div class="grid2"><button type="button" class="btn" data-google-photo-search="'+i+'">BUSCAR FOTO NO GOOGLE</button><label class="btn" for="candidatePhoto'+i+'" style="display:flex;align-items:center;justify-content:center;cursor:pointer">ENVIAR ARQUIVO</label><input id="candidatePhoto'+i+'" data-candidate-photo-file="'+i+'" type="file" accept="image/png,image/jpeg,image/webp" style="display:none"></div>'+
    '<div class="field"><label for="candidatePhotoLink'+i+'">LINK DIRETO DA FOTO</label><input id="candidatePhotoLink'+i+'" data-candidate-photo-link="'+i+'" type="url" inputmode="url" autocomplete="url" value="'+esc(photoLink)+'" placeholder="Cole aqui o endereço da imagem (https://...)"><small class="help">No Google Imagens, abra a foto e copie o endereço da própria imagem.</small></div>'+
    '<input type="hidden" data-candidate-photo-url="'+i+'" value="'+esc(photo)+'">'+
    '<div class="field"><label for="candidateColor'+i+'">COR DE REFERÊNCIA</label><input id="candidateColor'+i+'" data-candidate-color="'+i+'" type="color" value="'+color+'" aria-label="Escolher cor de referência do candidato '+(i+1)+'" style="height:36px;padding:3px;cursor:pointer"></div>'+
@@ -2948,8 +2969,7 @@ function bindEvents(){
  $('candidateEditor').addEventListener('paste',e=>{
   const card=e.target.closest('.candidate-editor-card');
   if(!card)return;
-  const pasteZone=card.querySelector('[data-candidate-photo-paste]');
-  const index=Number(pasteZone?.dataset.candidatePhotoPaste);
+  const index=Number(card.dataset.candidateCardIndex);
   if(!Number.isInteger(index))return;
   const items=[...(e.clipboardData?.items||[])];
   const imageItem=items.find(item=>item.type&&item.type.startsWith('image/'));
@@ -2958,21 +2978,51 @@ function bindEvents(){
    if(file){e.preventDefault();processCandidatePhotoFile(index,file,12*1024*1024);return;}
   }
   const url=pastedPhotoUrl(e.clipboardData);
-  if(url){e.preventDefault();setCandidatePhotoUrl(index,url);$('settingsMessage').textContent='Link da imagem colado. Confira a prévia e aplique as configurações.';}
+  if(url){e.preventDefault();setCandidatePhotoUrl(index,url);$('settingsMessage').textContent='Imagem copiada reconhecida. Confira a prévia e aplique as configurações.';}
+ });
+ $('candidateEditor').addEventListener('click',e=>{
+  const search=e.target.closest('[data-google-photo-search]');
+  if(search){
+   const index=Number(search.dataset.googlePhotoSearch);
+   const card=candidatePhotoCard(index);
+   const name=card?.querySelector('[data-candidate-name]')?.value.trim()||'foto de candidato';
+   const party=card?.querySelector('[data-candidate-party]')?.value.trim()||'';
+   const query=[name,party].filter(Boolean).join(' ');
+   window.open('https://www.google.com/search?tbm=isch&q='+encodeURIComponent(query),'_blank','noopener,noreferrer');
+   return;
+  }
+  const zone=e.target.closest('[data-candidate-photo-paste]');
+  if(zone)zone.focus();
+ });
+ $('candidateEditor').addEventListener('dragenter',e=>{
+  const card=e.target.closest('.candidate-editor-card');
+  if(!card)return;
+  e.preventDefault();
+  card.classList.add('is-photo-drop-target');
  });
  $('candidateEditor').addEventListener('dragover',e=>{
-  if(e.target.closest('[data-candidate-photo-paste]'))e.preventDefault();
+  const card=e.target.closest('.candidate-editor-card');
+  if(card)e.preventDefault();
+ });
+ $('candidateEditor').addEventListener('dragleave',e=>{
+  const card=e.target.closest('.candidate-editor-card');
+  if(card&&!card.contains(e.relatedTarget))card.classList.remove('is-photo-drop-target');
  });
  $('candidateEditor').addEventListener('drop',e=>{
-  const zone=e.target.closest('[data-candidate-photo-paste]');
-  if(!zone)return;
+  const card=e.target.closest('.candidate-editor-card');
+  if(!card)return;
   e.preventDefault();
-  const index=Number(zone.dataset.candidatePhotoPaste);
+  card.classList.remove('is-photo-drop-target');
+  const index=Number(card.dataset.candidateCardIndex);
   const file=[...(e.dataTransfer?.files||[])].find(item=>item.type&&item.type.startsWith('image/'));
   if(file){processCandidatePhotoFile(index,file,12*1024*1024);return;}
   const url=pastedPhotoUrl(e.dataTransfer);
-  if(url)setCandidatePhotoUrl(index,url);
-  else $('settingsMessage').textContent='Arraste uma imagem ou cole o endereço direto da foto.';
+  if(url){
+   setCandidatePhotoUrl(index,url);
+   $('settingsMessage').textContent='Imagem arrastada reconhecida. Confira a prévia e aplique as configurações.';
+  }else{
+   $('settingsMessage').textContent='Não consegui ler essa imagem arrastada. Tente Copiar imagem no Google e use Ctrl + V dentro do cartão.';
+  }
  });
  $('unitEditor').addEventListener('input',e=>{
   if(e.target.matches('[data-unit-voters]'))updateElectoratePreview();
