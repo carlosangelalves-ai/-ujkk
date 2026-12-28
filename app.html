@@ -1018,7 +1018,13 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
  margin:-3px 0 9px!important;color:#647482!important;
  font-size:9px!important;font-weight:800!important;text-align:center!important;
 }
-</style></head>
+</style><style id="collective-advantage-ui">
+.collective-advantage-card{margin:10px 0 12px!important;border:1px solid #d9e2e9!important;border-left:4px solid #e1b43d!important;background:#fff!important}
+.collective-advantage-card>b{display:block;color:#31536e!important;font-size:12px!important;letter-spacing:.035em!important}
+.collective-advantage-card .config-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+@media(max-width:540px){.collective-advantage-card .config-grid{grid-template-columns:1fr}}
+</style>
+</head>
 <body>
 <main class="tse-portal-shell">
  <div class="tse-yellow-strip">
@@ -1187,7 +1193,17 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
     <div class="setting-block" style="margin-top:14px">
       <button id="toggleAdvantages" class="btn" style="width:100%">＋ PREFERÊNCIAS POR LOCAL (OPCIONAL)</button>
       <div id="advantagesPanel" class="hidden" style="margin-top:10px">
-        <p class="help">Em eleição estadual, aparecem todos os municípios do estado; em eleição municipal, aparecem todas as zonas da cidade. Escolha pelo NOME qual dos candidatos cadastrados (1º, 2º, 3º, 4º etc.) recebe a vantagem. Leve, moderada ou forte aumenta a chance de votos, mas NÃO define a colocação final: o candidato pode terminar em qualquer posição.</p>
+        <p class="help">Configure uma vantagem para todos os locais de uma vez e, depois, personalize qualquer município, zona ou local individualmente. As vantagens influenciam a distribuição dos votos, mas não determinam o resultado final.</p>
+        <div class="editor-card collective-advantage-card">
+         <b>VANTAGEM COLETIVA — TODOS OS LOCAIS</b>
+         <div class="config-grid" style="margin-top:9px">
+          <div class="field"><label for="collectiveAdvantageCandidate">CANDIDATO</label><select id="collectiveAdvantageCandidate"><option value="-1">Escolha um candidato</option></select></div>
+          <div class="field"><label for="collectiveAdvantageStrength">INTENSIDADE</label><select id="collectiveAdvantageStrength"><option value="light">Leve</option><option value="medium" selected>Moderada</option><option value="strong">Forte</option></select></div>
+         </div>
+         <button type="button" id="applyCollectiveAdvantageBtn" class="btn gold" style="width:100%;margin-top:8px">APLICAR A TODOS OS LOCAIS</button>
+         <p class="help" style="margin:7px 0 0">Depois de aplicar, você pode trocar o candidato ou a intensidade em qualquer local abaixo, sem alterar os demais.</p>
+        </div>
+        <div class="section-kicker" style="margin:13px 0 7px">AJUSTES INDIVIDUAIS POR LOCAL</div>
         <div id="advantageEditor" class="editor-list"></div>
       </div>
     </div>
@@ -1624,6 +1640,12 @@ function renderAdvantageEditor(){
   const isPlaceholder=value=>/^Candidato\\s+\\d+$/i.test(value);
   return typed&&!isPlaceholder(typed)?typed:(saved&&!isPlaceholder(saved)?saved:'');
  });
+ const collectiveSelect=$('collectiveAdvantageCandidate');
+ if(collectiveSelect){
+  const previousCollective=collectiveSelect.value;
+  collectiveSelect.innerHTML='<option value="-1">Escolha um candidato</option>'+names.map((candidate,k)=>candidate?'<option value="'+k+'">'+esc(candidate)+'</option>':'').join('');
+  if([...collectiveSelect.options].some(option=>option.value===previousCollective))collectiveSelect.value=previousCollective;
+ }
  const rows=getAdvantageUnitsForEditor();
  const previous=new Map([...$('advantageEditor').querySelectorAll('[data-advantage]')].map((select,i)=>[
   select.dataset.advantageUnit||'',
@@ -1893,6 +1915,28 @@ async function updateGeoFields(){
   renderGeoDataPreview([],scope);return;
  }
  if(scope==='city')await loadMunicipalities(uf);else await updateGeoElectorate();
+}
+function applyCollectiveAdvantage(){
+ const candidateSelect=$('collectiveAdvantageCandidate');
+ const strengthSelect=$('collectiveAdvantageStrength');
+ const candidateId=Number(candidateSelect?.value);
+ if(!Number.isInteger(candidateId)||candidateId<0||candidateId>=config.candidates.length){
+  $('settingsMessage').textContent='Escolha um candidato para aplicar a vantagem coletiva.';
+  return;
+ }
+ const localSelects=[...$('advantageEditor').querySelectorAll('[data-advantage]')];
+ if(!localSelects.length){
+  $('settingsMessage').textContent='A lista de locais ainda não está disponível. Selecione a abrangência da eleição primeiro.';
+  return;
+ }
+ const strength=strengthSelect?.value||'medium';
+ localSelects.forEach((select,index)=>{
+  select.value=String(candidateId);
+  const strengthInput=$('strength'+index);
+  if(strengthInput)strengthInput.value=strength;
+ });
+ const candidateName=config.candidates[candidateId]||('Candidato '+(candidateId+1));
+ $('settingsMessage').textContent='Vantagem coletiva aplicada para '+candidateName+' em '+localSelects.length+' local(is). Agora você pode personalizar locais individualmente ou aplicar as vantagens sem reiniciar.';
 }
 function applyLiveAdvantages(){
  const selects=[...$('advantageEditor').querySelectorAll('[data-advantage]')];
@@ -2792,6 +2836,7 @@ function bindEvents(){
  $('geoRegion').addEventListener('change',updateGeoElectorate);
  $('geoCity').addEventListener('change',async()=>{await updateGeoElectorate();renderAdvantageEditor();});
  $('applyAdvantagesLiveBtn').addEventListener('click',applyLiveAdvantages);
+ $('applyCollectiveAdvantageBtn').addEventListener('click',applyCollectiveAdvantage);
  $('candidateCount').addEventListener('change',()=>{
   const n=Number($('candidateCount').value);
   if(Number.isInteger(n)&&n>=2&&n<=10)renderCandidateEditor();
