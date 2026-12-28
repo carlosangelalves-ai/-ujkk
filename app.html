@@ -1445,37 +1445,53 @@ function normalizeCandidatePhotoUrl(raw){
 function candidatePhotoCard(index){
  return $('candidateEditor').querySelector('[data-candidate-photo-paste="'+index+'"]')?.closest('.candidate-editor-card')||null;
 }
-function showCandidatePhotoPreview(index,src){
+function showCandidatePhotoPreview(index,src,fallbacks=[]){
  const hidden=$('candidateEditor').querySelector('[data-candidate-photo-url="'+index+'"]');
  const card=candidatePhotoCard(index);
  const preview=card?.querySelector('.candidate-editor-photo');
  if(!hidden||!preview)return false;
- preview.innerHTML='<img class="candidate-photo-preview" data-candidate-preview src="'+esc(src)+'" alt="Prévia da foto do candidato">';
- const image=preview.querySelector('img');
+ const candidates=[src,...(fallbacks||[])].filter(Boolean);
+ let current=0;
+ const link=card.querySelector('[data-candidate-photo-link]');
+ const image=document.createElement('img');
+ image.className='candidate-photo-preview';
+ image.alt='Prévia da foto do candidato';
+ image.referrerPolicy='no-referrer';
+ preview.innerHTML='';
+ preview.appendChild(image);
+ if(link)link.value='';
+ const tryNext=()=>{
+  if(current>=candidates.length){
+   hidden.value='';
+   preview.innerHTML='<span class="candidate-photo-placeholder">FOTO NÃO CARREGADA</span>';
+   $('settingsMessage').textContent='Não consegui abrir a foto que veio do Google. Tente arrastar a própria imagem (não o cartão) ou usar Copiar imagem e Ctrl + V.';
+   return;
+  }
+  image.src=candidates[current++];
+ };
  image.addEventListener('load',()=>{
-  $('settingsMessage').textContent='Foto carregada na prévia. Clique em APLICAR CONFIGURAÇÕES para guardar.';
+  hidden.value=image.src;
+  if(link)link.value=/^https:\/\//i.test(image.src)?image.src:'';
+  const file=card.querySelector('[data-candidate-photo-file]');
+  if(file)file.value='';
+  $('settingsMessage').textContent='Foto carregada! Clique em APLICAR CONFIGURAÇÕES para guardar.';
  });
- image.addEventListener('error',()=>{
-  hidden.value='';
-  const link=card.querySelector('[data-candidate-photo-link]');
-  if(link)link.value='';
-  preview.innerHTML='<span class="candidate-photo-placeholder">FOTO NÃO CARREGADA</span>';
-  $('settingsMessage').textContent='Não foi possível abrir essa imagem. Cole a imagem com Ctrl+V ou use outro link direto.';
- });
+ image.addEventListener('error',tryNext);
+ tryNext();
  return true;
 }
-function setCandidatePhotoUrl(index,raw){
+function setCandidatePhotoUrl(index,raw,fallbacks=[]){
  const url=normalizeCandidatePhotoUrl(raw);
  if(!url)return false;
  const hidden=$('candidateEditor').querySelector('[data-candidate-photo-url="'+index+'"]');
  const card=candidatePhotoCard(index);
  if(!hidden||!card)return false;
- hidden.value=url;
+ hidden.value='';
  const link=card.querySelector('[data-candidate-photo-link]');
- if(link)link.value=url;
+ if(link)link.value='';
  const file=card.querySelector('[data-candidate-photo-file]');
  if(file)file.value='';
- return showCandidatePhotoPreview(index,url);
+ return showCandidatePhotoPreview(index,url,fallbacks);
 }
 function processCandidatePhotoFile(index,file,maxBytes=2*1024*1024){
  if(!file||!String(file.type||'').startsWith('image/')){
@@ -1514,42 +1530,89 @@ function processCandidatePhotoFile(index,file,maxBytes=2*1024*1024){
  reader.readAsDataURL(file);
  return true;
 }
-function pastedPhotoUrl(clipboard){
- if(!clipboard)return '';
- const candidates=[];
- for(const type of ['text/uri-list','text/plain','URL']){
-  try{
-   const raw=clipboard.getData(type);
-   String(raw||'').split(/\r?\n/).map(value=>value.trim()).filter(value=>value&&!value.startsWith('#')).forEach(value=>candidates.push(value));
-  }catch(error){}
- }
+function unwrapCandidatePhotoUrl(raw){
+ const value=String(raw||'').trim().replace(/^<|>$/g,'');
+ if(!value)return '';
  try{
-  const html=clipboard.getData('text/html');
+  const absolute=value.startsWith('//')?'https:'+value:value;
+  let url=new URL(absolute);
+  if(url.protocol!=='https:')return '';
+  const embedded=url.searchParams.get('imgurl')||url.searchParams.get('mediaurl')||url.searchParams.get('image_url')||url.searchParams.get('image');
+  if(embedded){
+   const nested=new URL(embedded);
+   if(nested.protocol==='https:')url=nested;
+  }else if(/(^|\.)google\./i.test(url.hostname)){
+   if(!/(encrypted-tbn|gstatic|googleusercontent)\./i.test(url.hostname))return '';
+  }
+  return url.protocol==='https:'?url.href:'';
+ }catch(error){return ''}
+}
+function candidatePhotoLooksLikeImage(raw,source='text'){
+ const url=unwrapCandidatePhotoUrl(raw);
+ if(!url)return '';
+ try{
+  const parsed=new URL(url),host=parsed.hostname.toLowerCase(),path=parsed.pathname.toLowerCase();
+  const imageExtension=/\.(png|jpe?g|webp|gif|avif|bmp|svg)$/i.test(path);
+  const knownImageHost=/(^|\.)(gstatic\.com|googleusercontent\.com|wikimedia\.org|imgur\.com|pinimg\.com|twimg\.com|unsplash\.com|pexels\.com|cloudinary\.com|imageshack\.com)$/i.test(host)
+   ||/(^|\.)encrypted-tbn\d*\.gstatic\.com$/i.test(host);
+  if(imageExtension||knownImageHost||source==='html-image-strong'||source==='html-image')return url;
+  return '';
+ }catch(error){return ''}
+}
+function candidatePhotoUrlsFromTransfer(transfer){
+ if(!transfer)return [];
+ const strong=[],medium=[],weak=[];
+ const add=(list,raw,source)=>{
+  const url=candidatePhotoLooksLikeImage(raw,source);
+  if(url&&!list.includes(url)&&!strong.includes(url)&&!medium.includes(url)&&!weak.includes(url))list.push(url);
+ };
+ try{
+  const html=transfer.getData('text/html');
   if(html){
-   const wrapper=document.createElement('div');wrapper.innerHTML=html;
+   const wrapper=document.createElement('div');
+   wrapper.innerHTML=html;
    wrapper.querySelectorAll('img').forEach(img=>{
-    for(const attr of ['src','data-src','data-iurl','data-original']){
-     const value=img.getAttribute(attr);if(value)candidates.push(value);
+    for(const attr of ['data-iurl','data-original','data-src','data-lazy-src','data-full-src']){
+     const value=img.getAttribute(attr);
+     if(value)add(strong,value,'html-image-strong');
     }
-    const srcset=img.getAttribute('srcset');
-    if(srcset)candidates.push(srcset.split(',')[0].trim().split(/\s+/)[0]);
+    const src=img.getAttribute('src')||img.src;
+    if(src)add(medium,src,'html-image');
+    for(const attr of ['srcset','data-srcset']){
+     const value=img.getAttribute(attr);
+     if(value){
+      const first=value.split(',').map(item=>item.trim().split(/\s+/)[0]).filter(Boolean)[0];
+      if(first)add(medium,first,'html-image');
+     }
+    }
    });
-   wrapper.querySelectorAll('a[href]').forEach(anchor=>candidates.push(anchor.getAttribute('href')));
+   wrapper.querySelectorAll('a[href]').forEach(anchor=>{
+    const href=anchor.getAttribute('href')||'';
+    try{
+     const parsed=new URL(href,location.href);
+     const embedded=parsed.searchParams.get('imgurl')||parsed.searchParams.get('mediaurl')||parsed.searchParams.get('image_url')||parsed.searchParams.get('image');
+     if(embedded)add(strong,embedded,'html-image-strong');
+     else add(weak,href,'text');
+    }catch(error){}
+   });
   }
  }catch(error){}
- for(const raw of candidates){
-  if(!raw)continue;
+ for(const type of ['text/uri-list','URL','text/x-moz-url','application/x-moz-url','text/plain']){
   try{
-   let value=raw;
-   if(value.startsWith('//'))value='https:'+value;
-   const parsed=new URL(value);
-   const embedded=parsed.searchParams.get('imgurl')||parsed.searchParams.get('mediaurl')||parsed.searchParams.get('url');
-   if(embedded)value=embedded;
-   const normalized=normalizeCandidatePhotoUrl(value);
-   if(normalized)return normalized;
+   const raw=transfer.getData(type)||'';
+   const matches=String(raw).match(/https?:\/\/[^\s"'<>]+/g)||[];
+   matches.forEach(value=>add(weak,value.replace(/[),.;]+$/,''),'text'));
   }catch(error){}
  }
- return '';
+ return [...strong,...medium,...weak].filter((value,index,array)=>array.indexOf(value)===index);
+}
+function pastedPhotoUrl(clipboard){
+ return candidatePhotoUrlsFromTransfer(clipboard)[0]||'';
+}
+function setCandidatePhotoFromTransfer(index,transfer){
+ const candidates=candidatePhotoUrlsFromTransfer(transfer);
+ if(!candidates.length)return false;
+ return setCandidatePhotoUrl(index,candidates[0],candidates.slice(1));
 }
 
 
@@ -3016,10 +3079,9 @@ function bindEvents(){
   const index=Number(card.dataset.candidateCardIndex);
   const file=[...(e.dataTransfer?.files||[])].find(item=>item.type&&item.type.startsWith('image/'));
   if(file){processCandidatePhotoFile(index,file,12*1024*1024);return;}
-  const url=pastedPhotoUrl(e.dataTransfer);
-  if(url){
-   setCandidatePhotoUrl(index,url);
-   $('settingsMessage').textContent='Imagem arrastada reconhecida. Confira a prévia e aplique as configurações.';
+  const imported=setCandidatePhotoFromTransfer(index,e.dataTransfer);
+  if(imported){
+   $('settingsMessage').textContent='Foto recebida! Estou conferindo a imagem. Se carregar, clique em APLICAR CONFIGURAÇÕES.';
   }else{
    $('settingsMessage').textContent='Não consegui ler essa imagem arrastada. Tente Copiar imagem no Google e use Ctrl + V dentro do cartão.';
   }
@@ -3046,19 +3108,9 @@ function bindEvents(){
   const file=[...(transfer?.files||[])].find(item=>item.type&&item.type.startsWith('image/'))
    ||[...(transfer?.items||[])].filter(item=>item.kind==='file').map(item=>{try{return item.getAsFile()}catch(error){return null}}).find(item=>item&&item.type&&item.type.startsWith('image/'));
   if(file){processCandidatePhotoFile(index,file,12*1024*1024);return;}
-  let url=pastedPhotoUrl(transfer);
-  if(!url&&transfer){
-   for(const type of ['text/x-moz-url','application/x-moz-url','text/plain']){
-    try{
-     const raw=transfer.getData(type)||'';
-     const candidate=String(raw).split(/\\r?\\n|\\s+/).find(value=>value.startsWith('https://')||value.startsWith('http://'));
-     if(candidate){url=normalizeCandidatePhotoUrl(candidate);if(url)break;}
-    }catch(error){}
-   }
-  }
-  if(url){
-   setCandidatePhotoUrl(index,url);
-   $('settingsMessage').textContent='Foto recebida! Confira a prévia e clique em APLICAR CONFIGURAÇÕES para guardar.';
+  const imported=setCandidatePhotoFromTransfer(index,transfer);
+  if(imported){
+   $('settingsMessage').textContent='Foto recebida! Estou conferindo a imagem. Se carregar, clique em APLICAR CONFIGURAÇÕES.';
   }else{
    $('settingsMessage').textContent='O navegador não entregou o arquivo da imagem. No Google, use Copiar imagem e depois Ctrl + V na foto do candidato.';
   }
