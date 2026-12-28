@@ -2555,7 +2555,10 @@ function renderUnits(){
   $('mathNotice').innerHTML='<b>ELEIÇÃO MATEMATICAMENTE DEFINIDA</b><p style="margin-top:4px">'+esc(config.candidates[majority])+' garantiu a vitória no 1º turno e não pode mais ser alcançado.</p>';
  }else if(runoffWinner>=0){
   $('mathNotice').classList.remove('hidden');
-  $('mathNotice').innerHTML='<b>ELEIÇÃO MATEMATICAMENTE DEFINIDA</b><p style="margin-top:4px">'+esc(config.candidates[runoffWinner])+' não pode mais ser alcançado no 2º turno. A apuração pode continuar até 100%.</p>';
+  const detail=state.status==='finished'
+   ?'Resultado final: '+esc(config.candidates[runoffWinner])+' foi eleito.'
+   :esc(config.candidates[runoffWinner])+' não pode mais ser alcançado no 2º turno. A apuração pode continuar até 100%.';
+  $('mathNotice').innerHTML='<b>ELEIÇÃO MATEMATICAMENTE DEFINIDA</b><p style="margin-top:4px">'+detail+'</p>';
  }else{$('mathNotice').classList.add('hidden')}
 }
 function render(){
