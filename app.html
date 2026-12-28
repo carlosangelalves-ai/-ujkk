@@ -980,6 +980,12 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
 .candidate-identity .candidate-party-label{margin-top:1px!important}
 .ranking-person>.candidate-status-pill{margin-top:9px!important}
 </style>
+<style id="tse-two-candidate-layout">
+#ranking.two-candidates{grid-template-columns:minmax(0,1.55fr) minmax(0,.95fr)!important}
+#ranking.two-candidates .ranking-entry{min-height:174px!important}
+@media(max-width:700px){#ranking.two-candidates{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:420px){#ranking.two-candidates{grid-template-columns:1fr!important}}
+</style>
 </head>
 <body>
 <main class="tse-portal-shell">
@@ -2188,6 +2194,7 @@ function renderOverview(){
  $('resultHeading').textContent=title;
  $('resultSubheading').textContent=isSenateElection()?'Cada eleitor tem dois votos, destinados a candidatos diferentes. Os dois mais votados ocupam as duas vagas. Percentuais calculados sobre todos os votos válidos.':state.stage==='first'?'Votos de todos os locais somados. Percentuais dos candidatos calculados somente sobre os votos válidos.':'Somente os dois candidatos classificados disputam este turno. Percentuais calculados somente sobre os votos válidos.';
  $('ranking').innerHTML=currentRankingMode==='party'?partyRankingHtml(vals,ids):rankingHtml(vals,ids);
+ $('ranking').classList.toggle('two-candidates',currentRankingMode==='nominal'&&ids.length===2);
  $('rankingNominalTab').classList.toggle('active',currentRankingMode==='nominal');
  $('rankingPartyTab').classList.toggle('active',currentRankingMode==='party');
  $('rankingNominalTab').setAttribute('aria-selected',currentRankingMode==='nominal'?'true':'false');
@@ -2622,10 +2629,21 @@ function bindEvents(){
   reader.onload=()=>{
    const hidden=$('candidateEditor').querySelector('[data-candidate-photo-url="'+index+'"]');
    if(!hidden)return;
-   hidden.value=String(reader.result||'');
-   const preview=fileInput.closest('.candidate-editor-card')?.querySelector('.candidate-editor-photo');
-   if(preview)preview.innerHTML='<img class="candidate-photo-preview" src="'+hidden.value+'" alt="Prévia da foto do candidato">';
-   $('settingsMessage').textContent='Foto adicionada. Aplique as configurações para guardar a alteração.';
+   const source=String(reader.result||''),image=new Image();
+   image.onload=()=>{
+    try{
+     const side=420,canvas=document.createElement('canvas');canvas.width=side;canvas.height=side;
+     const scale=Math.max(side/image.width,side/image.height),width=image.width*scale,height=image.height*scale;
+     const x=(side-width)/2,y=(side-height)/2,context=canvas.getContext('2d');
+     context.fillStyle='#ffffff';context.fillRect(0,0,side,side);context.drawImage(image,x,y,width,height);
+     hidden.value=canvas.toDataURL('image/jpeg',.84);
+    }catch(error){hidden.value=source;}
+    const preview=fileInput.closest('.candidate-editor-card')?.querySelector('.candidate-editor-photo');
+    if(preview)preview.innerHTML='<img class="candidate-photo-preview" src="'+hidden.value+'" alt="Prévia da foto do candidato">';
+    $('settingsMessage').textContent='Foto ajustada para o cartão do candidato. Aplique as configurações para guardar a alteração.';
+   };
+   image.onerror=()=>{$('settingsMessage').textContent='Não foi possível abrir essa imagem.';};
+   image.src=source;
   };
   reader.onerror=()=>$('settingsMessage').textContent='Não foi possível ler essa imagem.';
   reader.readAsDataURL(file);
