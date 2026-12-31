@@ -1929,12 +1929,35 @@ async function loadIbgePopulationMap(){
  })().catch(error=>{ibgePopulationPromise=null;throw error;});
  return ibgePopulationPromise;
 }
-function estimateCityZones(uf,city,electorate){
+function estimateCityZones(uf,city,electorate,municipalityId,zoneData){
  const key=uf+'|'+normalizeCity(city);
+ // Quando a base geográfica possui polígonos para o município, usa os mesmos
+ // códigos de zona do mapa e os dados eleitorais correspondentes. Isso evita
+ // pintar uma zona com o resultado de outra por causa de códigos estimados.
+ const mapped=zoneData?.m?.[String(municipalityId)];
+ if(mapped&&Array.isArray(mapped.z)&&mapped.z.length){
+  const codes=mapped.z;
+  const voters=Array.isArray(mapped.el)&&mapped.el.length===codes.length&&mapped.el.every(v=>Number(v)>=0)
+   ?mapped.el.map(Number):allocateExact(electorate,codes.map(()=>1));
+  const sections=Array.isArray(mapped.sec)&&mapped.sec.length===codes.length?mapped.sec.map(Number):[];
+  const areas=Array.isArray(mapped.nome)&&mapped.nome.length===codes.length?mapped.nome:[];
+  return codes.map((code,index)=>{
+   const zoneCode=String(Number(code)).padStart(3,'0');
+   const area=String(areas[index]||'').trim();
+   return {
+    name:'Zona Eleitoral '+zoneCode+(area?' — '+area:''),
+    code:zoneCode,
+    electorate:voters[index]||0,
+    locationsCount:0,
+    sectionsCount:sections[index]||0,
+    estimated:false,
+    source:'Base geográfica eleitoral 03/10/2026'
+   };
+  });
+ }
  if(uf==='CE'){
   const official=TRE_CE_OFFICIAL_ZONES.filter(z=>normalizeCity(z.seat)===normalizeCity(city));
   if(official.length){
-   // Fortaleza usa os dados mais recentes do TRE-CE (17/12/2026), disponíveis na consulta municipal.
    if(key==='CE|fortaleza'){
     return TRE_CE_FORTALEZA_ZONES.map(z=>({name:'Zona Eleitoral '+z.code,code:z.code,electorate:z.electorate,locationsCount:z.locationsCount,sectionsCount:z.sectionsCount,estimated:false,source:'TRE-CE 17/12/2026'}));
    }
@@ -1950,7 +1973,7 @@ function estimateCityZones(uf,city,electorate){
   return {name:'Zona Eleitoral '+String(i+1).padStart(2,'0')+' (estimada)',code:String(i+1).padStart(2,'0'),electorate:v,locationsCount:locations,sectionsCount:sections,estimated:true,source:'estimativa'};
  });
 }
-function distributeStateElectorate(uf,municipalities){
+function distributeStateElectorate(uf,municipalities,zoneData){
  const total=stateElectorates2026[uf]||0;
  const rows=municipalities.map(m=>({name:m.nome,code:String(m.id),population:m.population||1}));
  const fixed=[],free=[];
@@ -1970,7 +1993,7 @@ function distributeStateElectorate(uf,municipalities){
  free.forEach((x,i)=>electorateByName.set(x.code,shares[i]));
  return rows.map(row=>{
   const electorate=electorateByName.get(row.code)||0;
-  const zoneList=estimateCityZones(uf,row.name,electorate);
+  const zoneList=estimateCityZones(uf,row.name,electorate,row.code,zoneData);
   const locationsCount=zoneList.reduce((n,z)=>n+z.locationsCount,0);
   const sectionsCount=zoneList.reduce((n,z)=>n+z.sectionsCount,0);
   return {...row,electorate,zonesCount:zoneList.length,locationsCount,sectionsCount,zoneList};
@@ -1984,14 +2007,15 @@ async function ensureApproxStateData(uf){
   setGeoNote('Carregando a lista completa de municípios de '+stateNames[uf]+'…');
   const id=ibgeStateIds[uf];
   if(!id)throw new Error('Código IBGE do estado não encontrado.');
-  const [municipalResult,populationResult]=await Promise.allSettled([
+  const [municipalResult,populationResult,zoneDataResult]=await Promise.allSettled([
    fetch('https://servicodados.ibge.gov.br/api/v1/localidades/estados/'+id+'/municipios?orderBy=nome',{cache:'no-store'}).then(async response=>{
     if(!response.ok)throw new Error('IBGE não respondeu à lista municipal (HTTP '+response.status+').');
     const data=await response.json();
     if(!Array.isArray(data)||!data.length)throw new Error('O IBGE retornou uma lista municipal vazia.');
     return data;
    }),
-   loadIbgePopulationMap()
+   loadIbgePopulationMap(),
+   winnerMapZones()
   ]);
   let municipalities=municipalResult.status==='fulfilled'?municipalResult.value:null;
   let municipalitySource='IBGE';
@@ -2007,7 +2031,8 @@ async function ensureApproxStateData(uf){
   const populationCoverage=municipalities.filter(m=>Number(populationMap[String(m.id)])>0).length;
   const hasReliablePopulation=populationCoverage>=Math.ceil(municipalities.length*0.8);
   const withPopulation=municipalities.map(m=>({...m,population:hasReliablePopulation?(Number(populationMap[String(m.id)])||1):(Number(m.population)||1)}));
-  const cityList=distributeStateElectorate(uf,withPopulation);
+  const zoneData=zoneDataResult.status==='fulfilled'?zoneDataResult.value:null;
+  const cityList=distributeStateElectorate(uf,withPopulation,zoneData);
   const stateData={name:stateNames[uf],uf,electorate:stateElectorates2026[uf]||cityList.reduce((n,c)=>n+c.electorate,0),cityList,
    municipalitiesCount:cityList.length,zonesCount:cityList.reduce((n,c)=>n+c.zonesCount,0),
    locationsCount:cityList.reduce((n,c)=>n+c.locationsCount,0),sectionsCount:cityList.reduce((n,c)=>n+c.sectionsCount,0),
@@ -2756,8 +2781,8 @@ function renderWinnerMap(){
  return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">'+(isSenateElection()?'A cor mostra o candidato mais votado em cada município; as duas vagas são definidas pelo total de votos no estado.':isPresidential?'Cada estado recebe a cor do candidato que está liderando nele.':isState?'Zoom automático no estado selecionado: cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.')+'</div></div><b>'+rows.length+(isPresidential?' estados':isState?' municípios':' áreas')+'</b></div><div class="winner-map-legend">'+legend+'</div><div class="winner-map-sub" style="margin:0 0 8px">Use o botão +/− ou a rodinha do mouse para dar zoom. Clique e arraste o mapa para navegar; ↺ restaura a visão inicial.</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
 }
 let winnerMapTopoPromise=null,winnerMapZonesPromise=null,winnerMapRenderToken=0;
-const WINNER_MAP_TOPO_URL='https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/brasil.topo.json';
-const WINNER_MAP_ZONES_URL='https://raw.githubusercontent.com/bpinheiroms/open-apuracao-brazil/main/public/data/zonas.json';
+const WINNER_MAP_TOPO_URL='./brasil.topo.json';
+const WINNER_MAP_ZONES_URL='./zonas.json';
 async function winnerMapJson(url){
  const response=await fetch(url,{cache:'force-cache'});
  if(!response.ok)throw new Error('Falha ao carregar a geometria (HTTP '+response.status+').');
@@ -2981,8 +3006,10 @@ async function initWinnerGeoMap(){
   }
   const unitByCode=new Map();
   config.units.forEach((unit,index)=>{
-   const match=String(unit.name||'').match(/[0-9]+/);
-   if(match)unitByCode.set(Number(match[0]),index);
+   const nameMatch=String(unit.name||'').match(/[0-9]+/);
+   const rawCode=unit.code??nameMatch?.[0];
+   const code=Number(rawCode);
+   if(Number.isFinite(code)&&code>0&&!unitByCode.has(code))unitByCode.set(code,index);
   });
   const rows=source.a.map((rings,index)=>{
    let d='';
@@ -3007,7 +3034,9 @@ async function initWinnerGeoMap(){
   viewBox.x+=minX;viewBox.y+=minY;
   el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button><button type="button" data-map-reset aria-label="Voltar ao enquadramento inicial">↺</button></div>'+winnerMapSvg(rows,viewBox,'Mapa aproximado das zonas eleitorais de '+city);
   attachWinnerMapInteractions(el);
-  status.innerHTML='Zonas aproximadas a partir dos locais de votação; <b>não são limites oficiais do TSE</b>. Dados geográficos do <a href="https://github.com/bpinheiroms/open-apuracao-brazil" target="_blank" rel="noopener noreferrer">Open Apuração Brazil</a>. Clique em uma zona para destacar o resultado correspondente.';
+  const matched=rows.filter(row=>row.index!=null).length;
+  const unmatched=rows.length-matched;
+  status.innerHTML='Mapa de '+rows.length.toLocaleString('pt-BR')+' zonas georreferenciadas; '+matched.toLocaleString('pt-BR')+' ligadas aos resultados'+(unmatched?' e '+unmatched.toLocaleString('pt-BR')+' sem correspondência de resultado':'')+'. Base geográfica do repositório, gerada em 03/10/2026. Clique em uma zona para destacar o resultado correspondente.';
  }catch(error){
   if(token!==winnerMapRenderToken)return;
   status.textContent='Não foi possível carregar o mapa agora. Confira a conexão e tente novamente.';
