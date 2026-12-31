@@ -1363,7 +1363,7 @@ const cityElectorateOverrides={
  'GO|goiania':1050000,'PA|belem':1050000,'ES|vitoria':250000,'DF|brasilia':2253132,
  'MA|sao luis':800000,'PB|joao pessoa':600000,'RN|natal':600000,'AL|maceio':700000,
  'MT|cuiaba':450000,'MS|campo grande':650000,'SC|florianopolis':400000,'RO|porto velho':350000,
- 'RR|boa vista':220000,'AC|rio branco':280000,'AP|macapa':260000,'TO|palmas':200000,'SE|aracaju':450000
+ 'RR|boa vista':220000,'AC|rio branco':280000,'AP|macapa':260000,'TO|palmas':218000,'SE|aracaju':450000
 };
 const cityZoneCountOverrides={'SP|sao paulo':57,'CE|fortaleza':17};
 let ibgePopulationPromise=null;
@@ -1931,6 +1931,10 @@ async function loadIbgePopulationMap(){
 }
 function estimateCityZones(uf,city,electorate,municipalityId,zoneData){
  const key=uf+'|'+normalizeCity(city);
+ // Palmas é atendida pela 29ª ZE; representa-se a zona única pelo limite municipal.
+ if(key==='TO|palmas'){
+  return [{name:'Zona Eleitoral 029 — Palmas',code:'029',electorate:218000,locationsCount:85,sectionsCount:673,estimated:true,source:'TRE-TO 2026 — eleitorado aproximado; uma zona para todo o município'}];
+ }
  // Mantém a atualização mais recente do TRE-CE para Fortaleza.
  if(key==='CE|fortaleza'){
   return TRE_CE_FORTALEZA_ZONES.map(z=>({name:'Zona Eleitoral '+z.code,code:z.code,electorate:z.electorate,locationsCount:z.locationsCount,sectionsCount:z.sectionsCount,estimated:false,source:'TRE-CE 17/12/2026'}));
@@ -3002,6 +3006,22 @@ async function initWinnerGeoMap(){
   if(!municipality){status.textContent='Não encontrei o código geográfico deste município na malha.';return;}
   const source=zones.m[String(municipality.properties.id)];
   if(!source||!Array.isArray(source.a)||!source.a.length){
+   if(uf==='TO'&&normalizeCity(city)==='palmas'){
+    const index=config.units.findIndex(unit=>Number(unit.code)===29);
+    if(index<0){status.textContent='A 29ª Zona Eleitoral de Palmas foi identificada, mas não encontrei seu resultado na lista.';return;}
+    const values=municipality.d.match(/-?[0-9]+(?:\\.[0-9]+)?/g)||[];
+    let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+    for(let i=0;i<values.length;i+=2){
+     const x=Number(values[i]),y=Number(values[i+1]);
+     minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
+    }
+    const viewBox=winnerMapViewBox(maxX-minX,maxY-minY);viewBox.x+=minX;viewBox.y+=minY;
+    const rows=[{d:municipality.d,index,name:'Zona Eleitoral 029 — Palmas'}];
+    el.innerHTML='<div class="winner-map-tools"><button type="button" data-map-zoom="in" aria-label="Aproximar">+</button><button type="button" data-map-zoom="out" aria-label="Afastar">−</button><button type="button" data-map-reset aria-label="Voltar ao enquadramento inicial">↺</button></div>'+winnerMapSvg(rows,viewBox,'29ª Zona Eleitoral de Palmas — território municipal');
+    attachWinnerMapInteractions(el);
+    status.textContent='Palmas é atendida pela 29ª Zona Eleitoral. Como essa única zona abrange o município, o mapa usa o contorno municipal inteiro; não representa uma divisão em bairros. Dados de locais e seções do TRE-TO 2026; eleitorado aproximado.';
+    return;
+   }
    status.textContent='O mapa de zonas deste município ainda não está disponível na base visual. Os resultados por zona continuam disponíveis na lista abaixo.';
    return;
   }
