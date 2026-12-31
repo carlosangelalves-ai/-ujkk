@@ -1031,7 +1031,7 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
 .candidate-photo-paste-help{line-height:1.45!important}
 [data-google-photo-search]{min-height:34px!important;font-size:10px!important}
 </style>
-</head>
+<style id="advantage-map-click-style">.advantage-map-host{margin:8px 0 14px}.advantage-map-svg{min-height:260px;max-height:520px;touch-action:none;cursor:crosshair}.advantage-map-svg [data-advantage-map-unit]{cursor:pointer;transition:fill .12s,stroke .12s}.advantage-map-svg [data-advantage-map-unit]:hover{fill:#f6dc8b;stroke:#815d08;stroke-width:1.3}.advantage-map-controls{border:1px solid #d7e3ef;background:#f8fbff;border-radius:14px;padding:12px;margin-top:10px}.advantage-map-picked{font-size:13px;line-height:1.45}.advantage-map-controls .config-grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:480px){.advantage-map-controls .config-grid{grid-template-columns:1fr}.advantage-map-svg{min-height:210px}}</style></head>
 <body>
 <main class="tse-portal-shell">
  <div class="tse-yellow-strip">
@@ -1886,6 +1886,66 @@ function renderAdvantageEditor(skipCapture=false){
  $('advantageEditor').innerHTML=picker+
   '<p class="help">Modelo novo: configure cada candidato de forma independente. Vários podem ter vantagem forte ao mesmo tempo.</p>'+
   '<div>'+candidateRows+'</div>';
+}
+
+let advantageMapToken=0,advantageMapSelectedName='';
+function renderAdvantageMap(){
+ const host=$('advantageMapHost');if(!host)return;
+ const token=++advantageMapToken,scope=$('geoScope')?.value||'custom',uf=String($('geoState')?.value||'').toUpperCase(),city=$('geoCity')?.value||'';
+ if(scope==='custom'){host.innerHTML='<p class="help">Mapa clicável disponível para Presidência (estados), disputa estadual (municípios) e prefeitura (zonas). Na simulação personalizada, use a lista individual.</p>';return;}
+ const rows=getAdvantageUnitsForEditor();
+ if(!rows.length){host.innerHTML='<p class="help">Carregando áreas para o mapa…</p>';return;}
+ const selected=rows.find(row=>row.name===advantageMapSelectedName)||rows[0];advantageMapSelectedName=selected.name;
+ (async()=>{
+ try{
+  const topology=await winnerMapTopology();if(token!==advantageMapToken)return;
+  let shapes=[],label='';
+  if(scope==='presidential'){
+   shapes=(topology.stateFeatures||[]).map(feature=>{const code=String(feature.properties?.uf||'').toUpperCase(),name=stateNames[code]||code;const match=rows.find(row=>normalizeCity(row.name)===normalizeCity(name));return {d:feature.d,name:match?.name||name};}).filter(row=>row.d&&rows.some(item=>item.name===row.name));
+   label='Estados';
+  }else if(scope==='state'){
+   shapes=topology.features.filter(feature=>String(feature.properties?.uf||'').toUpperCase()===uf).map(feature=>{const name=String(feature.properties?.n||''),match=rows.find(row=>normalizeCity(row.name)===normalizeCity(name));return {d:feature.d,name:match?.name||name};}).filter(row=>row.d&&rows.some(item=>item.name===row.name));
+   label='Municípios';
+  }else{
+   const municipality=topology.features.find(feature=>String(feature.properties?.uf||'').toUpperCase()===uf&&normalizeCity(feature.properties?.n)===normalizeCity(city));
+   if(!municipality){host.innerHTML='<p class="help">Não encontrei o contorno municipal para montar o mapa.</p>';return;}
+   const zones=await winnerMapZones();if(token!==advantageMapToken)return;
+   const source=zones.m[String(municipality.properties.id)];
+   if(!source||!Array.isArray(source.a)||!source.a.length){
+    if(uf==='TO'&&normalizeCity(city)==='palmas'){const match=rows.find(row=>Number(row.code||String(row.name).match(/[0-9]+/)?.[0])===29);if(match)shapes=[{d:municipality.d,name:match.name}];}
+    if(!shapes.length){host.innerHTML='<p class="help">O mapa de zonas deste município não tem polígonos disponíveis. Use a lista individual.</p>';return;}
+   }else{
+    const byCode=new Map();rows.forEach(row=>{const n=Number(row.code||String(row.name).match(/[0-9]+/)?.[0]);if(Number.isFinite(n)&&n>0&&!byCode.has(n))byCode.set(n,row.name);});
+    shapes=source.a.map((rings,index)=>{let d='';for(const ring of rings||[]){let x=0,y=0,points=[];for(let i=0;i<ring.length;i+=2){x+=ring[i];y+=ring[i+1];points.push([(x/1000)-topology.originX,(-y/1000)-topology.originY]);}if(points.length)d+='M'+points.map(p=>p[0].toFixed(2)+' '+p[1].toFixed(2)).join('L')+'Z';}const number=Number(source.z[index]);return {d,name:byCode.get(number)||('Zona Eleitoral '+String(number).padStart(3,'0'))};}).filter(row=>row.d&&rows.some(item=>item.name===row.name));
+   }
+   label='Zonas eleitorais';
+  }
+  if(token!==advantageMapToken)return;
+  if(!shapes.length){host.innerHTML='<p class="help">Não há áreas correspondentes para este mapa. Use a lista individual.</p>';return;}
+  let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;
+  shapes.forEach(row=>{const vals=row.d.match(/-?[0-9]+(?:\.[0-9]+)?/g)||[];for(let i=0;i<vals.length;i+=2){const x=Number(vals[i]),y=Number(vals[i+1]);minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}});
+  const view=winnerMapViewBox(maxX-minX,maxY-minY);view.x+=minX;view.y+=minY;
+  const paths=shapes.map(row=>'<path d="'+row.d+'" fill="'+(row.name===advantageMapSelectedName?'#f1c75b':'#e8eef5')+'" stroke="'+(row.name===advantageMapSelectedName?'#9a6a00':'#7e91a8')+'" stroke-width="'+(row.name===advantageMapSelectedName?1.7:.65)+'" vector-effect="non-scaling-stroke" fill-rule="evenodd" data-advantage-map-unit="'+esc(row.name)+'" tabindex="0" role="button" aria-label="Selecionar '+esc(row.name)+'"><title>'+esc(row.name)+'</title></path>').join('');
+  const svg='<svg class="winner-map-svg advantage-map-svg" viewBox="'+[view.x,view.y,view.w,view.h].join(' ')+'" preserveAspectRatio="xMidYMid meet" role="group" aria-label="Mapa clicável de '+label+'">'+paths+'</svg>';
+  const candidates=[...$('candidateEditor').querySelectorAll('[data-candidate-name]')].map((input,i)=>input.value.trim()||config.candidates[i]||('Candidato '+(i+1)));
+  host.innerHTML='<div class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ Vantagem por '+label+'</div><div class="winner-map-sub">Clique no estado, município ou zona que deseja configurar.</div></div><b>'+shapes.length+' áreas</b></div>'+svg+'<div class="winner-map-note">Amarelo é a área selecionada. Selecione a área no mapa abaixo.</div></div>'+
+   '<div class="advantage-map-controls"><div class="advantage-map-picked"><b>Área:</b> '+esc(advantageMapSelectedName)+'</div><div class="config-grid" style="margin-top:9px">'+
+   '<div class="field"><label for="advantageMapCandidate">CANDIDATO</label><select id="advantageMapCandidate">'+candidates.map((name,i)=>'<option value="'+i+'">'+esc(name)+'</option>').join('')+'</select></div>'+
+   '<div class="field"><label for="advantageMapStrength">INTENSIDADE</label><select id="advantageMapStrength"><option value="light">Leve</option><option value="medium" selected>Moderada</option><option value="strong">Forte</option></select></div></div>'+
+   '<button type="button" class="btn gold" id="applyAdvantageMapSelection" style="width:100%;margin-top:9px">APLICAR VANTAGEM NESTA ÁREA</button><p class="help" style="margin:7px 0 0">Depois, clique em “Aplicar só as vantagens, sem reiniciar” para a influência valer na apuração.</p></div>';
+  host.querySelectorAll('[data-advantage-map-unit]').forEach(path=>{const choose=()=>{advantageMapSelectedName=path.dataset.advantageMapUnit;renderAdvantageEditor();};path.addEventListener('click',choose);path.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();choose();}});});
+  host.querySelector('#applyAdvantageMapSelection')?.addEventListener('click',()=>{
+   const candidateId=Number(host.querySelector('#advantageMapCandidate')?.value??-1),strength=host.querySelector('#advantageMapStrength')?.value||'medium';
+   if(!Number.isInteger(candidateId)||candidateId<0){$('settingsMessage').textContent='Escolha um candidato no mapa.';return;}
+   const key=advantageDraftKey(currentAdvantageContextKey(),advantageMapSelectedName),model=$('advantageModelSelect')?.value||'new';
+   if(model==='legacy')legacyAdvantageDraft[key]={advantage:candidateId,strength};
+   else{if(!advantageDraft[key])advantageDraft[key]=Object.create(null);advantageDraft[key][String(candidateId)]=strength;}
+   renderAdvantageEditor();
+   const candidateName=candidates[candidateId]||('Candidato '+(candidateId+1));
+   $('settingsMessage').textContent='Vantagem '+({light:'leve',medium:'moderada',strong:'forte'}[strength]||'moderada')+' de '+candidateName+' configurada em '+advantageMapSelectedName+'.';
+  });
+ }catch(error){if(token!==advantageMapToken)return;host.innerHTML='<p class="help">Não consegui carregar o mapa agora. A lista individual permanece disponível.</p>';}
+ })();
 }
 
 function parseDelimitedLine(line,delimiter){
