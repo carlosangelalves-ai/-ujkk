@@ -1931,6 +1931,10 @@ async function loadIbgePopulationMap(){
 }
 function estimateCityZones(uf,city,electorate,municipalityId,zoneData){
  const key=uf+'|'+normalizeCity(city);
+ // Mantém a atualização mais recente do TRE-CE para Fortaleza.
+ if(key==='CE|fortaleza'){
+  return TRE_CE_FORTALEZA_ZONES.map(z=>({name:'Zona Eleitoral '+z.code,code:z.code,electorate:z.electorate,locationsCount:z.locationsCount,sectionsCount:z.sectionsCount,estimated:false,source:'TRE-CE 17/12/2026'}));
+ }
  // Quando a base geográfica possui polígonos para o município, usa os mesmos
  // códigos de zona do mapa e os dados eleitorais correspondentes. Isso evita
  // pintar uma zona com o resultado de outra por causa de códigos estimados.
@@ -1958,9 +1962,6 @@ function estimateCityZones(uf,city,electorate,municipalityId,zoneData){
  if(uf==='CE'){
   const official=TRE_CE_OFFICIAL_ZONES.filter(z=>normalizeCity(z.seat)===normalizeCity(city));
   if(official.length){
-   if(key==='CE|fortaleza'){
-    return TRE_CE_FORTALEZA_ZONES.map(z=>({name:'Zona Eleitoral '+z.code,code:z.code,electorate:z.electorate,locationsCount:z.locationsCount,sectionsCount:z.sectionsCount,estimated:false,source:'TRE-CE 17/12/2026'}));
-   }
    return official.map(z=>({name:'Zona Eleitoral '+z.code,code:z.code,electorate:z.electorate,locationsCount:z.locations,sectionsCount:z.sections,estimated:false,source:'TSE/TRE-CE 04/10/2026'}));
   }
  }
@@ -2064,7 +2065,7 @@ function renderGeoDataPreview(rows,scope){
  if(geoPreviewLetter!=='TODAS'&&(!showAlphabet||!available.has(geoPreviewLetter)))geoPreviewLetter='TODAS';
  const visible=showAlphabet&&geoPreviewLetter!=='TODAS'?categoryRows.filter(x=>initial(x.name)===geoPreviewLetter):categoryRows;
  const rowsHtml=visible.map(item=>`<tr><td>${esc(item.name)}</td><td style="text-align:right">${fmt(item.electorate)}</td><td style="text-align:right">${fmt(item.zonesCount??(scope==='city'?1:0))}</td><td style="text-align:right">${fmt(item.locationsCount||0)}</td><td style="text-align:right">${fmt(item.sectionsCount||0)}</td><td>${item.estimated?'Estimado':esc(item.source||'TSE/TRE')}</td></tr>`).join('');
- const note=stateMode?'O eleitorado estadual total é referência TSE 2026; a divisão por município é estimada conforme a população do IBGE.':'No Ceará, as zonas-sede listadas usam eleitorado, locais e seções oficiais do TSE/TRE-CE. Para municípios sem zona-sede própria, a divisão exibida é estimada. Uma zona pode abranger mais de um município.';
+ const note=stateMode?'O eleitorado estadual total é referência TSE 2026; a divisão por município é estimada conforme a população do IBGE.':'Quando há dados geográficos para o município, a lista usa os códigos, eleitorado e seções das zonas da base eleitoral. Nos demais locais, a divisão é identificada como estimativa. Uma zona pode abranger mais de um município.';
  const capitalCount=geoPreviewRows.filter(x=>normalizeCity(x.name)===normalizeCity(capitalName)).length; const interiorCount=geoPreviewRows.length-capitalCount; const categories=stateMode?`<div class="geo-alphabet geo-categories" aria-label="Escolher Capital ou Interior">${[['CAPITAL','Capital ('+capitalCount+')'],['INTERIOR','Interior ('+interiorCount+')']].map(([value,label])=>`<button type="button" class="btn geo-letter ${geoPreviewKind===value?'active':''}" data-geo-kind="${value}">${label}</button>`).join('')}</div>`:'';
  const alphabet=showAlphabet?`<div class="geo-alphabet" aria-label="Filtrar por letra inicial">${['TODAS',...letters].map(letter=>`<button type="button" class="btn geo-letter ${geoPreviewLetter===letter?'active':''}" data-geo-letter="${letter}" ${letter!=='TODAS'&&!available.has(letter)?'disabled':''}>${letter==='TODAS'?'Todas':letter}</button>`).join('')}</div>`:'';
  const emptyMessage=stateMode&&geoPreviewKind==='CAPITAL'&&!visible.length?'Não encontrei a capital deste estado na lista de municípios.':'Nenhum município encontrado para esta letra.';
@@ -3007,7 +3008,7 @@ async function initWinnerGeoMap(){
   const unitByCode=new Map();
   config.units.forEach((unit,index)=>{
    const nameMatch=String(unit.name||'').match(/[0-9]+/);
-   const rawCode=unit.code??nameMatch?.[0];
+   const rawCode=unit.code||nameMatch?.[0];
    const code=Number(rawCode);
    if(Number.isFinite(code)&&code>0&&!unitByCode.has(code))unitByCode.set(code,index);
   });
