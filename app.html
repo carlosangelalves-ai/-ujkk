@@ -2786,6 +2786,7 @@ function renderWinnerMap(){
  return '<section class="winner-map-panel"><div class="winner-map-head"><div><div class="winner-map-title">🗺️ '+title+'</div><div class="winner-map-sub">'+(isSenateElection()?'A cor mostra o candidato mais votado em cada município; as duas vagas são definidas pelo total de votos no estado.':isPresidential?'Cada estado recebe a cor do candidato que está liderando nele.':isState?'Zoom automático no estado selecionado: cada município recebe a cor do candidato que está liderando nele.':isCity?'A cor indica o candidato que está liderando em cada zona eleitoral.':'A cor indica o candidato que está liderando em cada local.')+'</div></div><b>'+rows.length+(isPresidential?' estados':isState?' municípios':' áreas')+'</b></div><div class="winner-map-legend">'+legend+'</div><div class="winner-map-sub" style="margin:0 0 8px">Use o botão +/− ou a rodinha do mouse para dar zoom. Clique e arraste o mapa para navegar; ↺ restaura a visão inicial.</div><div id="winnerGeoMap" role="img" aria-label="Mapa geográfico colorido conforme o candidato que lidera"></div><div id="winnerGeoStatus" class="winner-map-note">Carregando mapa geográfico…</div></section>';
 }
 let winnerMapTopoPromise=null,winnerMapZonesPromise=null,winnerMapRenderToken=0;
+/* Os mapas são carregados dos arquivos versionados neste repositório. */
 const WINNER_MAP_TOPO_URL='./brasil.topo.json';
 const WINNER_MAP_ZONES_URL='./zonas.json';
 async function winnerMapJson(url){
