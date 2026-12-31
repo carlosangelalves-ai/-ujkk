@@ -1242,6 +1242,8 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
          </div>
          <button type="button" id="applyLegacyCollectiveAdvantageBtn" class="btn gold" style="width:100%;margin-top:8px">APLICAR A TODOS OS ESTADOS/LOCAIS</button>
         </div>
+        <div class="section-kicker" style="margin:13px 0 7px">VANTAGEM DIRETO NO MAPA</div>
+        <div id="advantageMapHost" class="advantage-map-host"><p class="help">Carregando mapa de vantagens…</p></div>
         <div id="advantageIndividualTitle" class="section-kicker" style="margin:13px 0 7px">AJUSTES INDIVIDUAIS DO MODELO ESCOLHIDO</div>
         <div id="advantageEditor" class="editor-list"></div>
       </div>
@@ -1802,6 +1804,7 @@ function savedAdvantageLevel(unit,candidateId){
 }
 function renderAdvantageEditor(skipCapture=false){
  if(!skipCapture){captureVisibleAdvantageDraft();captureVisibleLegacyAdvantageDraft();}
+ renderAdvantageMap();
  const scope=$('geoScope')?.value||'custom';
  const uf=scope==='custom'?'':($('geoState')?.value||'');
  const city=scope==='city'?($('geoCity')?.value||''):'';
