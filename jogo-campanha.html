@@ -58,7 +58,7 @@ function showResult(res){let loc=g.office==="pref"?g.city:statesBR.find(s=>s[1]=
 function restart(){g=null;home();document.getElementById("welcomeInfo").textContent="Configure sua próxima campanha."}
 function renderFeed(){document.getElementById("feed").innerHTML=g.logs.slice(0,28).map(x=>'<div class="feedline">'+safe(x)+'</div>').join("")}
 function feed(msg){g.logs.unshift("Turno "+g.turn+" · "+msg);g.logs=g.logs.slice(0,60);renderFeed()}
-function baseRegion(id){return 32+(String(id).length*7)%17}
+function baseRegion(id){return g?(g.office==='pres'?Math.max(15,g.pop-3):g.pop):35}
 function placeName(id){let s=statesBR.find(x=>x[1]===id);return s?s[0]:id}
 function fmt(n){return "R$ "+Math.round(n).toLocaleString("pt-BR")}
 function safe(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
