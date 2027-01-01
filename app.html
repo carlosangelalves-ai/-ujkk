@@ -990,6 +990,7 @@ body.tse-high-contrast h1,body.tse-high-contrast h2,body.tse-high-contrast stron
 .candidate-status-pill.elected{background:#e5f2e9!important;color:#237145!important}
 .candidate-status-pill.not-elected{background:#fbe9e9!important;color:#a43b3b!important}
 .candidate-status-pill.qualified{background:#e8f0f8!important;color:#315f86!important;white-space:normal!important;line-height:1.25!important}
+.candidate-status-pill.mathematical{background:#e8f0f8!important;color:#315f86!important;white-space:normal!important;line-height:1.2!important}
 #mathNotice{border-left:5px solid #7f9e31!important;background:#f4f8eb!important;color:#344b21!important}
 #mathNotice b{font-size:13px!important;letter-spacing:.035em!important}
 #mathNotice p{color:#526247!important;font-size:12px!important}
@@ -2665,7 +2666,7 @@ function currentMajorityWinner(){
  if(isSenateElection())return -1;
  const vals=candidateTotals(),total=electionQuotas().valid;
  const ids=activeCandidateIds();
- return ids.find(id=>vals[id]>total/2)??-1;
+ return ids.find(id=>(Number(vals[id])||0)>total/2)??-1;
 }
 function remainingValidVotes(vals,ids){
  const counted=ids.reduce((sum,id)=>sum+Math.max(0,Number(vals[id])||0),0);
@@ -2678,10 +2679,20 @@ function mathematicallySecuredRunoffWinner(vals=candidateTotals(),ids=activeCand
  const remaining=remainingValidVotes(vals,ids);
  return sorted[0].v>sorted[1].v+remaining?sorted[0].id:-1;
 }
+function mathematicallySecuredSingleWinner(vals,ids){
+ if(isSenateElection()||!ids||ids.length<2)return -1;
+ const sorted=sortedCandidates(vals,ids);
+ if(sorted.length<2)return -1;
+ const remaining=remainingValidVotes(vals,ids);
+ return sorted[0].v>sorted[1].v+remaining?sorted[0].id:-1;
+}
 function firstRoundStatusForCandidate(id,vals,ids,index){
  const majority=ids.find(candidateId=>(Number(vals[candidateId])||0)>electionQuotas().valid/2);
- if(majority!==undefined)return id===majority?'ELEITO':'NÃO ELEITO';
- if(state.runoffDecision==='no')return 'NÃO ELEITO';
+ if(majority!==undefined){
+  if(state.status==='finished')return id===majority?'ELEITO':'NÃO ELEITO';
+  return id===majority?'MATEMATICAMENTE ELEITO':'MATEMATICAMENTE NÃO ELEITO';
+ }
+ if(state.runoffDecision==='no')return state.status==='finished'?'NÃO ELEITO':'';
  const sorted=sortedCandidates(vals,ids);
  const rank=sorted.findIndex(item=>item.id===id);
  const completed=state.status==='waiting'||state.stage==='second'||(state.status==='finished'&&!!state.firstResult);
@@ -2692,11 +2703,34 @@ function firstRoundStatusForCandidate(id,vals,ids,index){
  const remaining=remainingValidVotes(vals,ids);
  if(rank>=2){
   const second=sorted[1];
-  if(second&&(Number(vals[id])||0)+remaining<second.v)return 'NÃO ELEITO';
+  if(second&&(Number(vals[id])||0)+remaining<second.v)return 'MATEMATICAMENTE NÃO ELEITO';
  }else{
   const third=sorted[2];
-  if(!third||(Number(vals[id])||0)>third.v+remaining)return 'CLASSIFICADO PARA O 2º TURNO';
+  if(!third||sorted[0].v>third.v+remaining)return 'MATEMATICAMENTE CLASSIFICADO';
  }
+ return '';
+}
+function singleRoundStatusForCandidate(id,vals,ids){
+ const sorted=sortedCandidates(vals,ids);
+ const rank=sorted.findIndex(item=>item.id===id);
+ if(rank<0)return '';
+ if(state.status==='finished')return rank===0?'ELEITO':'NÃO ELEITO';
+ if(sorted.length<2)return '';
+ const remaining=remainingValidVotes(vals,ids);
+ if(rank===0&&sorted[0].v>sorted[1].v+remaining)return 'MATEMATICAMENTE ELEITO';
+ if(rank>0&&sorted[0].v>(Number(vals[id])||0)+remaining)return 'MATEMATICAMENTE NÃO ELEITO';
+ return '';
+}
+function senateStatusForCandidate(id,vals,ids){
+ const sorted=sortedCandidates(vals,ids);
+ const rank=sorted.findIndex(item=>item.id===id);
+ if(rank<0)return '';
+ if(state.status==='finished')return rank<2?'ELEITO':'NÃO ELEITO';
+ if(sorted.length<=2)return '';
+ const remaining=remainingValidVotes(vals,ids);
+ const cutoff=sorted[2]?.v??0;
+ if(rank<2&&sorted[rank].v>cutoff+remaining)return 'MATEMATICAMENTE ELEITO';
+ if(rank>=2&&sorted[rank].v+remaining<sorted[1].v)return 'MATEMATICAMENTE NÃO ELEITO';
  return '';
 }
 function completeRound(){
@@ -2794,18 +2828,15 @@ function rankingHtml(vals,ids,markElected=true,stageOverride=state.stage){
   const pct=total?item.v/total*100:0;
   let statusText='';
   if(markElected){
-   if(isSenateElection()&&state.status==='finished')statusText=index<2?'ELEITO':'NÃO ELEITO';
+   if(isSenateElection())statusText=senateStatusForCandidate(item.id,vals,ids);
    else if(stageOverride==='first'&&config.format==='two')statusText=firstRoundStatusForCandidate(item.id,vals,ids,index);
-   else if(stageOverride==='first'&&config.format==='single'&&state.status==='finished')statusText=index===0?'ELEITO':'NÃO ELEITO';
-   else if(stageOverride==='second'){
-    const winner=mathematicallySecuredRunoffWinner(vals,ids);
-    if(winner>=0)statusText=item.id===winner?'ELEITO':'NÃO ELEITO';
-   }
+   else statusText=singleRoundStatusForCandidate(item.id,vals,ids);
   }
-  const elected=statusText==='ELEITO';
-  const statusClass=elected?'elected':statusText==='NÃO ELEITO'?'not-elected':statusText.startsWith('CLASSIFICADO')?'qualified':'';
+  const elected=statusText==='ELEITO'||statusText==='MATEMATICAMENTE ELEITO';
+  const notElected=statusText==='NÃO ELEITO'||statusText==='MATEMATICAMENTE NÃO ELEITO';
+  const statusClass=elected?'elected':notElected?'not-elected':statusText.startsWith('CLASSIFICADO')||statusText.startsWith('MATEMATICAMENTE CLASSIFICADO')?'qualified':'';
   const status=statusText?'<span class="candidate-status-pill '+statusClass+'">'+statusText+'</span>':'';
-  return '<article class="ranking-entry '+(elected?'is-elected':'')+(statusText==='NÃO ELEITO'?' is-not-elected':'')+'" style="--candidate-color:'+candidateColor(item.id)+'">'+
+  return '<article class="ranking-entry '+(elected?'is-elected':'')+(notElected?' is-not-elected':'')+'" style="--candidate-color:'+candidateColor(item.id)+'">'+
    '<div class="candidate-card-top">'+
     '<div class="ranking-person">'+candidateIdentityHtml(item.id,pct)+status+'</div>'+
     '<div class="ranking-votes"><small>'+percentage(item.v,total)+'</small><strong>'+fmt(item.v)+' votos</strong></div>'+
@@ -3309,15 +3340,16 @@ function renderUnits(){
  $('runoffPrompt').classList.toggle('hidden',state.status!=='waiting');
  $('directRunoffPrompt').classList.toggle('hidden',state.status!=='choose-direct');
  const majority=state.stage==='first'&&config.format==='two'?currentMajorityWinner():-1;
- const runoffWinner=state.stage==='second'?mathematicallySecuredRunoffWinner():-1;
+ const secured=state.stage==='second'?mathematicallySecuredRunoffWinner():state.stage==='first'&&config.format==='single'?mathematicallySecuredSingleWinner(candidateTotals(),activeCandidateIds()):-1;
  if(majority>=0){
   $('mathNotice').classList.remove('hidden');
-  $('mathNotice').innerHTML='<b>ELEIÇÃO MATEMATICAMENTE DEFINIDA</b><p style="margin-top:4px">'+esc(config.candidates[majority])+' garantiu a vitória no 1º turno e não pode mais ser alcançado.</p>';
- }else if(runoffWinner>=0){
+  const finalText=state.status==='finished'?'Resultado final: ':'';
+  $('mathNotice').innerHTML='<b>ELEIÇÃO MATEMATICAMENTE DEFINIDA</b><p style="margin-top:4px">'+finalText+esc(config.candidates[majority])+' '+(state.status==='finished'?'foi eleito no 1º turno.':'garantiu a vitória no 1º turno e não pode mais ser alcançado.')+'</p>';
+ }else if(secured>=0){
   $('mathNotice').classList.remove('hidden');
   const detail=state.status==='finished'
-   ?'Resultado final: '+esc(config.candidates[runoffWinner])+' foi eleito.'
-   :esc(config.candidates[runoffWinner])+' não pode mais ser alcançado no 2º turno. A apuração pode continuar até 100%.';
+   ?'Resultado final: '+esc(config.candidates[secured])+' foi eleito.'
+   :esc(config.candidates[secured])+' não pode mais ser alcançado. A apuração pode continuar até 100%.';
   $('mathNotice').innerHTML='<b>ELEIÇÃO MATEMATICAMENTE DEFINIDA</b><p style="margin-top:4px">'+detail+'</p>';
  }else{$('mathNotice').classList.add('hidden')}
 }
